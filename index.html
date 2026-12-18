@@ -10545,6 +10545,7 @@ function canStep(fx,fy,tx,ty){
 // boat), so what the knight is riding never lets a doodle walk on water.
 function doodleStep(fx,fy,tx,ty){
   if(tx<0||ty<0||tx>=WORLD_W||ty>=WORLD_H) return false;
+  if(HV_SOLID.has(tx+','+ty)) return false;
   if(barrierAt(tx,ty)!==-1) return false;
   const t=WORLD[ty]&&WORLD[ty][tx];
   if(t===T_FENCE||t===T_GATE||!WALK.has(t)) return false;
@@ -11462,6 +11463,7 @@ function clearFootprint(G,b){
 // True while Robby's Demise is the chosen livery. The beast walks where it likes.
 function beastForm(){ return currentLivery()==='robby'; }
 function walkable(tx,ty){
+  if(place.kind==='overworld' && HV_SOLID.has(tx+','+ty)) return false;   // 🏡 Hearthvale's mill, watchtower and crypt
   // ── ROBBY'S DEMISE: LITTLE IMPEDES HIM ── fences, gates, water, cliffs and
   // swamp are nothing to a thing that is half shadow. BUILDINGS ARE NOT: he goes
   // round a house like anyone else, and through its door.
@@ -14166,6 +14168,42 @@ function bossBar(key,x,y,w,h,hp,max){ max=Math.max(1,max); hp=Math.max(0,Math.mi
 //   · doors are never overwritten — a decoration on one would seal a building
 //   · water is never overwritten — decor sits beside it, and filling it would
 //     strand boats and break the sail routes
+// ── 🏞 HEARTHVALE'S MILL STREAM (2026-12-18): out of the north wood, down the east side of the village,
+//    under the sawmill's wheel and into a mill pond south of the town. Real water: crossed by two plank
+//    footbridges (the downs in the north, the mill lane), fished from any bank (fresh water → the pond table).
+//    Stamped after every other world-builder. Nothing is cut off: the east bank joins the land round the
+//    pond's south shore, and the downs and the mill have their bridges.
+const HV_STREAM={ top:2, bottom:35, pond:{ cx:52.5, cy:36.6, rx:3.3, ry:2.6 }, bridges:[[6],[23]] };
+function hvStreamCol(y){ return y<=10 ? 51+Math.round(1.5*Math.sin((y-2)*0.6)) : 51; }   // its west tile on row y (two tiles wide)
+const HV_SOLID=new Set(['53,22','54,22','55,22']);   // the sawmill's shed (its deck is walkable)
+(function hearthvaleStream(){
+  const G=WORLD, P=HV_STREAM.pond, set=(x,y,t)=>{ if(G[y]&&G[y][x]!==undefined && G[y][x]!==2 && G[y][x]!==14 && G[y][x]!==8) G[y][x]=t; };
+  for(let y=HV_STREAM.top;y<=HV_STREAM.bottom;y++){ const c=hvStreamCol(y); set(c,y,3); set(c+1,y,3); }
+  for(let y=Math.floor(P.cy-P.ry);y<=Math.ceil(P.cy+P.ry);y++) for(let x=Math.floor(P.cx-P.rx);x<=Math.ceil(P.cx+P.rx);x++)
+    if(((x+0.5-P.cx-0.5)/P.rx)**2+((y+0.5-P.cy-0.5)/P.ry)**2<=1) set(x,y,3);
+  for(const [y] of HV_STREAM.bridges){ const c=hvStreamCol(y); G[y][c]=12; G[y][c+1]=12; }      // the plank footbridges
+  for(const k of HV_SOLID){ const [x,y]=k.split(',').map(Number); if(G[y][x]===1||G[y][x]===7) G[y][x]=0; }   // clear the mill's ground
+  for(let y=23;y<=24;y++) for(let x=53;x<=55;x++) if(G[y][x]===1||G[y][x]===7) G[y][x]=0;                   // and its deck
+})();
+// the waterwheel on the mill's side of the stream: the current runs through its paddles and turns it
+function hvMillWheel(camX,camY){
+  const T=TILE, t=Date.now()/1000, cx=Math.round(52*T+7-camX), cy=Math.round(22*T+7-camY), R=11;
+  if(cx<-30||cx>VW+30||cy<-30||cy>VH+30) return;
+  // the race: a timber flume bringing the water onto the wheel from upstream
+  px(cx-7,cy-R-14,10,14,'#2a1a10'); px(cx-6,cy-R-14,8,13,'#6e4a28'); px(cx-5,cy-R-14,6,12,'#4a86b8');
+  for(let k=0;k<3;k++){ const yy=((t*30+k*5)%13); px(cx-4+k*2,cy-R-14+Math.floor(yy),1,2,'#d8eef8'); }
+  // the wheel, turning with the flow (downstream is south, so the near side goes down)
+  ctx.save(); ctx.translate(cx,cy); ctx.rotate(t*1.6);
+  ctx.strokeStyle='#2a1a10'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(0,0,R,0,7); ctx.stroke();
+  ctx.strokeStyle='#8a5a32'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(0,0,R,0,7); ctx.stroke();
+  for(let k=0;k<8;k++){ ctx.rotate(Math.PI/4); ctx.fillStyle='#a8743f'; ctx.fillRect(-1,-R,2,R); ctx.fillStyle='#5e3a1e'; ctx.fillRect(-3,-R-3,6,3);
+    ctx.fillStyle='rgba(216,238,248,.75)'; ctx.fillRect(-3,-R-4,6,1); }                    // water caught on each paddle
+  ctx.restore(); px(cx-2,cy-2,4,4,'#3a2614'); px(cx+2,cy-1,9,2,'#3a2614');                  // the hub and its shaft into the mill
+  // the water falling off the wheel and running on downstream, through the bridge
+  for(let k=0;k<6;k++){ const a=((t*1.2+k/6)%1); ctx.globalAlpha=0.9*(1-a); px(cx-8+((k*5)%14),cy+R-1+Math.round(a*18),2,2,'#e8f6fc'); }
+  for(let k=0;k<4;k++){ const a=((t*0.8+k/4)%1); ctx.globalAlpha=0.7*(1-a); px(cx-10+k*4,cy+R+2+Math.round(a*4),3,1,'#ffffff'); }
+  ctx.globalAlpha=1;
+}
 (function resolidifyDecor(){
   const G=WORLD;
   const KEEP_TILE = new Set([9]);            // doorway
@@ -16127,6 +16165,7 @@ function enterDoor(b){
   // the Homestead barn opens the Stables swap menu instead of a plain interior
   if(b.id==='home_barn'){ openBarn(); return; }
   // chapels lead into the multi-floor dungeon instead of a plain interior
+  if(hvChapelBarred(b)) return;   // ⛪ Hearthvale's chapel is barred from within until it is cleansed — the crypt is the way in
   if(CHAPEL_TOWN[b.id]!==undefined){ enterChapel(b); return; }
   // Abaddon's Throne → the final battle (gated behind cleansing all 10 towns)
   if(b.id==='hg_keep'){ enterAbaddon(b); return; }
@@ -19410,6 +19449,7 @@ function checkTransitions(){
 }
 function doAction(quiet){
   if(typeof uwAction==='function' && uwAction()) return true;
+  if(typeof hvValeAction==='function' && hvValeAction()) return true;   // 🗼 the watchtower ladder · ⛪ Hearthvale's crypt
   if(typeof gkSignAction==='function' && gkSignAction()) return true;   // 📜 the leaf by Hearthvale's chapel door   // 🌊 THE DEEP: dive spots, and Ⓐ below
   // Tabor: dig, gather, and speak with the people of the mountain
   if(place.kind==='portalworld' && portalWorld.id==='tabor' && taborAction()) return;
@@ -20741,6 +20781,7 @@ function loop(ts){
   // from the last overworld frame. Hidden here, every frame, before any branch.
   syncMinimapVisibility();
   tradeTick(dt);        // 🏪 hired managers work while the game runs (saved; paused while closed)
+  hvTowerTick(dt);      // 🗼 Hearthvale's watchtower: up and down the ladder
   updatePotBtn();
   // Driven once per frame rather than inside a place.kind branch — same reason
   // the dialogue tick is: a demon can die to a spell or a companion while the
@@ -21975,6 +22016,7 @@ function draw(){
     const sx=Math.round(rx*TILE-(camX-t0x*TILE)), sy=Math.round(ry*TILE-(camY-t0y*TILE));
     drawTile(tileAt(tx,ty), sx, sy, tx, ty);
   }
+  if(place.kind==='overworld') hvValeGround(camX,camY);   // 🏡 Hearthvale: the sawmill, yards and goats
   // ── ELEVATION: draw cliff faces & lit top edges so height reads in 2.5D ──
   // Reference style: warm brown rock built from chunky blocks with lit tops,
   // and a grass/snow fringe overhanging the lip of each drop.
@@ -22216,7 +22258,8 @@ function draw(){
     // 🛒 the parked wagon (when not being driven), depth-sorted like a decoration
     if(wagon.unlocked && !player.driving){ objs.push({ sy:wagon.y+1, draw:()=>drawWagon(Math.round(wagon.x*TILE-camX), Math.round(wagon.y*TILE-camY), false, 'down') }); }
     if(player.driving){ objs.push({ sy:(player.y/TILE)+1.05, draw:()=>drawWagon(Math.round(player.x-camX), Math.round(player.y-camY), true, player.dir) }); }
-    else objs.push({ sy:(player.y/TILE)+1, draw:()=>drawKnight(Math.round(player.x-camX), Math.round(player.y-camY)) });
+    else objs.push({ sy:(player.y/TILE)+1+hvTowerSy(), draw:()=>{ const o=hvTowerLift(); drawKnight(Math.round(player.x-camX+o[0]), Math.round(player.y-camY-o[1])); } });
+    hvValeObjs(objs,camX,camY);   // 🏡 Hearthvale's gatehouse and watchtower, sorted with the folk
     objs.sort((a,b)=>a.sy-b.sy).forEach(o=>o.draw());
     // ── HOMESTEAD DECOR GHOST: preview the piece on the facing tile ──
     if(decorPlace.active && decorPlace.id){
@@ -27144,6 +27187,215 @@ function _hvCobble(x,y,tx,ty){ const h=_hvHash(tx,ty,2);
       const col=k===0?HV.cobD:(k===1?HV.cobL:HV.cob); px(Math.max(x,sx+0),sy,Math.min(3,x+TILE-sx),3,col); if(sx>=x) px(sx,sy,1,1,HV.cobL); } }
   if(h%9===0) px(x+((h>>>5)%13),y+((h>>>9)%13),2,1,HV.moss);
 }
+// ════════════════════════════════════════════════════════════════
+//  🏡 HEARTHVALE'S VALE (2026-12-18) — the 3D village's look, in the 2D style
+//  Zak: "adding some of the village and terrain updates we added but in the old 2d style".
+//  From the 3D Hearthvale: a timber palisade and gate, a watchtower by it, a sawmill on the
+//  stream with its waterwheel, washing on the line, woodpiles, a hen house, goats on the downs.
+//  Streets, doors, folk and the village sign are where they were; the palisade stands on the old
+//  picket-fence tiles (same gaps, same walls).
+// ════════════════════════════════════════════════════════════════
+const HVP={ log:'#8a5a32', logL:'#a8743f', logD:'#5e3a1e', end:'#c89a5e', endD:'#9a6e3c', rope:'#3a2614', OL:'#2a1a10' };
+const HV_TOWER={ x:36, y:33 };              // the watchtower's footprint: x 36-37, rows 33-34; its ladder faces south
+const HV_MILL={ x:53, y:22 };               // the sawmill: its shed on row 22 (x 53-55), the deck below it
+const hvTower={ state:'ground', k:0, ox:0, oy:0 };   // the knight on the ladder: ground → up → top → down (never saved)
+function _hvFence(tx,ty){ const q=WORLD[ty]&&WORLD[ty][tx]; return q===14||q===8; }
+function hvPalisade(x,y,tx,ty){
+  if(!hvAt(tx,ty)) return false;
+  _hvGrass(x,y,tx,ty);
+  const L=_hvFence(tx-1,ty), R=_hvFence(tx+1,ty), U=_hvFence(tx,ty-1), D=_hvFence(tx,ty+1);
+  if((L||R) && !(U||D) || (L&&R)){                                                  // a run along the row: logs side-on, points up
+    ctx.fillStyle='rgba(20,40,20,.28)'; ctx.fillRect(x,y+13,TILE,3);
+    for(let i=0;i<4;i++){ const lx=x+i*4, h=((tx*7+i*13+ty*3)%3);
+      px(lx,y+2+h,4,12-h,HVP.OL); px(lx+1,y+3+h,2,11-h,HVP.log); px(lx+1,y+3+h,1,11-h,HVP.logL);
+      px(lx+1,y+1+h,2,2,HVP.log); px(lx+1,y+h,1,1,HVP.logL); }                       // the sharpened point
+    px(x,y+6,TILE,1,HVP.rope); px(x,y+11,TILE,1,HVP.logD);                         // the lashing, the rail behind
+  } else {                                                                         // down the column: log ends from above
+    ctx.fillStyle='rgba(20,40,20,.25)'; ctx.fillRect(x+12,y,3,TILE);
+    for(let i=0;i<4;i++){ const ly=y+i*4;
+      px(x+3,ly,10,4,HVP.OL); px(x+4,ly,8,3,HVP.log); px(x+5,ly,6,2,HVP.end); px(x+6,ly+1,3,1,HVP.endD); px(x+5,ly,1,1,'#e0bc7a'); }
+    px(x+8,y,1,TILE,HVP.rope);
+  }
+  return true;
+}
+function _hvOnScreen(camX,camY){ const cx=(camX+VW/2)/TILE, cy=(camY+VH/2)/TILE; return cx>-4&&cx<70&&cy>-6&&cy<50; }
+// ── on the ground: the sawmill's deck and shed, the yards, the goats ──
+function hvValeGround(camX,camY){
+  if(!_hvOnScreen(camX,camY)) return;
+  const T=TILE, t=Date.now()/1000, S=(tx,ty)=>[Math.round(tx*T-camX),Math.round(ty*T-camY)];
+  const free=(tx,ty)=>{ const q=WORLD[ty]&&WORLD[ty][tx]; return q===0||q===4; };
+  // the sawmill: a shingled shed on posts over a plank deck, the frame saw working, logs and planks
+  { const [mx,my]=S(HV_MILL.x,HV_MILL.y-1);
+    ctx.fillStyle='rgba(20,30,20,.3)'; ctx.fillRect(mx+2,my+T*4-3,T*3,4);
+    px(mx,my+T*2,T*3,T*2,'#2a1a10'); for(let i=0;i<12;i++) px(mx+1+i*4,my+T*2+1,3,T*2-2,i%2?'#9a6a3a':'#8a5e32');   // the deck (rows 23-24)
+    px(mx,my+T*2,T*3,1,'#c89a5e');
+    px(mx+1,my+T,T*3-2,T,'#2a1a10'); px(mx+2,my+T+1,T*3-4,T-2,'#7a5430');                         // the shed wall (row 22)
+    for(let i=0;i<5;i++) px(mx+4+i*9,my+T+2,1,T-3,'#5e3a1e');
+    px(mx+20,my+T+5,8,T-5,'#3a2614');                                                            // its open door to the saw
+    px(mx-3,my+3,T*3+6,T-1,'#2a1a10'); for(let r=0;r<4;r++) for(let i=0;i<13;i++) px(mx-2+i*4+(r%2)*2,my+4+r*3,3,2,r%2?'#6e5a48':'#8a735c');   // the shingled roof
+    px(mx+14,my+T*2+5,22,4,'#c8a060'); px(mx+14,my+T*2+6,22,1,'#e0bc7a'); px(mx+12,my+T*2+4,4,6,'#6a4a2a');   // a log on the carriage
+    const sv=Math.round(Math.sin(t*6)*3); px(mx+24+sv,my+T*2-1,2,14,'#c8ccd4'); px(mx+20,my+T*2-3,10,2,'#5e3a1e');   // the frame saw, working by day
+    for(let i=0;i<3;i++) px(mx+T*2+4,my+T*3+3+i*3,11,2,'#e0bc7a');                                                   // sawn planks
+    for(let i=0;i<3;i++){ px(mx+T*3+1,my+T*2+3+i*5,5,5,'#2a1a10'); px(mx+T*3+2,my+T*2+4+i*5,3,3,'#c89a5e'); }       // logs waiting
+  }
+  // round off the stream's and pond's corners (the bank's own grass fills each cut)
+  { const x0=Math.max(44,Math.floor(camX/T)-1), x1=Math.min(60,Math.ceil((camX+VW)/T)+1), y0=Math.max(0,Math.floor(camY/T)-1), y1=Math.min(42,Math.ceil((camY+VH)/T)+1), R=7;
+    const wet=(x,y)=>{ const q=WORLD[y]&&WORLD[y][x]; return q===3||q===12; };
+    for(let ty=y0;ty<=y1;ty++) for(let tx=x0;tx<=x1;tx++){ if(WORLD[ty][tx]!==3) continue;
+      for(const [dx,dy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ if(wet(tx+dx,ty)||wet(tx,ty+dy)||wet(tx+dx,ty+dy)) continue;
+        const [sx,sy]=S(tx,ty), cx=sx+(dx<0?0:T), cy=sy+(dy<0?0:T), ox=cx-dx*R, oy=cy-dy*R;
+        ctx.save(); ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(ox,cy); ctx.arc(ox,oy,R, dy<0?-Math.PI/2:Math.PI/2, dx<0?Math.PI:0, dx===dy); ctx.closePath(); ctx.clip();
+        drawTile(WORLD[ty][tx+dx], sx, sy, tx+dx, ty); ctx.restore(); } } }
+  hvMillWheel(camX,camY);   // the waterwheel, turned by the stream
+  // the yards: washing on the line, woodpiles, a hen house
+  { const [lx,ly]=S(21,29); px(lx,ly-4,2,16,'#5e3a1e'); px(lx+T*3+12,ly-4,2,16,'#5e3a1e');
+    ctx.strokeStyle='#d8d0c0'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(lx+1,ly-3); ctx.quadraticCurveTo(lx+T*2,ly+3,lx+T*3+13,ly-3); ctx.stroke();
+    const cl=['#e8e4dc','#c84a4a','#4a7ac8','#e8c44a','#e8e4dc']; for(let i=0;i<5;i++){ const cx=lx+6+i*11, sway=Math.round(Math.sin(t*2+i)*1.5); px(cx+sway,ly-1+Math.abs(i-2),7,8,cl[i]); px(cx+sway,ly-1+Math.abs(i-2),7,1,'rgba(0,0,0,.2)'); }
+    for(const [wx,wy] of [[26,16],[17,22],[44,22]]){ if(!free(wx,wy)) continue; const [x,y]=S(wx,wy);
+      ctx.fillStyle='rgba(20,40,20,.28)'; ctx.fillRect(x,y+14,16,2);
+      for(let r=0;r<3;r++) for(let c=0;c<4-r;c++){ const lx2=x+1+c*4+r*2, ly2=y+10-r*4; px(lx2,ly2,4,4,'#3a2614'); px(lx2+1,ly2+1,2,2,(c+r)%2?'#d8aa6a':'#c89a5e'); px(lx2+1,ly2+1,1,1,'#9a6e3c'); }
+      px(x+13,y+6,1,8,'#5e3a1e'); px(x+12,y+5,3,1,'#8a8a90'); }                       // an axe left in the block
+    if(free(27,30)){ const [x,y]=S(27,29); px(x,y+8,18,10,'#2a1a10'); px(x+1,y+9,16,8,'#a8743f'); px(x+7,y+12,4,5,'#3a2614');
+      ctx.fillStyle='#8a4a2a'; ctx.beginPath(); ctx.moveTo(x-2,y+9); ctx.lineTo(x+9,y+1); ctx.lineTo(x+20,y+9); ctx.fill(); px(x+3,y+14,4,1,'#e8e4dc'); }
+  }
+  // the green downs north of the village, and goats grazing on them
+  for(let k=0;k<5;k++){ const hx=22+k*5+(k%2)*2, hy=6+(k*3)%4; const [x,y]=S(hx+Math.sin(t*0.15+k)*0.8,hy+Math.cos(t*0.11+k)*0.4); if(x<-T||x>VW+T||y<-T||y>VH+T) continue;
+    const head=Math.sin(t*0.7+k*2)>0.3?3:0, fl=(k%2)?-1:1;
+    ctx.fillStyle='rgba(20,40,20,.25)'; ctx.beginPath(); ctx.ellipse(x+7,y+12,6,2,0,0,7); ctx.fill();
+    const col=k%3===1?'#8a6a4a':'#ece6da', colD=k%3===1?'#6a4e36':'#c8c0b0';
+    px(x+3,y+5,9,5,'#2a2220'); px(x+4,y+6,7,3,col); px(x+4,y+8,7,1,colD);
+    for(const lx of [4,6,9,10]) px(x+lx,y+10,1,2,'#3a3030');
+    const hxp=fl>0?x+11:x+1; px(hxp,y+3+head,4,4,'#2a2220'); px(hxp+1,y+4+head,2,2,col); px(hxp+(fl>0?2:0),y+2+head,1,2,'#6a5a48');
+    px(fl>0?x+2:x+12,y+5,1,2,colD); }
+}
+// ── standing up: the gatehouse and the watchtower, sorted with the folk ──
+function hvValeObjs(objs,camX,camY){
+  if(!_hvOnScreen(camX,camY)) return;
+  const T=TILE, S=(tx,ty)=>[Math.round(tx*T-camX),Math.round(ty*T-camY)];
+  // the gatehouse over the south gate: two great posts, a lintel with the town's name, a lantern each side
+  objs.push({ sy:33, draw:()=>{ const t=Date.now()/1000, [x,y]=S(31,32), W=T*3+4;
+    for(const ox of [-2,W-6]){ px(x+ox,y-T-4,8,T*2+4,'#2a1a10'); px(x+ox+1,y-T-3,6,T*2+2,'#8a5a32'); px(x+ox+1,y-T-3,2,T*2+2,'#a8743f'); px(x+ox+2,y-T-6,4,3,'#8a5a32'); }
+    px(x-4,y-T-4,W+4,7,'#2a1a10'); px(x-3,y-T-3,W+2,5,'#946436'); px(x-3,y-T-3,W+2,1,'#c89a5e');
+    px(x+T-4,y-T-1,T+12,6,'#e8d8b0'); ctx.fillStyle='#3a2614'; ctx.font='bold 5px monospace'; ctx.textAlign='center'; ctx.fillText('HEARTHVALE',x+T*1.5+2,y-T+4); ctx.textAlign='left';
+    for(const ox of [-6,W-2]){ px(x+ox,y-4,4,6,'#2a1a10'); ctx.globalAlpha=0.55+0.25*Math.sin(t*3+ox); px(x+ox+1,y-3,2,4,'#ffd36a'); ctx.globalAlpha=1; } } });
+  if(typeof hvCryptObjs==='function') hvCryptObjs(objs,S);   // ⚰ the crypt, and the boards across the barred chapel doors
+  // the watchtower: four legs, braced, a ladder on the village road side, a roofed lookout with a brazier
+  const up=hvTower.state!=='ground';
+  const tw=()=>{ const [x,y]=S(HV_TOWER.x,HV_TOWER.y-1); return [x,y+3]; };
+  objs.push({ sy:HV_TOWER.y+2, draw:()=>{ const [tx0,ty0]=tw();
+    ctx.fillStyle='rgba(20,40,20,.3)'; ctx.beginPath(); ctx.ellipse(tx0+16,ty0+T*3-1,16,4,0,0,7); ctx.fill();
+    for(const lx of [2,26]){ px(tx0+lx,ty0+2,4,T*3-2,'#2a1a10'); px(tx0+lx+1,ty0+2,2,T*3-2,'#8a5a32'); }
+    ctx.strokeStyle='#5e3a1e'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(tx0+5,ty0+20); ctx.lineTo(tx0+27,ty0+40); ctx.moveTo(tx0+27,ty0+20); ctx.lineTo(tx0+5,ty0+40); ctx.stroke();
+    for(let i=0;i<7;i++) px(tx0+12,ty0+14+i*5,8,1,'#c89a5e'); px(tx0+11,ty0+10,1,T*2+8,'#5e3a1e'); px(tx0+20,ty0+10,1,T*2+8,'#5e3a1e');   // the ladder
+    px(tx0-2,ty0+2,36,8,'#2a1a10'); px(tx0-1,ty0+3,34,6,'#946436'); for(let i=0;i<8;i++) px(tx0+i*4,ty0+3,1,6,'#6e4a28');               // the platform
+    for(const lx of [0,30]) px(tx0+lx,ty0-12,2,14,'#5e3a1e');
+    px(tx0+11,ty0+1,10,2,'#2a1a10'); } });                                                                                                // the hatch
+  objs.push({ sy:up?HV_TOWER.y+3.6:HV_TOWER.y+2.01, draw:()=>{ const t=Date.now()/1000, [tx0,ty0]=tw();
+    px(tx0-4,ty0-18,40,7,'#2a1a10'); for(let i=0;i<10;i++) px(tx0-3+i*4,ty0-17,3,5,i%2?'#6e5a48':'#8a735c');                               // its roof
+    const fl=0.6+0.4*Math.sin(t*9); ctx.globalAlpha=fl; px(tx0+27,ty0-3,4,4,'#ff9a30'); px(tx0+28,ty0-5,2,2,'#ffd36a'); ctx.globalAlpha=1; px(tx0+26,ty0+1,6,2,'#3a3030');   // the brazier
+    px(tx0-2,ty0,36,3,'#2a1a10'); px(tx0-1,ty0,34,1,'#a8743f'); } });                                                                    // the rail in front of him
+}
+// ── 🗼 THE WATCHTOWER, CLIMBED (2026-12-18). Zak: "It would be really cool if they could climb up the ladder on the
+//    watchtower" — "mostly just a cool feature to climb up and see your character in the watch tower".
+//    Face the ladder from the road (from the south) and press Ⓐ: the knight goes up hand over hand, stands at the rail
+//    under the roof, and a verse is carved in the rail. Ⓐ or any direction takes him back down. Nothing is saved:
+//    his feet never leave the tile at the ladder's foot, so a save made up there loads him on the ground.
+for(let y=HV_TOWER.y;y<=HV_TOWER.y+1;y++) for(let x=HV_TOWER.x;x<=HV_TOWER.x+1;x++) HV_SOLID.add(x+','+y);   // the four legs
+const HV_TOWER_LIFT=55, HV_TOWER_SECS=0.75;
+function hvTowerAtLadder(){ const cx=Math.floor((player.x+TILE/2)/TILE), cy=Math.floor((player.y+TILE/2)/TILE);
+  return player.dir==='up' && cy===HV_TOWER.y+2 && (cx===HV_TOWER.x||cx===HV_TOWER.x+1); }
+function hvTowerClimb(){
+  if(player.mounted||player.boating||player.driving){ showBanner('🗼 Down from the saddle first — the ladder is for boots.', 1600); return; }
+  hvTower.state='up'; hvTower.k=0; hvTower.t=0; hvTower.px=Math.floor((player.x+TILE/2)/TILE)*TILE; hvTower.py=Math.floor((player.y+TILE/2)/TILE)*TILE;
+  player.x=hvTower.px; player.y=hvTower.py; player.dir='up';
+  hvTower.ox=(HV_TOWER.x*TILE+8)-player.x;                       // the ladder's middle, against where he stands
+  if(typeof sfxStep==='function') try{ sfxStep(); }catch(e){}
+}
+function hvTowerTick(dt){
+  if(hvTower.state==='ground') return;
+  if(place.kind!=='overworld'){ hvTower.state='ground'; hvTower.k=0; return; }
+  player.x=hvTower.px; player.y=hvTower.py; player.moving=false;  // held at the ladder's foot while he is on it
+  const step=(dt/1000)/HV_TOWER_SECS; hvTower.t+=dt/1000;
+  if(hvTower.state==='up'){ player.dir='up'; hvTower.k=Math.min(1,hvTower.k+step);
+    if(hvTower.k>=1){ hvTower.state='top'; hvTower.t=0; player.dir='down';
+      showBanner('🗼 <b style="color:#ffe04a">The Watch of Hearthvale</b><br><span style="font-size:calc(7px*var(--tx,1))">Cut in the rail: “I will lift up mine eyes unto the hills, from whence cometh my help. My help cometh from the LORD, which made heaven and earth.” — Psalm 121:1–2</span>', 4200); } }
+  else if(hvTower.state==='top'){ player.dir='down';
+    if(hvTower.t>0.4 && (held.up||held.down||held.left||held.right)){ hvTower.state='down'; } }
+  else if(hvTower.state==='down'){ player.dir='up'; hvTower.k=Math.max(0,hvTower.k-step);
+    if(hvTower.k<=0){ hvTower.state='ground'; player.dir='down'; } }
+}
+function hvTowerLift(){ if(hvTower.state==='ground') return [0,0];
+  const k=hvTower.k; return [Math.round(hvTower.ox*Math.min(1,k*4)), Math.round(HV_TOWER_LIFT*k)]; }
+function hvTowerSy(){ return hvTower.state==='ground'?0:0.5; }
+// Ⓐ in the vale: the ladder (up, or down again), and anything else the vale adds (the crypt)
+function hvValeAction(){
+  if(place.kind!=='overworld' || dialogue.open) return false;
+  if(hvTower.state==='top'){ hvTower.state='down'; return true; }
+  if(hvTower.state!=='ground') return true;
+  if(hvTowerAtLadder()){ hvTowerClimb(); return true; }
+  if(typeof hvCryptAction==='function' && hvCryptAction()) return true;
+  return false;
+}
+// ── ⚰ HEARTHVALE'S CRYPT (2026-12-18), as in the 3D game: the chapel's doors are barred from within while it is bound,
+//    and the way in is the crypt on its east side — stone steps down under an arch, the gate hanging open, a cold glow
+//    below. Inside is the same chapel (the same floors, the same general, the same progress): a new door, not a new
+//    dungeon. Leaving brings you up at the crypt. Once Aiden is freed the doors open and the crypt rests, its gate shut.
+//    Zak: "add the crypt off the side of the chapel as well / locking chapel and making the crypt the new entry like in
+//    the 3d game" — Hearthvale first, then the other chapels one village at a time.
+const HV_CRYPT={ x:47, y:15 };                // its footprint: x 47-48, rows 15-16; entered from row 17, facing north
+for(let y=HV_CRYPT.y;y<=HV_CRYPT.y+1;y++) for(let x=HV_CRYPT.x;x<=HV_CRYPT.x+1;x++) HV_SOLID.add(x+','+y);
+let _hvBarredT=0;
+function hvChapelBarred(b){
+  if(place.kind!=='overworld' || CHAPEL_TOWN[b.id]!==0 || chapelProgress[0]) return false;
+  player.x=b.door.x*TILE; player.y=(b.door.y+1)*TILE; player.dir='down'; player.moving=false;   // stepped back off the door
+  const now=performance.now(); if(now-_hvBarredT>2600){ _hvBarredT=now;
+    showBanner('🔒 <b>The chapel doors are barred from within.</b><br><span style="font-size:calc(7px*var(--tx,1))">Something stirs below the floor. Round the east side, the old crypt stands open.</span>', 2600); }
+  return true;
+}
+function hvCryptAction(){
+  const cx=Math.floor((player.x+TILE/2)/TILE), cy=Math.floor((player.y+TILE/2)/TILE);
+  if(player.dir!=='up' || cy!==HV_CRYPT.y+2 || (cx!==HV_CRYPT.x && cx!==HV_CRYPT.x+1)) return false;
+  if(chapelProgress[0]){
+    showBanner('⚰ <b>The crypt rests.</b><br><span style="font-size:calc(7px*var(--tx,1))">“Blessed are the dead which die in the Lord… that they may rest from their labours.” — Revelation 14:13<br>The chapel doors stand open now.</span>', 3600);
+    return true; }
+  if(player.mounted||player.driving){ showBanner('⚰ Down from the saddle first — the steps are narrow.', 1600); return true; }
+  const b=buildings.find(q=>CHAPEL_TOWN[q.id]===0); if(!b) return false;
+  enterChapel({ id:b.id, name:b.name, door:{ x:cx, y:HV_CRYPT.y+1 } });   // the same chapel; you come back up at the crypt
+  showBanner(`⚰ The Crypt of Hearthvale<br><span style="font-size:calc(7px*var(--tx,1))">Down the old steps, into ${TOWN_DATA[0].general}'s chapel. Free the general trapped within!</span>`, 2200);
+  return true;
+}
+function hvCryptObjs(objs,S){
+  const T=TILE, bound=!chapelProgress[0];
+  // boards nailed across the chapel's doors while it is barred
+  if(bound){ const b=buildings.find(q=>CHAPEL_TOWN[q.id]===0);
+    if(b) objs.push({ sy:b.y+b.h+0.05, draw:()=>{ const [x,y]=S(b.door.x,b.door.y);
+      for(const [y0,y1] of [[2,12],[12,3]]){ ctx.strokeStyle='#2a1a10'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(x-1,y+y0); ctx.lineTo(x+T+1,y+y1); ctx.stroke();
+        ctx.strokeStyle='#8a5a32'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(x-1,y+y0); ctx.lineTo(x+T+1,y+y1); ctx.stroke(); }
+      px(x+1,y+7,2,2,'#c8ccd4'); px(x+T-3,y+7,2,2,'#c8ccd4'); } }); }
+  // the crypt: a grassy mound of old stone, an arch over steps going down, the gate
+  objs.push({ sy:HV_CRYPT.y+2, draw:()=>{ const t=Date.now()/1000, [x,y]=S(HV_CRYPT.x,HV_CRYPT.y), W=T*2;
+    ctx.fillStyle='rgba(20,40,20,.3)'; ctx.beginPath(); ctx.ellipse(x+W/2,y+T*2-1,W/2+1,4,0,0,7); ctx.fill();
+    // the mound: dressed stone under turf
+    ctx.fillStyle='#2a2428'; ctx.beginPath(); ctx.moveTo(x-1,y+T*2); ctx.lineTo(x-1,y+8); ctx.quadraticCurveTo(x+W/2,y-6,x+W+1,y+8); ctx.lineTo(x+W+1,y+T*2); ctx.fill();
+    ctx.fillStyle='#8e867a'; ctx.beginPath(); ctx.moveTo(x,y+T*2); ctx.lineTo(x,y+9); ctx.quadraticCurveTo(x+W/2,y-4,x+W,y+9); ctx.lineTo(x+W,y+T*2); ctx.fill();
+    for(let r=0;r<4;r++) for(let c=0;c<5;c++){ const bx=x+1+c*6+(r%2)*3, by=y+9+r*5; if(bx+5>x+W) continue; px(bx,by,5,4,(r+c)%3?'#b8b0a2':'#a29a8e'); }
+    ctx.fillStyle='#4f9a48'; ctx.beginPath(); ctx.moveTo(x+1,y+9); ctx.quadraticCurveTo(x+W/2,y-4,x+W-1,y+9); ctx.quadraticCurveTo(x+W/2,y+2,x+1,y+9); ctx.fill();   // turf over it
+    px(x+3,y+7,1,6,'#3f7a46'); px(x+W-5,y+8,1,8,'#3f7a46'); px(x+W-6,y+10,3,2,'#4f9a48');                                                  // ivy
+    // the arch and the dark below it
+    const ax=x+8, ay=y+T-2, aw=16, ah=T+2;
+    px(ax-3,ay-3,aw+6,ah+3,'#6e675e'); px(ax-2,ay-2,aw+4,ah+2,'#d2cabc');
+    ctx.fillStyle='#0a080c'; ctx.beginPath(); ctx.moveTo(ax,ay+ah); ctx.lineTo(ax,ay+6); ctx.arc(ax+aw/2,ay+6,aw/2,Math.PI,0); ctx.lineTo(ax+aw,ay+ah); ctx.fill();
+    for(let i=0;i<3;i++) px(ax+1,ay+ah-3-i*3,aw-2,1,i%2?'#3a343a':'#4a444a');                                                                // the steps going down
+    px(ax+aw/2-1,ay-6,2,6,'#e8e0d0'); px(ax+aw/2-3,ay-4,6,2,'#e8e0d0');                                                                     // a cross cut in the keystone
+    if(bound){ const g=0.18+0.10*Math.sin(t*1.7); ctx.globalAlpha=g; ctx.fillStyle='#9a4ae0'; ctx.beginPath(); ctx.ellipse(ax+aw/2,ay+ah-4,aw/2,5,0,0,7); ctx.fill(); ctx.globalAlpha=1;
+      for(let k=0;k<3;k++){ const a=((t*0.4+k/3)%1); ctx.globalAlpha=0.5*(1-a); px(ax+3+k*5,ay+ah-4-Math.round(a*14),2,2,'#c8b0e8'); } ctx.globalAlpha=1;   // a cold breath rising
+      px(ax+aw+1,ay+2,2,ah-2,'#2a2428'); for(let i=0;i<4;i++) px(ax+aw+3+i*2,ay+3+i,1,ah-4,'#4a444a'); }                                  // the gate, hanging open
+    else { for(let i=0;i<5;i++) px(ax+1+i*3,ay+3,1,ah-3,'#3a343a'); px(ax,ay+7,aw,1,'#3a343a');                                            // the gate shut, at rest
+      for(const fx of [ax-6,ax+aw+3]){ px(fx,y+T*2-5,3,4,'#e8e0d0'); ctx.globalAlpha=0.6+0.3*Math.sin(t*5+fx); px(fx+1,y+T*2-8,1,2,'#ffd36a'); ctx.globalAlpha=1; }   // candles
+      px(ax+aw/2-4,y+T*2-3,3,2,'#f08ab0'); px(ax+aw/2+1,y+T*2-3,3,2,'#ffffff'); }                                                           // flowers left on the step
+  } });
+}
+// ── end of Hearthvale's vale ──
 function drawHearthvaleTile(t,x,y,tx,ty){
   const W=WORLD;
   switch(t){
@@ -27159,7 +27411,7 @@ function drawHearthvaleTile(t,x,y,tx,ty){
       for(let i=0;i<5;i++){ const fx=x+2+i*3, c=cols[(h>>>(i*3))%5], tall=(h>>>(i*2))%3===0;
         px(fx,y+(tall?3:6),1,(tall?7:4),'#2f7a36'); px(fx-1,y+(tall?2:5),3,2,c); if(tall){ px(fx-1,y+5,3,2,c); } else px(fx,y+5,1,1,'#ffffff55'); }
       return true; }
-    case 14: { // a white picket fence
+    case 14: { if(hvPalisade(x,y,tx,ty)) return true; // _legacy below: a white picket fence
       _hvGrass(x,y,tx,ty);
       const f=(dx,dy)=>{ const q=W[ty+dy]&&W[ty+dy][tx+dx]; return q===14||q===8; };
       const ew=f(-1,0)||f(1,0), ns=f(0,-1)||f(0,1);
@@ -27168,7 +27420,7 @@ function drawHearthvaleTile(t,x,y,tx,ty){
       if(ns){ px(x+6,y,2,TILE,'#e8e2d6'); px(x+10,y,2,TILE,'#e8e2d6');
         for(let i=1;i<TILE;i+=4){ px(x+5,y+i,8,2,'#f6f2ea'); px(x+5,y+i+1,8,1,'#cfc8ba'); } }
       return true; }
-    case 8: { // the picket gate, swung open
+    case 8: { if(hvAt(tx,ty)){ _hvCobble(x,y,tx,ty); return true; } // the gatehouse stands over it; _legacy below: the picket gate, swung open
       _hvCobble(x,y,tx,ty);
       px(x,y+1,2,13,'#f6f2ea'); px(x+14,y+1,2,13,'#f6f2ea'); px(x,y,2,1,'#cfc8ba'); px(x+14,y,2,1,'#cfc8ba');
       px(x+2,y+3,3,10,'#e8e2d6'); px(x+3,y+4,1,8,'#cfc8ba');
@@ -40373,7 +40625,7 @@ if(typeof PORTRAITS!=='undefined' && typeof PP!=='undefined') PORTRAITS['old man
   PP.hair(q,P.H_WHITE,P.H_WHITE_D,P.H_WHITE_HI,'bald'); PP.brow(q,P.BROW,false); PP.eyes(q,P.SK_PALE_D,'#5a4a3a',true); PP.nose(q,P.SK_PALE,P.SK_PALE_D);
   PP.beard(q,P.H_WHITE,P.H_WHITE_D,P.H_WHITE_HI,1); PP.outline(q); };
 
-const BUILD_TAG = '2026-10-24-gk';  // 📜 Old Man Mario, from the 3D game: his hut at the wood's edge on the east side of the Homestead, fourteen Greek lessons (the alphabet to John 1:1–5 and the Lord's Prayer), practice for gold, thirteen old leaves of Scripture to find and read word by word (Hearthvale's chapel door, Eldan, the old monk, a lectern in every cleansed sanctuary), his story told a lesson at a time and a last scene when every leaf is read; the boot logo re-encoded smaller to make room on the phone (_legacy: '2026-10-24-gp') · 🎮 controllers: ☰ System → 🎮 Controller — Xbox and GameCube layouts, two Super Nintendo layouts (A & B as printed, or the sword on B), or any button changed, two per action; the left stick moves too; a pad's buttons arrive as the keys the game already knows, so it works on every screen (_legacy: '2026-10-23-bt') · ⛵ the boat stays where you left it: the save remembers where she is tied up (or that you were aboard — she waits on the water and you stand on the nearest shore); an older save on an island with no town drifts her to the nearest shore you can walk to (_legacy: '2026-10-14-dr') · 🚪 no more stuck in Tobias's doorway: walking out before the lessons steps you back into the room before he calls you back (it used to repeat every frame while you stood on the door) (_legacy: '2026-10-13-mz') · 🧭 every chapel maze can be walked: Hellgate's first maze was cut in two on every visit (its stair out of reach), and small pockets were sealed off in Ironhold, Crystalpeak and Stormgate — the cut-off parts are joined back through the fewest walls · ⚡ Ruth's hall: your own sword no longer cuts down her people, they come back with the hall after a fall, with none left the bolts come for you so the blade can still be charged, and a second more warning before each strike (_legacy: '2026-10-09-gl2') · 📜 the library's wares can be tapped on a phone: tap to choose, tap again to buy (the rows had no tap target) (_legacy: '2026-10-09-gl') · 🛡 worn gear shows on the knight, his own sprite recoloured part by part: the helm, the shoulders and belt (breastplate), the legs and the shield (on his arm and brought round on guard); story liveries still win · 🔥 the seat by the fire: he sits in the chapel library's chair, facing you, his strength coming back over 3½ seconds, and cannot walk, swing, guard or drink until he rises on his own (_legacy: '2026-10-09-rw') · 🏹 ranged weapons in the weapon slot, unlimited shots: the Shepherd's Sling (village shops), the Hunting Bow (Thornwood), the Throwing Axes (Dusthaven, thrown hard), the Crossbow (Ashfield and Hellgate, a bolt through three); each held in his left hand at rest and as he looses; the Prophetic Bow now draws like the hunting bow, gold-tipped, its arrows gold and trailing light (_legacy: '2026-10-09-ch') · 📦 set chapel chests: no more dice — every chest holds what its chapel's table says: the Short Sword in Hearthvale's first chest, Healing Potions (and later Reuben's brews) in every chapel, a piece of armour for each tier, and more gold the deeper you go (_legacy: '2026-10-09-pr') · ⌨ a keyboard controls map (☰ System → ⌨ Keyboard Controls: every key shown, two per action, change any of them, saved per computer; a one-time hint names the potion key) · 🛡 five gear slots — weapon, shield, helm, breastplate, legs — each old suit split into its pieces and sold apart, Ⓐ to wear or take off; ✝ the Armor of God, one piece from each late chapel named for its general, all five worn: "Stand firm" · 🧪 potions and tonics (Greater Healing, the Elixir of Renewal, Might, Ironbark, Swiftfoot, Eagle-Eye) and Reuben's Murky Flask, a quick slot (☰ Items ★, or R on a keyboard); 🍶 Reuben the wandering merchant camps by a cleansed village and moves on, and the inns know where (_legacy: '2026-10-09-bf') · ⚖ every boss fought by a bot: a boss's point-blank burst now lands once (standing inside a boss took a whole bar in one frame, Abaddon too); the warded Pretender King mends half as fast and never more than a tenth past where his knights were called (_legacy: '2026-10-09-rf') · 🌱 the Root Fiend can be beaten: each root heals it far less, they come more slowly and three at most, and cutting one holds the next off (_legacy: '2026-10-08-hb') · 👑 boss health bars like the knight's: green → yellow → red, the numbers on the bar, a pale chunk after each blow, a shake (Abaddon, the Pretender ×2, the King of the Shadows) (_legacy: '2026-10-08-hp') · ❤ a clearer health bar: longer, green → yellow → red, the numbers under it, a pale chunk for what a blow took, a shake when struck, a pulse and a red screen edge when low; 🔤 the canvas labels and race captions a size up, the pixel font preloaded; Squire Matthew moves on with the story; Aldric says "my child" (_legacy: '2026-10-08-tx') · 🔤 the text pass: every overlay's text scales with the screen (and ☰ System → Text Size); 📜 the story in order: lines that came too soon or went stale now follow the story, Abaddon is not re-fought (or un-won by dying), the knighting and the wedding staged true, the wedding verse Ecclesiastes 4:12, the generals' pronouns, no shared names (_legacy: '2026-10-07-si') · 🛒🍺 the shops and inns made grand: five shop halls (general store, forge, fish market, capital market, bazaar) and a two-storey inn with each town's sign over the hearth, all painted whole; the phone copy now shortens local names, proven the same program by scope (_legacy: '2026-10-07-ks') · 🛏 the homestead indoors: the knight's suite (library, fireplace, four-poster, wardrobe glass) with a walkout balcony over the farm, made over for Madison after the wedding and her place on the balcony; the family hall, the children's floor and the barn painted whole; Madison redrawn (dirty-blonde hair, four facings); the Old Mule drawn as a mule; one Sir Aldric after the wedding (_legacy: '2026-10-07-ty') · 🏇 the Tilting Yard: Stormgate's lists on the meadow under the north wall — grandstand, tilt, pavilions, racks and banners; two new north gates down from the city; Stormgate's marshals at its rail (_legacy: '2026-10-07-tk') · ⚔ tourney clean-up: you ride the joust yourself and the calls fade up in the sky; the knight seen from behind, turned square to his man, with forehand, backhand, guard, Ground Pound and hurt frames; a VICTORY / DEFEAT card that a mashed Ⓐ can't skip (_legacy: '2026-10-07-tj') · ⚔ the knight tourneys from behind the knight: circle the champion in duels, roam the melee, his combo and Ground Pound, read the wind-up and parry; 🐎 the joust (its own contest and the Grand Tournament's first bout); no potions (_legacy: '2026-10-07-sc') · 🐎 the tourney's horse race is a steeplechase from behind your mount: your own steed in its pet looks or a tourney horse, four courses through the towns' country, timed jumps, urging on the stride, stamina and drafting against fair rivals; per-course records (_legacy: '2026-10-06-br3') · 🏁 all five regatta courses race from behind your boat: Capital's figure-eight, Mistral's switchbacks, Tabor's sweep, Sunfall's spiral; rival crews slow for tight turns, a hard turn bleeds a little speed (_legacy: '2026-10-06-br2') · 🏁 race controls: ◀ ▶ together on the left, ROW on the right (_legacy: '2026-10-06-br') · 🏁 the boat race from behind your own boat: wind, buoys, gold gates and timed oar strokes against fair rivals (Saltmere first) (_legacy: '2026-10-06-kb2') · ⚓ dock at the Saltmere pier again (a pier or bridge counts as shore from the boat); moored, she looks as she sails (_legacy: '2026-10-06-kb') · ⛵ the knight's own boat is a little royal cutter, 40 px, showing every part fitted at the boat-race dock: hull, sail and mark, figurehead, rig and keel (_legacy: '2026-10-06-kp5') · 🛡 facing left the shield comes round from behind him on guard, not across his front; the side-on shield a touch smaller (_legacy: '2026-10-06-kp4') · 🛡 a bigger, brighter shield side-on, its edge behind him facing left, back at once after a Ground Pound; the point held nearly level (_legacy: '2026-10-06-kp3') · 🛡 the side-on point rides higher; facing right the shield stays on his near arm and swings round from there (_legacy: '2026-10-06-kp2') · 🗡 the resting weapon seen as it should be side-on (carried point-forward) and from behind (the back of the blade) (_legacy: '2026-10-06-kp') · 🛡 the sword hangs in his left hand at rest, the shield comes round on guard, the arms swing as he walks; the Version B weapons (_legacy: '2026-10-06-gp') · ⚔ the weapons redrawn on whole pixels, the crescent swing, one Ground Pound for every weapon (_legacy: '2026-10-05-still') · 🧱 buildings and props drawn in their own space: the brick shimmer is gone (_legacy: '2026-10-05-cam') · 📷 whole-pixel camera, no shimmer while walking; ✒ the outline cached and thinner (_legacy: '2026-10-05-so2', '2026-10-01-so', '2026-10-01-vs', '2026-10-01-hs', '2026-10-01-hl', '2026-10-01-dg', '2026-10-01-fd', '2026-10-01-ow', '2026-10-01-hg', '2026-10-01-sh', '2026-10-01-sg', '2026-10-01-af', '2026-10-01-cp', '2026-10-01-dh', '2026-10-01-tw', '2026-10-01-sm', '2026-10-01-ih', '2026-10-01-hv', '2026-10-01-sa', '2026-10-01-sf', '2026-10-01-ti', '2026-10-01-ta', '2026-09-30-mi', '2026-09-30-mh', '2026-09-30-pl', '2026-09-30-dh', '2026-09-30-uw2', '2026-09-30-uw', '2026-09-20-h')
+const BUILD_TAG = '2026-12-18-hv';  // 🏡 Hearthvale's vale, from the 3D game: a log palisade and timbered gatehouse, a watchtower you can climb (Ⓐ at its ladder; a verse cut in the rail), a mill stream of real water down the east side into a mill pond — fish it from the banks, cross it at two footbridges — and the sawmill's wheel turning in the current; washing on the line, woodpiles, a hen house, goats on the downs; ⚰ the chapel's doors are barred until Aiden is freed — the crypt on its east side is the way in (_legacy: '2026-12-18-se') · 🌾 smooth ground: grass meets sand, ash, snow and bog along a curve with a grass lip, not 4-px steps; ✦ Abaddon's barriers drawn as one soft, breathing veil (the same tiles blocked) (_legacy: '2026-10-24-gk') · 📜 Old Man Mario, from the 3D game: his hut at the wood's edge on the east side of the Homestead, fourteen Greek lessons (the alphabet to John 1:1–5 and the Lord's Prayer), practice for gold, thirteen old leaves of Scripture to find and read word by word (Hearthvale's chapel door, Eldan, the old monk, a lectern in every cleansed sanctuary), his story told a lesson at a time and a last scene when every leaf is read; the boot logo re-encoded smaller to make room on the phone (_legacy: '2026-10-24-gp') · 🎮 controllers: ☰ System → 🎮 Controller — Xbox and GameCube layouts, two Super Nintendo layouts (A & B as printed, or the sword on B), or any button changed, two per action; the left stick moves too; a pad's buttons arrive as the keys the game already knows, so it works on every screen (_legacy: '2026-10-23-bt') · ⛵ the boat stays where you left it: the save remembers where she is tied up (or that you were aboard — she waits on the water and you stand on the nearest shore); an older save on an island with no town drifts her to the nearest shore you can walk to (_legacy: '2026-10-14-dr') · 🚪 no more stuck in Tobias's doorway: walking out before the lessons steps you back into the room before he calls you back (it used to repeat every frame while you stood on the door) (_legacy: '2026-10-13-mz') · 🧭 every chapel maze can be walked: Hellgate's first maze was cut in two on every visit (its stair out of reach), and small pockets were sealed off in Ironhold, Crystalpeak and Stormgate — the cut-off parts are joined back through the fewest walls · ⚡ Ruth's hall: your own sword no longer cuts down her people, they come back with the hall after a fall, with none left the bolts come for you so the blade can still be charged, and a second more warning before each strike (_legacy: '2026-10-09-gl2') · 📜 the library's wares can be tapped on a phone: tap to choose, tap again to buy (the rows had no tap target) (_legacy: '2026-10-09-gl') · 🛡 worn gear shows on the knight, his own sprite recoloured part by part: the helm, the shoulders and belt (breastplate), the legs and the shield (on his arm and brought round on guard); story liveries still win · 🔥 the seat by the fire: he sits in the chapel library's chair, facing you, his strength coming back over 3½ seconds, and cannot walk, swing, guard or drink until he rises on his own (_legacy: '2026-10-09-rw') · 🏹 ranged weapons in the weapon slot, unlimited shots: the Shepherd's Sling (village shops), the Hunting Bow (Thornwood), the Throwing Axes (Dusthaven, thrown hard), the Crossbow (Ashfield and Hellgate, a bolt through three); each held in his left hand at rest and as he looses; the Prophetic Bow now draws like the hunting bow, gold-tipped, its arrows gold and trailing light (_legacy: '2026-10-09-ch') · 📦 set chapel chests: no more dice — every chest holds what its chapel's table says: the Short Sword in Hearthvale's first chest, Healing Potions (and later Reuben's brews) in every chapel, a piece of armour for each tier, and more gold the deeper you go (_legacy: '2026-10-09-pr') · ⌨ a keyboard controls map (☰ System → ⌨ Keyboard Controls: every key shown, two per action, change any of them, saved per computer; a one-time hint names the potion key) · 🛡 five gear slots — weapon, shield, helm, breastplate, legs — each old suit split into its pieces and sold apart, Ⓐ to wear or take off; ✝ the Armor of God, one piece from each late chapel named for its general, all five worn: "Stand firm" · 🧪 potions and tonics (Greater Healing, the Elixir of Renewal, Might, Ironbark, Swiftfoot, Eagle-Eye) and Reuben's Murky Flask, a quick slot (☰ Items ★, or R on a keyboard); 🍶 Reuben the wandering merchant camps by a cleansed village and moves on, and the inns know where (_legacy: '2026-10-09-bf') · ⚖ every boss fought by a bot: a boss's point-blank burst now lands once (standing inside a boss took a whole bar in one frame, Abaddon too); the warded Pretender King mends half as fast and never more than a tenth past where his knights were called (_legacy: '2026-10-09-rf') · 🌱 the Root Fiend can be beaten: each root heals it far less, they come more slowly and three at most, and cutting one holds the next off (_legacy: '2026-10-08-hb') · 👑 boss health bars like the knight's: green → yellow → red, the numbers on the bar, a pale chunk after each blow, a shake (Abaddon, the Pretender ×2, the King of the Shadows) (_legacy: '2026-10-08-hp') · ❤ a clearer health bar: longer, green → yellow → red, the numbers under it, a pale chunk for what a blow took, a shake when struck, a pulse and a red screen edge when low; 🔤 the canvas labels and race captions a size up, the pixel font preloaded; Squire Matthew moves on with the story; Aldric says "my child" (_legacy: '2026-10-08-tx') · 🔤 the text pass: every overlay's text scales with the screen (and ☰ System → Text Size); 📜 the story in order: lines that came too soon or went stale now follow the story, Abaddon is not re-fought (or un-won by dying), the knighting and the wedding staged true, the wedding verse Ecclesiastes 4:12, the generals' pronouns, no shared names (_legacy: '2026-10-07-si') · 🛒🍺 the shops and inns made grand: five shop halls (general store, forge, fish market, capital market, bazaar) and a two-storey inn with each town's sign over the hearth, all painted whole; the phone copy now shortens local names, proven the same program by scope (_legacy: '2026-10-07-ks') · 🛏 the homestead indoors: the knight's suite (library, fireplace, four-poster, wardrobe glass) with a walkout balcony over the farm, made over for Madison after the wedding and her place on the balcony; the family hall, the children's floor and the barn painted whole; Madison redrawn (dirty-blonde hair, four facings); the Old Mule drawn as a mule; one Sir Aldric after the wedding (_legacy: '2026-10-07-ty') · 🏇 the Tilting Yard: Stormgate's lists on the meadow under the north wall — grandstand, tilt, pavilions, racks and banners; two new north gates down from the city; Stormgate's marshals at its rail (_legacy: '2026-10-07-tk') · ⚔ tourney clean-up: you ride the joust yourself and the calls fade up in the sky; the knight seen from behind, turned square to his man, with forehand, backhand, guard, Ground Pound and hurt frames; a VICTORY / DEFEAT card that a mashed Ⓐ can't skip (_legacy: '2026-10-07-tj') · ⚔ the knight tourneys from behind the knight: circle the champion in duels, roam the melee, his combo and Ground Pound, read the wind-up and parry; 🐎 the joust (its own contest and the Grand Tournament's first bout); no potions (_legacy: '2026-10-07-sc') · 🐎 the tourney's horse race is a steeplechase from behind your mount: your own steed in its pet looks or a tourney horse, four courses through the towns' country, timed jumps, urging on the stride, stamina and drafting against fair rivals; per-course records (_legacy: '2026-10-06-br3') · 🏁 all five regatta courses race from behind your boat: Capital's figure-eight, Mistral's switchbacks, Tabor's sweep, Sunfall's spiral; rival crews slow for tight turns, a hard turn bleeds a little speed (_legacy: '2026-10-06-br2') · 🏁 race controls: ◀ ▶ together on the left, ROW on the right (_legacy: '2026-10-06-br') · 🏁 the boat race from behind your own boat: wind, buoys, gold gates and timed oar strokes against fair rivals (Saltmere first) (_legacy: '2026-10-06-kb2') · ⚓ dock at the Saltmere pier again (a pier or bridge counts as shore from the boat); moored, she looks as she sails (_legacy: '2026-10-06-kb') · ⛵ the knight's own boat is a little royal cutter, 40 px, showing every part fitted at the boat-race dock: hull, sail and mark, figurehead, rig and keel (_legacy: '2026-10-06-kp5') · 🛡 facing left the shield comes round from behind him on guard, not across his front; the side-on shield a touch smaller (_legacy: '2026-10-06-kp4') · 🛡 a bigger, brighter shield side-on, its edge behind him facing left, back at once after a Ground Pound; the point held nearly level (_legacy: '2026-10-06-kp3') · 🛡 the side-on point rides higher; facing right the shield stays on his near arm and swings round from there (_legacy: '2026-10-06-kp2') · 🗡 the resting weapon seen as it should be side-on (carried point-forward) and from behind (the back of the blade) (_legacy: '2026-10-06-kp') · 🛡 the sword hangs in his left hand at rest, the shield comes round on guard, the arms swing as he walks; the Version B weapons (_legacy: '2026-10-06-gp') · ⚔ the weapons redrawn on whole pixels, the crescent swing, one Ground Pound for every weapon (_legacy: '2026-10-05-still') · 🧱 buildings and props drawn in their own space: the brick shimmer is gone (_legacy: '2026-10-05-cam') · 📷 whole-pixel camera, no shimmer while walking; ✒ the outline cached and thinner (_legacy: '2026-10-05-so2', '2026-10-01-so', '2026-10-01-vs', '2026-10-01-hs', '2026-10-01-hl', '2026-10-01-dg', '2026-10-01-fd', '2026-10-01-ow', '2026-10-01-hg', '2026-10-01-sh', '2026-10-01-sg', '2026-10-01-af', '2026-10-01-cp', '2026-10-01-dh', '2026-10-01-tw', '2026-10-01-sm', '2026-10-01-ih', '2026-10-01-hv', '2026-10-01-sa', '2026-10-01-sf', '2026-10-01-ti', '2026-10-01-ta', '2026-09-30-mi', '2026-09-30-mh', '2026-09-30-pl', '2026-09-30-dh', '2026-09-30-uw2', '2026-09-30-uw', '2026-09-20-h')
 
 // ── tiny Web Audio kit (game has no audio system yet; kept self-contained) ──
 let bootAC=null;
