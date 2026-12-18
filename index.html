@@ -22065,7 +22065,8 @@ function draw(){
     }
   }
   // ── ABADDON'S BARRIERS: pulsing rings of dark power around still-sealed towns ──
-  if(place.kind==='overworld'){
+  if(place.kind==='overworld') owBarrierVeil(camX,camY);
+  if(false){   // _legacy: per-tile purple squares
     const ph=Date.now()/300;
     for(let ry=-1;ry<=VIEW_TH;ry++) for(let rx=-1;rx<=VIEW_TW;rx++){
       const tx=t0x+rx, ty=t0y+ry;
@@ -30396,12 +30397,34 @@ function _owFam(tx,ty){ const v=WORLD[ty]&&WORLD[ty][tx]; if(v===undefined) retu
 // that wins a smooth (bilinear) vote of the tile centres round it, nudged by noise — so where
 // two grounds meet, the border wanders across the tiles instead of following the grid
 const OW_PAINT={g:OWK.grass,f:OWK.forest,s:OWK.sand,b:OWK.bog,a:OWK.ash,w:OWK.snow};
-function _owBlend(x,y,tx,ty,mine){
+function _owBlend(x,y,tx,ty,mine){   // pixel-fine: the border is a smooth curve, with a grass lip
   const cells=_owCached(2,tx,ty,()=>_owBlendCells(tx,ty,mine)); if(!cells) return;
-  for(let i=0;i<16;i++){ const f=cells[i]; if(f) _p(x+(i&3)*4,y+(i>>2)*4,4,4,OW_PAINT[f]); } }
+  for(let i=0;i<256;i++){ const c=cells[i]; if(!c) continue; const f=c[0], k=c[1];
+    _p(x+(i&15),y+(i>>4),1,1, k===1?OW_LIP[f]:k===2?OW_SHADE[f]:OW_PAINT[f]); } }
+const OW_LIP={g:'#468e4a',f:'#2f6a3a',s:'#d8c488',b:'#30362f',a:'#5a5249',w:'#c9d6e0'};   // the edge of a grass rim
+const OW_SHADE={g:'#559a56',f:'#357a42',s:'#d6c08a',b:'#30362f',a:'#5a5249',w:'#d6e0e8'};  // ground in the grass's shadow
+const _OW_RANK={g:3,f:2,w:1,s:0,a:0,b:0};
+function _owBlendAt(u,v){   // which ground wins at world point (u,v), in tile units — the same answer from every tile
+  const i0=Math.floor(u), j0=Math.floor(v), fu=u-i0, fv=v-j0, w={}; let any=false;
+  const add=(i,j,k)=>{ const f=_owFam(i,j); if(!f) return; any=true; w[f]=(w[f]||0)+k; };
+  add(i0,j0,(1-fu)*(1-fv)); add(i0+1,j0,fu*(1-fv)); add(i0,j0+1,(1-fu)*fv); add(i0+1,j0+1,fu*fv);
+  if(!any) return null;
+  const nz=(_owN(u*0.9,v*0.9,31)-0.5)*1.1+(_owN(u*2.6,v*2.6,32)-0.5)*0.45;
+  let best=null, bw=-1e9; for(const f in w){ const ww=w[f]+(_OW_RANK[f]>=2?nz:-nz)*0.5; if(ww>bw){ bw=ww; best=f; } }
+  return best; }
 function _owBlendCells(tx,ty,mine){
   let mixed=false; for(let b=-1;b<=1&&!mixed;b++) for(let a=-1;a<=1;a++){ const f=_owFam(tx+a,ty+b); if(f&&f!==mine){ mixed=true; break; } }
-  if(!mixed) return null; const out=new Array(16).fill(null);
+  if(!mixed) return null; const out=new Array(256).fill(null);
+  const at=(cx,cy)=>_owBlendAt(tx+(cx+0.5)/16-0.5, ty+(cy+0.5)/16-0.5)||mine;
+  for(let cy=0;cy<16;cy++) for(let cx=0;cx<16;cx++){
+    const f=at(cx,cy), r=_OW_RANK[f]||0;
+    const nb=[at(cx-1,cy),at(cx+1,cy),at(cx,cy-1),at(cx,cy+1)];
+    let k=0;
+    if(r>=2 && nb.some(n=>(_OW_RANK[n]||0)<r)) k=1;              // grass/forest pixel on the rim: a darker lip
+    else if(r<2 && (_OW_RANK[nb[2]]||0)>=2) k=2;                  // just below the lip: a touch of shadow
+    if(f!==mine || k) out[cy*16+cx]=[f,k]; }
+  return out;
+  /* _legacy 4px cells:
   for(let cy=0;cy<4;cy++) for(let cx=0;cx<4;cx++){
     const u=tx+(cx+0.5)/4-0.5, v=ty+(cy+0.5)/4-0.5, i0=Math.floor(u), j0=Math.floor(v), fu=u-i0, fv=v-j0;
     const w={}; const add=(i,j,k)=>{ const f=_owFam(i,j)||mine; w[f]=(w[f]||0)+k; };
@@ -30409,7 +30432,7 @@ function _owBlendCells(tx,ty,mine){
     const nz=(_owN(u*0.9,v*0.9,31)-0.5)*1.1+(_owN(u*2.6,v*2.6,32)-0.5)*0.45;
     let best=mine, bw=(w[mine]||0)+nz; for(const f in w){ if(f===mine) continue; const ww=w[f]-nz; if(ww>bw){ bw=ww; best=f; } }
     if(best!==mine) out[cy*4+cx]=best; }
-  return out; }
+  return out; */ }
 const _owBleed=_owBlend;
 // ── grass, flowers ──
 function _owGrass(x,y,tx,ty,flowers){
@@ -30574,6 +30597,39 @@ function _owSprite(kind,tx,ty,w,h,ox,oy,paint){ // a cached canvas for this tile
   if(_owTiles.size>9000){ let n=0; for(const kk of _owTiles.keys()){ _owTiles.delete(kk); if(++n>=2000) break; } }
   return v; }
 const OW_PAINTERS={ 0:(x,y,tx,ty)=>_owGrass(x,y,tx,ty,false), 4:(x,y,tx,ty)=>_owGrass(x,y,tx,ty,true), 7:_owForest, 1:_owTree, 2:_owRoad, 3:_owWaterBase, 19:_owSand, 28:_owBog, 25:_owAsh, 22:_owSnow };
+// ── ✦ ABADDON'S VEIL: one smooth, breathing band per sealed town (blocks the same tiles as before) ──
+function owBarrierVeil(camX,camY){
+  const t=Date.now()/1000;
+  for(let i=1;i<BARRIERS.length;i++){
+    if(chapelProgress[i-1]) continue;
+    const [cx,cy,rx,ry]=BARRIER_GEO[i];
+    const X=(cx+0.5)*TILE-camX, Y=(cy+0.5)*TILE-camY;
+    const k0=Math.sqrt(0.80), RX=rx*TILE, RY=ry*TILE;
+    if(X+RX+TILE<0||X-RX-TILE>VW||Y+RY+TILE<0||Y-RY-TILE>VH) continue;
+    const mid=(k0+1)/2, band=(1-k0)*Math.min(RX,RY)+TILE;
+    ctx.save();
+    // soft body of the veil: layered strokes, darkest in the middle of the band
+    const breathe=0.85+0.15*Math.sin(t*1.4+i);
+    ctx.strokeStyle='#4a1678';
+    for(let j=0;j<8;j++){ ctx.globalAlpha=0.07*breathe; ctx.lineWidth=band*(1-j/8)+2;
+      ctx.beginPath(); ctx.ellipse(X,Y,RX*mid,RY*mid,0,0,Math.PI*2); ctx.stroke(); }
+    // two thin glowing rims
+    ctx.lineWidth=1.5; ctx.strokeStyle='#c78cff';
+    for(const kk of [k0-TILE/(2*Math.min(RX,RY)), 1+TILE/(2*Math.min(RX,RY))]){
+      ctx.globalAlpha=0.45+0.25*Math.sin(t*2.2+kk*9);
+      ctx.beginPath(); ctx.ellipse(X,Y,RX*kk,RY*kk,0,0,Math.PI*2); ctx.stroke();
+    }
+    // drifting motes along the ring
+    ctx.fillStyle='#e6ccff';
+    for(let n=0;n<90;n++){
+      const a=n*0.0698+t*0.05*(n%2?1:-1), kk=k0+((n*37)%100)/100*(1-k0);
+      const px_=X+Math.cos(a)*RX*kk, py_=Y+Math.sin(a)*RY*kk - ((t*6+n*13)%10);
+      if(px_<-2||px_>VW+2||py_<-2||py_>VH+2) continue;
+      ctx.globalAlpha=0.35+0.35*Math.sin(t*3+n); ctx.fillRect(Math.round(px_),Math.round(py_),1,1);
+    }
+    ctx.restore();
+  }
+}
 function drawOverworldTile(t,x,y,tx,ty){
   const paint=OW_PAINTERS[t]; if(!paint) return false;
   if(t===1 && (_owDesert(tx,ty)||_owAshland(tx,ty))) return false;
