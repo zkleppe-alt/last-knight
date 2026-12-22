@@ -15839,7 +15839,7 @@ function portraitFor(speaker){
   if(typeof ABADDON_ART!=='undefined'){
     const _ph=(typeof abaddon!=='undefined' && abaddon.active)?(abaddon.phase|0):0;
     const _p=Math.max(0,Math.min(2,_ph));
-    PORTRAITS['abaddon, the demon king']=makeAbaddonPortrait(_p);
+    PORTRAITS['abaddon, the demon king']=villainPortrait('ab'+_p);
     // drop the baked image when the phase turns, or the cache serves the face he
     // wore when he FIRST spoke for the rest of the fight
     if(_portraitPhase!==_p){
@@ -15852,14 +15852,13 @@ function portraitFor(speaker){
     PORTRAIT_ALIAS['the deceiver']='abaddon, the demon king';
     PORTRAIT_ALIAS['the destroyer']='abaddon, the demon king';
     PORTRAIT_ALIAS['the desperate']='abaddon, the demon king';
-    // The Pretender wears the same shape and a crown that does not fit him:
-    // warmer, more human, visibly a usurper rather than a fallen angel.
-    PORTRAITS['the pretender king']=makeAbaddonPortrait(_p, true);
+    // The Pretender is the armoured goldfish, whoever’s throne he sits on (_legacy: Abaddon’s bust in warmer colours)
+    PORTRAITS['the pretender king']=villainPortrait('fish');
     PORTRAIT_ALIAS['the usurper']='the pretender king';
     PORTRAIT_ALIAS['the tyrant']='the pretender king';
     PORTRAIT_ALIAS['the cornered']='the pretender king';
     PORTRAIT_ALIAS['the pretender']='the pretender king';
-    PORTRAIT_ALIAS['the king of the shadows']='the pretender king';
+    PORTRAITS['the king of the shadows']=wolfKingPortrait;
   }
   if(!speaker) return null;
   // names arrive with markup, with either apostrophe, in any case — a lookup
@@ -22420,6 +22419,8 @@ function drawCrop(x,y,stage,c){
   const s=Math.max(0,Math.min(3,stage|0));
   (CROP_SPRITES[(c&&c.type)||'wheat']||drawCrop_wheat)(x,y,s);
 }
+// the last arena sits mid-screen with room over the dais for his crown; a short screen leans to keep him and the knight both in sight. Only the view moves (_legacy: 0,0 — his head was under the health bar)
+function abaddonView(){ const x=Math.max(0,Math.round((VW-ABADDON_W*TILE)/2)), top=48, room=VH-ABADDON_H*TILE; if(room>=top||abaddon.victory&&room>=24) return [x,Math.min(top,room)]; return [x,Math.max(Math.max(0,room),Math.min(top,Math.round(VH/2-(Math.min(abaddon.y,player.y)-top+Math.max(player.y,abaddon.y)+22)/2)))]; }
 function draw(){
   const m=activeGrid(), vw=VIEW_TW*TILE, vh=VIEW_TH*TILE;
   let camX=player.x-vw/2+TILE/2, camY=player.y-vh/2+TILE/2;
@@ -22443,7 +22444,7 @@ function draw(){
     const _P=bossCfg().phases[b.phase], _pc=_P.color;
     const _t=performance.now();
     // the void beyond the hall, with slow embers rising through it
-    ctx.fillStyle='#07030b'; ctx.fillRect(0,0,VW,VH);
+    ctx.fillStyle='#07030b'; ctx.fillRect(0,0,VW,VH); const _av=abaddonView(); ctx.save(); ctx.translate(_av[0],_av[1]);
     for(let i=0;i<26;i++){
       const sp=0.22+((i%5)*0.06);
       const ex=((i*137)%(ABADDON_W*TILE));
@@ -22530,14 +22531,13 @@ function draw(){
       if(b.shield){ ctx.strokeStyle='#8fd0ff'; ctx.globalAlpha=0.5+0.3*Math.abs(Math.sin(Date.now()*0.01)); ctx.lineWidth=3; ctx.beginPath(); ctx.arc(ax+TILE/2,ay+TILE/2,TILE*1.1,0,7); ctx.stroke(); ctx.globalAlpha=1; }
       ctx.shadowColor=bossCfg().phases[b.phase].color; ctx.shadowBlur=14;
       if(abaddon.who==='pretender'){
-        if(b.hurt>0){ ctx.globalAlpha=0.55; ctx.fillStyle='#ffd0c0'; ctx.fillRect(ax-4,ay-6,TILE+8,TILE+10); ctx.globalAlpha=1; }
-        drawDemonKing(ax-2, ay-6);                          // the 16x20 usurper sprite, centred on the boss tile
+        drawPretenderKing(ax-2, ay-4, b.state==='telegraph'?2:_vkStir(), b.hurt>0);
       } else {
         // ── ABADDON ── _legacy: five flat rectangles that never changed, however
         //   far into the fight you were. He begins REGAL — crowned, robed, almost
         //   kingly — and comes apart as his phases turn: the crown splits into
         //   horns, wings tear free, and at the last the face falls away.
-        drawAbaddonKing(ax-4, ay-10, b.phase|0, b.t||performance.now()/16, b.hurt>0);
+        drawAbaddonKing(ax, ay, b.phase|0, b.state==='telegraph'?2:_vkStir(), b.hurt>0);
       }
       ctx.restore();
       if(b.pop){ b.pop.t--; drawDmgPop(ax,ay,b.pop); if(b.pop.t<=0)b.pop=null; }
@@ -22545,12 +22545,11 @@ function draw(){
     // 👑 VICTORY BEAT: Abaddon dissolves, a shaft of holy light, then Sir Aldric walks up
     if(abaddon.victory){ const v=abaddon.victory; const ax=Math.round(b.x), ay=Math.round(b.y);
       if(v.phase==='death'){
-        if(v.t<420){ ctx.fillStyle=`rgba(255,255,255,${0.75*(1-v.t/420)})`; ctx.fillRect(0,0,VW,VH); }   // death flash
+        if(v.t<420){ ctx.fillStyle=`rgba(255,255,255,${0.75*(1-v.t/420)})`; ctx.fillRect(-_av[0],-_av[1],VW,VH); }   // death flash
         const al=Math.max(0, 1-v.t/2000);
         if(al>0){ ctx.globalAlpha=al; const sy=ay+Math.round((v.t/2600)*TILE*1.4);   // sink as he fades
-          if(abaddon.who==='pretender') drawDemonKing(ax-2, sy-6);
-          else { px(ax-2,sy+2,TILE+4,TILE+2,'#2a0a2e'); px(ax-6,sy-2,5,8,'#5a1a4a'); px(ax+TILE+1,sy-2,5,8,'#5a1a4a');
-            px(ax-1,sy-5,4,6,'#7a1a2a'); px(ax+TILE-3,sy-5,4,6,'#7a1a2a'); px(ax+3,sy+5,3,3,'#ff3a3a'); px(ax+TILE-6,sy+5,3,3,'#ff3a3a'); }
+          if(abaddon.who==='pretender') drawPretenderKing(ax-2, sy-4, 0, false);
+          else drawAbaddonKing(ax, sy, b.phase|0, 0, false);
           ctx.globalAlpha=1; }
         for(const m of abaddon.deathMotes){ ctx.globalAlpha=m.life; px(Math.round(m.x),Math.round(m.y),2,2,'#b026ff'); } ctx.globalAlpha=1;
         ctx.globalAlpha=0.18*Math.min(1,v.t/1100); ctx.fillStyle='#fff7d8'; ctx.fillRect(b.x-TILE, 0, TILE*3, ABADDON_H*TILE); ctx.globalAlpha=1;  // shaft of light
@@ -22558,9 +22557,9 @@ function draw(){
       if(v.phase==='father'||v.phase==='transition'){
         drawAldric(Math.round(cutAldric.x), Math.round(cutAldric.y), {dir:cutAldric.dir, moving:(v.phase==='father'&&cutAldric.y>(ABADDON_H-2)*TILE+1), frame:cutAldric.frame});
       }
-      if(v.phase==='transition'){ ctx.fillStyle=`rgba(0,0,0,${v.fade||0})`; ctx.fillRect(0,0,VW,VH); }
+      if(v.phase==='transition'){ ctx.fillStyle=`rgba(0,0,0,${v.fade||0})`; ctx.fillRect(-_av[0],-_av[1],VW,VH); }
     }
-    drawKnight(Math.round(player.x),Math.round(player.y));
+    drawKnight(Math.round(player.x),Math.round(player.y)); ctx.restore();
     // boss HP bar (top) + phase name
     if(!abaddon.victory){ const P=bossCfg().phases[b.phase];
     // _legacy: a P.color fill on rgba(0,0,0,.6), 8px tall, no numbers
@@ -23015,7 +23014,7 @@ function draw(){
     if(place.id==='mistthrone' && !mistThrone.purified && !mistThrone.fighting && !mistThrone.cine
         && !mistThrone.lastStand && !mistThrone.freeable && !mistThrone.fled){
       const sx=Math.round(7*TILE-camX), sy=Math.round(1*TILE-camY);
-      if(typeof drawDemonKing==='function') drawDemonKing(sx-2, sy-8);   // the seated Pretender
+      drawPretenderKing(sx-2, sy-8, _vkStir(), false);   // the seated Pretender
     }
     // she is only here until he drags her through the portal — then she is gone for good
     if(place.id==='mistthrone' && !mistThrone.purified && !mistThrone.madisonTaken
@@ -39088,48 +39087,9 @@ function drawThrone(){
   // skip hint (during the silent phases)
   if(cutscene.phase==='fadein'||cutscene.phase==='walk'){ ctx.fillStyle='rgba(255,255,255,.75)'; ctx.font='8px sans-serif'; ctx.textAlign='right'; ctx.fillText('\u24b7 / tap Skip \u25b6', VW-6, 13); ctx.textAlign='left'; }
 }
-function drawDemonKing(x,y){  // 16x20 — the Demon King (armored goldfish monarch, eyepatch, golden trident)
-  px(x+1,y+0,1,2,'#f2c14e');
-  px(x+3,y+0,1,2,'#f2c14e');
-  px(x+2,y+0,1,2,'#f2c14e');
-  px(x+1,y+2,3,1,'#e8a83e');
-  px(x+2,y+3,1,14,'#b8912a');
-  px(x+6,y+0,1,2,'#f2c14e');
-  px(x+9,y+0,1,2,'#f2c14e');
-  px(x+12,y+0,1,2,'#f2c14e');
-  px(x+6,y+2,7,1,'#f2c14e');
-  px(x+6,y+3,7,1,'#e8a83e');
-  px(x+5,y+4,9,6,'#e8892a');
-  px(x+6,y+4,7,1,'#f2a94e');
-  px(x+5,y+9,9,1,'#c86a1e');
-  px(x+5,y+5,4,1,'#2a2230');
-  px(x+6,y+5,2,2,'#2a2230');
-  px(x+10,y+5,3,2,'#f4f0e8');
-  px(x+11,y+6,1,1,'#1a1a22');
-  px(x+8,y+8,3,1,'#e8a0b8');
-  px(x+8,y+9,3,1,'#c87898');
-  px(x+13,y+6,1,3,'#c86a1e');
-  px(x+6,y+10,7,2,'#e8d8a8');
-  px(x+7,y+12,5,1,'#d8c088');
-  px(x+3,y+9,3,3,'#3a3a44');
-  px(x+3,y+9,3,1,'#f2c14e');
-  px(x+13,y+9,3,3,'#3a3a44');
-  px(x+13,y+9,3,1,'#f2c14e');
-  px(x+1,y+12,3,3,'#a8402a');
-  px(x+1,y+12,3,1,'#c8563a');
-  px(x+5,y+13,9,4,'#2a2a32');
-  px(x+5,y+13,9,1,'#3a3a44');
-  px(x+8,y+13,3,3,'#3a6ac0');
-  px(x+8,y+13,1,1,'#f2c14e');
-  px(x+9,y+14,1,1,'#f2c14e');
-  px(x+10,y+15,1,1,'#f2c14e');
-  px(x+5,y+16,9,1,'#f2c14e');
-  px(x+5,y+17,9,1,'#e8a83e');
-  px(x+6,y+18,3,2,'#e8892a');
-  px(x+10,y+18,3,2,'#e8892a');
-  px(x+6,y+19,3,1,'#f4e8d0');
-  px(x+10,y+19,3,1,'#f4e8d0');
-}
+// the Pretender King — Zak’s armoured goldfish monarch, eyepatch and golden trident (_legacy: drawDemonKing, a 16x20 sprite; the Demon King is Abaddon)
+// x,y: the old sprite’s corner, so every scene stands him where it always did
+function drawPretenderKing(x,y,pose,hurt){ drawVillain(x+10,y+20,'fish',pose??0,.78,hurt); }
 
 function drawWagon(x,y,driving,dir){
   if(TRADE_ON){ TRADE_ART.drawCart(x,y,tradeCartSkin(wagon.cur),driving,dir,driving?(((Date.now()/160)|0)%2):0); return; }
@@ -40084,12 +40044,12 @@ function drawThroneCine(camX,camY){
   ctx.globalAlpha=Math.max(0,c.alpha);
   if(c.phase==='fall'){ // crumpled: draw him low and squashed
     ctx.save(); ctx.translate(x+8,y+16); ctx.rotate(-0.5); ctx.translate(-8,-16);
-    if(typeof drawDemonKing==='function') drawDemonKing(0,4); ctx.restore(); }
+    drawPretenderKing(0,4); ctx.restore(); }
   else if(c.phase==='rise'){ const lift=Math.min(1,c.t/24);
     ctx.save(); ctx.translate(x+8,y+16); ctx.rotate(-0.5*(1-lift)); ctx.translate(-8,-16);
-    if(typeof drawDemonKing==='function') drawDemonKing(0,4*(1-lift)); ctx.restore(); }
+    drawPretenderKing(0,4*(1-lift)); ctx.restore(); }
   else { const list=Math.sin(c.t*0.25)*1.5;   // limping list
-    if(typeof drawDemonKing==='function') drawDemonKing(x-2+list, y-8); }
+    drawPretenderKing(x-2+list, y-8); }
   ctx.globalAlpha=1;
 }
 function drawThroneBoss(camX,camY){
@@ -40117,7 +40077,7 @@ function drawThroneBoss(camX,camY){
   if(b.wardFlash>0){ b.wardFlash--; ctx.strokeStyle='rgba(220,240,255,0.9)'; ctx.lineWidth=3;
     ctx.beginPath(); ctx.arc(bcx,bcy,TILE*1.2,0,7); ctx.stroke(); }
   if(b.hurt>0 && (b.hurt%4<2)) ctx.globalAlpha=0.6;
-  if(typeof drawDemonKing==='function') drawDemonKing(bx-2, by-8);
+  drawPretenderKing(bx-2, by-8, b.state==='telegraph'?2:_vkStir(), b.hurt>0 && (b.hurt%4<2));
   ctx.globalAlpha=1; if(b.hurt>0) b.hurt--;
   // boss HP bar (top of screen)
   const bw=VW-40, bh=9, bxp=20, byp=VH-28;   // low, clear of the HUD  (_legacy: bh 7, an orange fill, no numbers)
@@ -40474,16 +40434,8 @@ function drawPretender(x,y,b){
     ctx.strokeStyle=(b.tellKind==='blue')? 'rgba(120,205,255,'+pulse.toFixed(2)+')' : 'rgba(255,80,60,'+pulse.toFixed(2)+')';
     ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x+TILE/2, y+TILE/2, TILE*1.15, 0, Math.PI*2); ctx.stroke();
   }
-  const hurt=b.hurt>0 && (b.hurt&2);
-  const gold=hurt?'#fff0c0':'#d8b050', dark=hurt?'#c0a080':'#6a4a2a', shadow='#3a2438';
-  px(x+2,y+13,12,3,shadow);                          // the dark he stands in
-  px(x+4,y+4,8,9,gold); px(x+4,y+4,8,2,'#f0d890');   // gilt cuirass
-  px(x+5,y+7,6,1,dark); px(x+5,y+10,6,1,dark);
-  px(x+3,y+5,1,7,'#b09040'); px(x+12,y+5,1,7,'#b09040');   // pauldron edges
-  px(x+5,y+1,6,4,'#e8c8a0');                         // the face
-  px(x+6,y+2,1,1,'#3a2438'); px(x+9,y+2,1,1,'#3a2438');
-  px(x+4,y,8,2,gold); px(x+4,y-1,1,2,gold); px(x+7,y-2,2,3,gold); px(x+11,y-1,1,2,gold);   // the stolen crown
-  if(b.state==='charge'||b.state==='leap'){ px(x-2,y+6,3,6,'#c0392b'); px(x+15,y+6,3,6,'#c0392b'); }  // the cape flares
+  // the same goldfish who fled the throne (_legacy: a gilt block of a man)
+  drawPretenderKing(x-2, y-4, (b.state==='tell'||b.state==='charge'||b.state==='leap')?2:_vkStir(), b.hurt>0 && !!(b.hurt&2));
 }
 function drawPretenderHud(){
   const b=sunBoss.boss; if(!b) return;
@@ -40762,113 +40714,68 @@ function guardianOf(d){ if(!d||!d.boss||d.fallen||d.beast) return -1; if(typeof 
 function drawGuardianFoe(x,y,d,n){ const crypt=place.kind==='dungeon', al=ctx.globalAlpha; if(crypt&&dungeon.townId===1&&n===1&&!(d.dying>0)&&!ironSolid(d)) ctx.globalAlpha=al*(.34+Math.sin(performance.now()/300)*.05); else if(crypt&&dungeon.townId===1&&n===1&&!(d.dying>0)){ const g=ctx.createRadialGradient(x+8,y-4,4,x+8,y-4,30); g.addColorStop(0,'rgba(150,200,255,.42)'); g.addColorStop(1,'rgba(150,200,255,0)'); ctx.fillStyle=g; ctx.fillRect(x-22,y-34,60,60); }   // he rings like struck iron
   if(d.alive!==false||d.dying>0) drawGuardian(x,y,d,n); ctx.globalAlpha=al; if(d.dying>0||d.alive===false){ if(d.pop) drawDmgPop(x,y,d.pop); return; }
   const top=Math.round(y-[28,41,41,41,39,42,41,46,43,45][n]), nm=d.name||'BOSS'; if(d.hp<d.maxHp){ px(x-7,top,30,5,'#120c18'); px(x-6,top+1,28,3,'#3a1018'); px(x-6,top+1,Math.max(0,Math.round(28*d.hp/d.maxHp)),3,d.enraged?'#ff8a2a':'#ff3a5a'); } ctx.font='bold 7px monospace'; ctx.textAlign='center'; ctx.fillStyle='#120c18'; for(const [a,b] of [[-1,0],[1,0],[0,-1],[0,1]]) ctx.fillText(nm,x+8+a,top-3+b); ctx.fillStyle='#ffd05a'; ctx.fillText(nm,x+8,top-3); ctx.textAlign='left'; if(d.pop) drawDmgPop(x,y-10,d.pop); }
-// The Demon King across his three phases: the Deceiver, the Destroyer, and the
-// Desperate. Each phase keeps the last one's silhouette and adds to it, so the
-// thing you are fighting is recognisably the same creature getting worse.
-const ABADDON_ART = {
-  0:{ tint:'#3a1a4a', hi:'#8a4ad8', eye:'#ff8a3a', robe:'#5a1a4a', gold:'#e8c25a' },
-  1:{ tint:'#2a0a2e', hi:'#b026ff', eye:'#ff3a3a', robe:'#3a0a2a', gold:'#c9a94a' },
-  2:{ tint:'#1a0418', hi:'#ff2a5a', eye:'#ffffff', robe:'#240418', gold:'#8a6a20' },
-};
-// ── ABADDON'S PORTRAIT ── He is the one speaker who should stop you cold, so he
-// gets a bust of his own for each phase: crowned and almost beautiful at first,
-// then split, then a thing with no face left. Same 64x76 frame as everyone else.
-function makeAbaddonPortrait(ph, pretender){
-  return (q)=>{
-    const P=PORTRAIT_PAL;
-    // the Usurper is a MAN who took a throne, not the thing that fell from
-    // heaven: warmer, ruddier, and the crown never quite sits right
-    const A = pretender
-      ? [{tint:'#6a3a2a',hi:'#e0885a',eye:'#ffb03a',robe:'#7a2a1a',gold:'#e8c25a'},
-         {tint:'#5a2a1a',hi:'#d0503a',eye:'#ff6a2a',robe:'#5e1e12',gold:'#c9a94a'},
-         {tint:'#3a180e',hi:'#ff6a1a',eye:'#ffd05a',robe:'#3a1008',gold:'#8a6a20'}][ph]
-      : (ABADDON_ART[ph]||ABADDON_ART[0]);
-    const sh=(hex,f)=>{ const c=parseInt(String(hex).slice(1),16);
-      let r=(c>>16)&255,g=(c>>8)&255,b=c&255;
-      if(f>=0){ r+=(255-r)*f; g+=(255-g)*f; b+=(255-b)*f; } else { r*=(1+f); g*=(1+f); b*=(1+f); }
-      return '#'+[r,g,b].map(v=>('0'+Math.round(v).toString(16)).slice(-2)).join(''); };
-    const DK=sh(A.tint,-0.45), DKR=sh(A.tint,-0.7), MID=sh(A.tint,0.18), HIL=sh(A.hi,0.35);
-    // a backdrop that worsens with him: embers, then fire, then nothing
-    q(0,0,64,76, ph===0?'#1b0f24':ph===1?'#240a1c':'#140208');
-    q(0,0,64,30, ph===0?'#2a1636':ph===1?'#3a0e26':'#200410');
-    for(let i=0;i<7;i++) q(4+i*9, 3+((i*5)%9), 2, 2, ph===2?'#ff2a4a':A.hi);
-    q(0,72,64,4,'#0a0208'); q(0,0,2,76,'#0a0208'); q(60,0,2,76,'#0a0208');
-    // wings behind, spreading with each phase
-    const wsp=ph*4;
-    q(2-wsp>0?2-wsp:0, 18, 6, 34, A.robe); q(56+wsp<58?56+wsp:56, 18, 6, 34, DK);
-    if(ph>=1){ for(let i=0;i<5;i++){ q(1, 20+i*7, 4, 4, A.hi); q(59, 20+i*7, 4, 4, DK); } }
-    // shoulders: a king's mantle, then armour, then bare ruin
-    q(3,58,58,18, A.robe); q(3,58,58,3, sh(A.robe,0.25));
-    q(3,58,16,18, sh(A.robe,0.2)); q(45,58,16,18, sh(A.robe,-0.3));
-    if(ph===0){ q(20,60,24,4,A.gold); q(20,60,24,1,'#f6e6a8'); q(28,64,8,10,A.gold); }
-    if(ph>=1){ q(22,62,20,8,'#000000'); q(26,64,4,4,A.eye); q(34,64,4,4,A.eye); }
-    // neck and head
-    q(25,48,14,12, DK);
-    q(16,12,32,40, A.tint);
-    q(16,12,9,40, MID);
-    q(42,12,6,40, DK);
-    q(16,12,32,3, HIL);
-    q(18,20,28,3, DKR);                                  // brow ridge
-    q(18,46,28,4, DKR);                                  // jaw
-    // eyes — burning, and the brightest thing in the frame
-    q(20,24,10,7,'#12060c'); q(34,24,10,7,'#12060c');
-    q(21,25,8,5, A.eye); q(35,25,8,5, A.eye);
-    q(22,26,4,3, sh(A.eye,0.45)); q(36,26,4,3, sh(A.eye,0.45));
-    q(23,26,2,1,'#ffffff'); q(37,26,2,1,'#ffffff');
-    // nose and maw
-    q(30,30,5,10, DK); q(30,30,2,10, MID);
-    if(ph<2){ q(24,42,16,5, DKR); q(25,43,14,2,'#12060c');
-              for(let i=0;i<6;i++) q(26+i*2,42,1,2,'#e8e0d0'); }
-    else { q(20,38,24,14,'#000000');                     // the face is gone
-           for(let i=0;i<8;i++){ q(21+i*3,38,2,5,'#e8e0d0'); q(21+i*3,47,2,5,'#e8e0d0'); } }
-    // the crown: whole, then split, then only horns
-    if(ph===0){ for(let i=0;i<5;i++){ q(14+i*8,0,5,10,A.gold); q(14+i*8,0,5,2,'#f6e6a8'); }
-                q(12,8,40,5,A.gold); q(12,8,40,2,'#f6e6a8'); q(12,12,40,2,sh(A.gold,-0.4));
-                q(30,2,4,4,'#c03a3a'); }
-    else if(ph===1){ q(8,0,6,14,A.gold); q(50,0,6,14,A.gold);
-                     q(6,2,4,6,sh(A.gold,-0.3)); q(54,2,4,6,sh(A.gold,-0.3));
-                     q(16,6,32,4,DKR); }
-    else { q(4,0,8,18,A.hi); q(52,0,8,18,A.hi);
-           q(0,6,6,8,A.hi); q(58,6,6,8,A.hi);
-           q(18,2,28,6,DKR); }
-    q(13,11,38,1,'#0a0208'); q(10,13,1,40,'#0a0208'); q(53,13,1,40,'#0a0208');
-  };
-}
-function drawAbaddonKing(x,y,ph,t,hurt){
-  const A=ABADDON_ART[Math.max(0,Math.min(2,ph))]||ABADDON_ART[0];
-  const OL='#0c0610';
-  const s=1.8+ph*0.25;                                  // he SWELLS as he falls
-  const q=(lx,ly,w,h,c)=>{ ctx.fillStyle=hurt?'#ffd0e0':c;
-    ctx.fillRect(Math.round(x+lx*s), Math.round(y+ly*s), Math.max(1,Math.round(w*s)), Math.max(1,Math.round(h*s))); };
-  const bob=Math.round(Math.sin(t*0.05)*1.2);
-  // wings — folded and almost courtly at first, torn wide open by the end
-  const wsp=2+ph*3, wh=8+ph*4;
-  q(-2-wsp, 3+bob, 3, wh, A.robe); q(15+wsp, 3+bob, 3, wh, A.robe);
-  if(ph>=1){ q(-4-wsp, 2+bob, 2, wh+3, A.hi); q(17+wsp, 2+bob, 2, wh+3, A.hi); }
-  if(ph>=2){ for(let i=0;i<4;i++){ q(-6-wsp, 3+bob+i*4, 3, 2, A.hi); q(19+wsp, 3+bob+i*4, 3, 2, A.hi); } }
-  // the robe, and the body beneath it
-  q(1, 12+bob, 14, 12, A.robe);
-  q(1, 12+bob, 4, 12, A.hi);
-  q(2, 6+bob, 12, 8, A.tint);
-  q(2, 6+bob, 4, 8, A.hi);
-  if(ph===0){ q(3, 13+bob, 10, 2, A.gold); q(3, 13+bob, 10, 1, '#f6e6a8'); }   // a royal sash
-  if(ph>=1){ q(4, 15+bob, 8, 5, '#000000'); q(5, 16+bob, 2, 2, A.eye); }        // a hole opens in him
-  // head
-  q(4, 1+bob, 8, 6, A.tint);
-  q(4, 1+bob, 3, 6, A.hi);
-  q(4, 0+bob, 8, 1, OL);
-  // the crown: whole and gold at first, split, then nothing but horns
-  if(ph===0){ for(let i=0;i<4;i++){ q(4+i*2, -3+bob, 2, 4, A.gold); }
-              q(4, -1+bob, 8, 2, A.gold); q(4,-1+bob,8,1,'#f6e6a8'); }
-  else if(ph===1){ q(3,-4+bob,2,5,A.gold); q(11,-4+bob,2,5,A.gold);
-                   q(6,-3+bob,4,3,A.tint); }
-  else { q(2,-6+bob,3,7,A.hi); q(11,-6+bob,3,7,A.hi);
-         q(0,-3+bob,2,3,A.hi); q(14,-3+bob,2,3,A.hi); }
-  // eyes — and at the last, the face falls away entirely
-  if(ph<2){ q(5, 3+bob, 2, 2, A.eye); q(9, 3+bob, 2, 2, A.eye); }
-  else { q(4, 2+bob, 8, 4, '#000000'); q(5, 3+bob, 2, 2, A.eye); q(9, 3+bob, 2, 2, A.eye);
-         for(let i=0;i<4;i++) q(5+i*2, 6+bob, 1, 2, '#e8e0d0'); }               // bared teeth
-}
+// ════════════════════════════════════════════════════════════════
+//  👑 THE LAST ENEMIES (2026-12-22-vl). The Pretender King as Zak drew him — the armoured goldfish usurper, eyepatch, crown and golden
+//  trident — the same villain on Abaddon’s throne, at Hellgate and at Sunfall; and Abaddon, the Demon King, who begins almost beautiful
+//  and comes apart as he loses. Their talking portraits are painted from the same art, so the face that speaks is the face you fight.
+// ════════════════════════════════════════════════════════════════
+const VK_W=84, VK_H=56, VK_UP=22;
+const VK_PAINT={
+ fish(K,w,f){ const {R,M,E,ME,P,MP,C}=K, o='#e8892a', l='#ffb45a', d='#b85a16', h='#ffd89a', g='#f2c14e', gl='#fff0a8', gd='#b8862a', k='#2a2a36', kl='#4e5064', cr='#f6e8c0', b='#3a6ac0', r='#b0402c', y=f?1:0;
+  P([[4,38],[14,33],[24,28-y],[22,36],[27,41+y],[18,43],[8,45]],d); P([[6,38],[15,34],[21,31-y],[17,38],[22,41+y],[10,42]],o); for(let i=0;i<3;i++) P([[9+i*3,37+i*.6],[18+i*1.4,33+i*3],[10+i*3,38.6]],l);                          // his tail behind him
+  M(2,44,6,5,d,o); M(2,48,8,4,cr); M(2,51,8,1.4,'#c8b088'); M(3,45,1.4,3,l); E(0,36,12,10,k); E(-4,34,6.6,8,kl); P([[-10,28],[-4,26],[9,44],[3,46]],b); P([[-9,28],[-7,27],[5,46],[3,46]],'#6a9af0'); for(let i=0;i<3;i++) R(C-5+i*4.4,31+i*4.4,2.4,2.4,g); R(C-12,42,24,3.4,gd); R(C-12,42,24,1.4,g); R(C-3,41,6,5,gl); R(C-2,42,4,3,r);
+  ME(13,28,7,5.4,k,kl); for(let i=0;i<3;i++) MP([[8+i*3,24],[11+i*4,18-i],[13+i*3,26]],kl,'#6a6c84'); M(7,31,13,1.8,g,gl);
+  E(0,14,14.6,12,d); E(0,13.4,14,11.4,o); E(-4.4,10.6,8.4,7,l); E(-6,8,4.6,3,h); for(let q=0;q<3;q++) for(let i=0;i<5;i++) R(C-9+i*4.4+(q%2)*2,4.6+q*2.4,2.4,1,q%2?l:d); MP([[13,12],[22,6-y],[20,12],[24,15],[19,17],[21,22+y],[13,20]],d,o); MP([[14,13],[19.6,9],[17.6,13],[20.4,15],[14,17]],l,h);
+  R(C-13,7,26,2,'#1c1622'); P([[-12,8],[-2,8],[-3,15],[-6,18],[-10,17],[-12.6,13]],'#1c1622'); R(C-9,10,3,1,'#4a4258'); E(6,12.6,5.2,5,'#1c1622'); E(6,12.6,4.4,4.2,'#fffaf0'); E(w?5:7,13,2.4,2.8,'#1a1a22'); R(C+(w?5:7),11.4,1.4,1.4,'#fff'); P([[0,8],[11,w?6:5],[12,8],[1,10.6]],d);
+  E(0,21,5.6,3.4,'#a84a68'); E(0,20.4,4.8,2.6,'#f0a0b8'); R(C-4,20.8,8,1.4,'#7a2a44'); R(C-2.6,18.6,3,.9,'#ffd0dc'); for(const a of [-1,1]) P([[a*6,20],[a*13,22+y],[a*14,24+y],[a*6,22]],cr); P([[-8,25],[8,25],[5,30],[0,34],[-5,30]],cr); P([[-8,25],[-2,25],[-3,31],[-5,30]],'#fff8e0'); P([[2,26],[8,25],[5,30],[2,32]],'#d8c088');
+  R(C-10,-1,20,4.6,gd); R(C-10,-1,20,2.4,g); R(C-10,-1,20,1,gl); for(const a of [-8,0,8]){ P([[a-3.4,-.6],[a,-9-(a?0:2)],[a+3.4,-.6]],g); P([[a-3.4,-.6],[a,-9-(a?0:2)],[a-.4,-.6]],gl); E(a,-9.4-(a?0:2),1.4,1.4,r); } for(const a of [-6,0,6]) R(C+a-1,1,2,1.8,a?b:r);
+  const tx=w?-25:-21, ty=w?-14:-4, tri=(X,Y,L)=>{ R(C+X-1,Y+8,2.4,L,gd); R(C+X-1,Y+8,1,L,g); R(C+X-7,Y+8,14,2.6,g); R(C+X-7,Y+8,14,1,gl); for(const a of [-6,0,6]){ R(C+X+a-1.2,Y+(a?0:-3),2.4,9+(a?0:3),g); R(C+X+a-1.2,Y+(a?0:-3),1,9+(a?0:3),gl); P([[X+a-2.6,Y+1+(a?0:-3)],[X+a,Y-4+(a?0:-3)],[X+a+2.6,Y+1+(a?0:-3)]],gl); } E(X,Y+13,2,2,r); };
+  if(w){ P([[-14,26],[-18,24],[-27,12],[-22,10],[-13,24]],kl); tri(tx,ty,52); E(tx,11,4.4,3.8,r); E(tx-1,10,2.6,2,'#e0705a'); P([[14,26],[18,24],[27,13],[23,11],[13,24]],k); E(25,11,4.2,3.8,r); } else { P([[-17,30],[-13,30],[-19,38],[-23,36]],kl); tri(tx,ty,52); E(tx,35,4.4,3.8,r); E(tx-1,34,2.6,2,'#e0705a'); P([[15,30],[19,30],[20,39],[16,40]],k); E(18,41,4,3.6,r); E(17,40,2,1.6,'#d8604a'); } },
+ ab0(K,w,f){ const {R,M,E,ME,P,MP,C}=K, d='#1a0c26', b='#341a4e', l='#5a3088', p='#a45aff', sk='#e0d4ea', skd='#a894c0', g='#e8c25a', gl='#fff0b0', y=f?1:0, u=w?-9:0;                                       // the Deceiver: the morning star, he says
+  MP([[8,20],[20,2+u],[32,-6+u+y],[38,2+u*.6],[35,12+u*.3],[37,24],[31,32],[29,44],[21,38],[14,32]],d,'#24123a'); for(let i=0;i<4;i++) MP([[12+i*2,22+i*3],[24+i*4,3+i*7+u*(1-i*.3)],[29+i*2.4,4+i*8+u*(1-i*.3)],[14+i*2,27+i*3]],b,l); MP([[13,20],[31,-3+u+y],[33,0+u]],p);
+  P([[-9,20],[9,20],[15,48],[19,54+y],[7,52],[0,56-y],[-7,52],[-19,54-y],[-15,48]],b); P([[-8,20],[-3,20],[-6,50],[-15,51]],l); P([[-3,22],[3,22],[5,53],[-5,53]],'#7a1a4a'); P([[-3,22],[-1,22],[-3,53],[-5,53]],'#b03a72'); for(const a of [-1,1]) for(let i=0;i<6;i++) R(C+a*(4+i*.5)-.6,25+i*5,1.2,3,g); P([[-10,26],[-7,24],[10,37],[11,41]],'#8a6420'); P([[-10,26],[-7,24],[10,37],[10.4,38.6]],gl); P([[8,38],[12,40],[14,50],[9,49]],g); P([[8,38],[10,39],[11,49],[9,49]],gl); E(9.4,39,2.6,2.6,'#ff5a8a'); E(8.8,38.4,1,1,'#fff'); ME(11.4,22,6.4,4.6,b,l); M(6,18.6,11,1.8,g,gl); MP([[12,18],[19,11],[17,21]],l,p);
+  P([[-8,9],[8,9],[11,24],[6,27],[-6,27],[-11,24]],'#1c1028'); E(0,12,6.6,8.2,skd); E(-1,11.6,5.6,7.6,sk); E(-2.6,9.6,2.8,3.6,'#fbf4ff'); M(1.2,10.4,3.8,.9,'#4a2a62'); M(1.4,12,3.4,1.8,'#1c0c26'); M(2,12,2,1.6,'#ff9a3a'); M(2.6,12,.8,.8,'#fff'); R(C-.6,13,1.2,3,skd); R(C-2,17.4,4,.9,'#a03a5a'); R(C+1.6,16.8,1,.8,'#a03a5a'); P([[-7,6],[-9,12],[-8,22],[-6,14]],'#2a183c'); P([[7,6],[9,12],[8,22],[6,14]],'#1c1028'); R(C-8,2.6,16,3.4,'#a87a28'); R(C-8,2.6,16,1.6,gl); for(let i=-2;i<=2;i++){ const t=i===0?-12:i%2?-6:-3; P([[i*3.6-1.8,3],[i*3.6,t],[i*3.6+1.8,3]],g); P([[i*3.6-1.8,3],[i*3.6,t],[i*3.6-.2,3]],gl); } for(let i=0;i<8;i++){ const a=i*.785; P([[Math.cos(a)*1.4,-14+Math.sin(a)*1.4],[Math.cos(a+.3)*(i%2?3:6),-14+Math.sin(a+.3)*(i%2?3:6)],[Math.cos(a+.7)*1.4,-14+Math.sin(a+.7)*1.4]],i%2?g:gl); } E(0,-14,1.8,1.8,'#fff');
+  if(w){ P([[-15,24],[-19,22],[-22,6],[-18,5],[-12,20]],l); P([[15,24],[19,22],[22,6],[18,5],[12,20]],b); ME(20,4,2.8,3,sk); ME(20.6,-5,5.4,5.4,p); ME(20.6,-5,3.6,3.6,'#e4c4ff'); ME(20.6,-5,1.8,1.8,'#fff'); } else { P([[-15,24],[-11,24],[-13,38],[-19,39]],l); P([[15,24],[11,24],[13,38],[19,39]],b); ME(16,40,2.6,2.6,sk); } },
+ ab1(K,w,f){ const {R,M,E,ME,P,MP,C}=K, d='#16081e', b='#34103e', l='#6a2488', p='#c040ff', r='#ff3a4a', bn='#b8a4b0', g='#c89a3a', gl='#f2d070', y=f?1:0, u=w?-9:0;                                        // the Destroyer: the crown breaks and so does he
+  MP([[8,20],[18,0+u],[33,-10+u+y],[30,0+u],[39,2+u*.6],[33,10],[40,18],[33,23],[37,34],[29,33],[27,46],[19,38],[12,32]],d,'#220c30'); for(let i=0;i<4;i++) MP([[11+i,22+i*3],[30+i*2.4,-6+i*9+u*(1-i*.3)],[31+i*2.2,-4+i*9+u*(1-i*.3)],[13+i,25+i*3]],bn,'#d8c8d0'); for(const [a,q] of [[24,12],[28,22],[22,28]]) ME(a,q,1.8,2.4,'#4a4458');
+  MP([[2,40],[8,40],[11,50],[14,54],[4,54]],b,l); M(5,52,10,2.6,bn); E(0,30,13,12.4,b); E(-4.6,27.6,7.4,9.4,l); for(let i=0;i<4;i++){ MP([[4,24+i*4],[12.4,21+i*4.4],[12.4,22.8+i*4.4],[4,26+i*4]],d,'#8a3ab0'); } E(0,30,6.4,8,'#08020a'); E(0,30,5,6.4,'#5a0a1e'); E(0,31,3.6,4.6,r); E(0,32,2,2.8,'#ffc04a'); for(let i=0;i<4;i++){ P([[-6+i*4,22.4],[-3.4+i*4,22.4],[-4.6+i*4,26]],bn); P([[-6+i*4,38],[-3.4+i*4,38],[-4.6+i*4,34.6]],bn); } P([[-13,40],[-6,42],[-9,52],[-15,49]],'#7a1a4a'); P([[13,40],[6,42],[9,50],[16,48]],'#5a1036'); ME(14,21,7.4,6,b,l); for(let i=0;i<3;i++) MP([[9+i*3.4,18],[12+i*4.4,8+i],[13+i*3.4,20]],bn,'#e0d0d8'); M(8,24,12,1.6,g,gl);
+  E(0,11,8,8.6,b); E(-2.6,9.6,5,6.8,l); P([[1,2],[3,6],[0,10],[3,14],[1,20],[-1,20],[1,14],[-2,10],[1,6],[-1,2]],r); P([[-7,8],[-1.6,11],[-2,13.6],[-7,12]],'#0a0410'); P([[7,8],[1.6,11],[2,13.6],[7,12]],'#0a0410'); P([[-6,9.4],[-2.4,11.4],[-3,12.8],[-6,11.6]],r); P([[6,9.4],[2.4,11.4],[3,12.8],[6,11.6]],r); M(3.6,10.6,1.2,1.2,'#ffe0a0'); R(C-5.4,15,10.8,4.4,'#0a0410'); for(let i=0;i<5;i++){ P([[-5+i*2.2,15],[-3.2+i*2.2,15],[-4+i*2.2,17.8]],'#f0e4d8'); P([[-4.4+i*2.2,19.4],[-2.6+i*2.2,19.4],[-3.4+i*2.2,16.8]],'#d8c8b8'); }
+  P([[-9,4],[-3,3],[-4,-1],[-6,-11],[-8,-3],[-11,-8],[-10,0]],g); P([[-9,4],[-7,3.6],[-8,-3],[-11,-8],[-10,0]],gl); P([[4,3],[10,5],[12,0],[14,-7],[10,-2],[9,-10],[6,-1]],g); P([[4,3],[6,3.6],[7,-1],[9,-10],[6,-1]],gl); MP([[6,4],[12,-2],[15,-14],[17,-4],[13,5],[8,8]],d,'#4a1a5a');
+  if(w){ P([[-17,24],[-22,21],[-25,4],[-19,3],[-13,18]],l); P([[17,24],[22,21],[25,4],[19,3],[13,18]],b); for(let i=0;i<3;i++) MP([[18+i*3,4],[17+i*4,-5],[20.6+i*3,3]],bn,'#f0e4e8'); ME(22,-7,4.4,4.4,r); ME(22,-7,2.4,2.4,'#ffd0a0'); } else { P([[-18,25],[-13,25],[-15,37],[-21,40],[-23,36]],l); P([[18,25],[13,25],[15,37],[21,40],[23,36]],b); for(let i=0;i<3;i++) MP([[15+i*3,38],[14+i*3.4,47],[18+i*3,39]],bn,'#f0e4e8'); } },
+ ab2(K,w,f){ const {R,M,E,ME,P,MP,C}=K, d='#0c0410', b='#240a1c', l='#4a1430', r='#ff2a4a', o='#ff8a3a', bn='#cfc0b4', bnl='#f4eadc', y=f?1:0, u=w?-8:0;                                                      // the Desperate: nothing left but the hunger
+  MP([[8,22],[16,4+u],[26,-10+u+y],[25,0+u],[34,-8+u*.8],[31,6],[40,3+y],[34,14],[41,20],[32,24],[38,36],[28,33],[30,46],[20,38]],r,'#ff5a6a'); MP([[10,23],[17,7+u],[25,-5+u+y],[23,4+u],[31,-3+u*.8],[28,9],[36,6],[31,15],[37,20],[29,22],[34,32],[26,30],[27,41],[19,35]],d,'#1c0818'); for(let i=0;i<4;i++) MP([[12+i,23+i*3],[25+i*3.4,-4+i*8+u*(1-i*.3)],[26+i*3.4,-2+i*8+u*(1-i*.3)],[14+i,26+i*3]],bn,bnl);
+  for(let i=-3;i<=3;i++){ const q=((i+f)%2)?3:0; P([[i*4.4-3,38],[i*4.4+3,38],[i*6+1.4,52+q],[i*6-1.4,55-q]],i%2?b:l); } E(0,30,15,13.4,b); E(-5,27.4,8.6,10,l); E(0,32,11.4,10,'#050106'); E(0,33,9.6,8,'#4a0616'); E(0,35,7,5.4,r); E(0,36.4,4,3,o); E(0,37,2,1.4,'#fff0b0'); for(let i=0;i<7;i++){ const a=-9.4+i*3.1; P([[a-1.6,24+Math.abs(i-3)*.9],[a+1.8,24+Math.abs(i-3)*.9],[a,31-Math.abs(i-3)*.5]],i%2?bnl:bn); P([[a-1.6,41-Math.abs(i-3)*.8],[a+1.8,41-Math.abs(i-3)*.8],[a,35+Math.abs(i-3)*.4]],i%2?bn:bnl); }                                                       // the mouth that was his heart
+  ME(16,21,8,6.6,b,l); for(let i=0;i<4;i++) MP([[9+i*3,18],[12+i*4.4,6+i*2-y],[13+i*3,20]],bn,bnl);
+  E(0,9,8.6,9.4,b); E(-3,7.4,5.4,7,l); E(0,9.6,7,7.4,'#000000'); M(1.4,7,4,3.6,'#ffffff'); M(2.4,8,2,1.8,r); for(const a of [-1,1]) for(let i=0;i<3;i++) R(C+a*(4+i*.3)-.5,11+i*2.4,1.2,2,r); for(let i=0;i<5;i++) P([[-5+i*2.2,13.4],[-3+i*2.2,13.4],[-4+i*2.2,17.4]],bnl); MP([[4,3],[10,-4],[11,-15],[18,-21],[17,-9],[13,1],[8,7]],l,'#7a2040'); MP([[7,5],[15,2],[23,-6],[21,3],[13,9]],b,l); MP([[13,-15],[18,-21],[17,-13]],bn,bnl); MP([[19,-3],[23,-6],[21.6,0]],bn,bnl); P([[-3,1],[0,-9],[3,1]],l); E(0,2.6,2,2,r); E(-.4,2.2,.9,.9,'#fff');
+  if(w){ P([[-19,25],[-25,20],[-29,2],[-22,1],[-14,18]],l); P([[19,25],[25,20],[29,2],[22,1],[14,18]],b); for(let i=0;i<4;i++) MP([[21+i*2.6,2],[19+i*4,-9],[23.4+i*2.6,1]],bn,bnl); } else { P([[-20,25],[-14,25],[-17,38],[-24,44],[-26,38]],l); P([[20,25],[14,25],[17,38],[24,44],[26,38]],b); for(let i=0;i<4;i++) MP([[16+i*3,40],[15+i*3.6,51],[19+i*3,42]],bn,bnl); } } };
+const _vkC={};
+function _vkSprite(n,pose,hurt,ink){ const k=[n,pose,hurt?1:0,ink?1:0].join(); if(_vkC[k]) return _vkC[k]; const c=document.createElement('canvas'), Z=RENDER_SCALE; c.width=VK_W; c.height=VK_H+VK_UP; const g=c.getContext('2d'); g.translate(VK_W/2-BK_W/2,VK_UP); VK_PAINT[n](_bk(g),pose===2,pose===1?1:0); if(hurt){ g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='source-atop'; g.fillStyle='rgba(255,214,224,.72)'; g.fillRect(0,0,199,199); }
+  const o=document.createElement('canvas'); o.width=VK_W*Z+8; o.height=(VK_H+VK_UP)*Z+8; const q=o.getContext('2d'); q.imageSmoothingEnabled=false; q.drawImage(c,4,4,VK_W*Z,(VK_H+VK_UP)*Z); return (_vkC[k]=ink?_inkRound(o,o.width,o.height):o); }
+// x,y: the middle of his feet
+function drawVillain(x,y,n,pose,s,hurt){ const c=_vkSprite(n,pose,hurt,true), R=RENDER_SCALE, w=c.width/R*s, h=c.height/R*s, sm=ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled=false; ctx.drawImage(c,Math.round((x-w/2)*2)/2,Math.round((y-h+2.5*s)*2)/2,w,h); ctx.imageSmoothingEnabled=sm; }
+
+// the same painter, drawn larger into a 64x76 portrait: q(x,y,w,h,colour), s the scale, ox,oy where his chin-line origin lands
+function _vkKit(q,s,ox,oy){ const box=(x0,y0,x1,y1,c)=>{ x0=Math.max(0,x0); y0=Math.max(0,y0); x1=Math.min(PORTRAIT_W,x1); y1=Math.min(PORTRAIT_H,y1); if(x1>x0&&y1>y0) q(x0,y0,x1-x0,y1-y0,c); };
+  const C=0, R=(x,y,w,h,c)=>{ const x0=Math.round(ox+x*s), y0=Math.round(oy+y*s); box(x0,y0,Math.max(x0+1,Math.round(ox+(x+w)*s)),Math.max(y0+1,Math.round(oy+(y+h)*s)),c); };
+  const M=(a,y,w,h,c,l)=>{ R(a,y,w,h,c); R(-a-w,y,w,h,l||c); };
+  const E=(cx,cy,a,b,c)=>{ const X=ox+cx*s, Y=oy+cy*s, A=a*s, B=b*s; for(let y=Math.floor(Y-B);y<=Y+B;y++){ const d=(y+.5-Y)/B; if(Math.abs(d)>=1) continue; const w=A*Math.sqrt(1-d*d); box(Math.round(X-w),y,Math.round(X+w),y+1,c); } }, ME=(cx,cy,a,b,c,l)=>{ E(cx,cy,a,b,c); E(-cx,cy,a,b,l||c); };
+  const P=(pts,c)=>{ const T=pts.map(([a,b])=>[ox+a*s,oy+b*s]); let y0=1e9,y1=-1e9; for(const p of T){ y0=Math.min(y0,p[1]); y1=Math.max(y1,p[1]); } for(let y=Math.floor(y0);y<y1;y++){ const X=[], k=y+.5; for(let i=0;i<T.length;i++){ const [ax,ay]=T[i],[bx,by]=T[(i+1)%T.length]; if((ay<=k&&by>k)||(by<=k&&ay>k)) X.push(ax+(k-ay)/(by-ay)*(bx-ax)); } X.sort((a,b)=>a-b); for(let i=0;i+1<X.length;i+=2) box(Math.round(X[i]),y,Math.round(X[i+1]),y+1,c); } }, MP=(pts,c,l)=>{ P(pts,c); P(pts.map(([a,b])=>[-a,b]),l||c); };
+  return { R, M, E, ME, P, MP, C }; }
+const VK_BUST={ fish:[1.7,31,21,'#1c2438','#2c3854','#f2c14e'], ab0:[1.9,32,29,'#1b0f24','#2c1a3c','#a45aff'], ab1:[1.75,32,24,'#240a1c','#3a1230','#ff3a4a'], ab2:[1.45,32,32,'#140208','#2c0612','#ff2a4a'] };
+function villainPortrait(n){ return q=>{ const [s,x,y,a,b,e]=VK_BUST[n]; q(0,0,64,76,a); for(let i=0;i<5;i++) q(6+i*3,i*9,52-i*6,9,i%2?a:b); for(let i=0;i<9;i++) q((i*23+5)%60,(i*17+3)%66,1,1,e); VK_PAINT[n](_vkKit(q,s,x,y),false,0); q(0,0,64,1,'#0a0410'); q(0,75,64,1,'#0a0410'); q(0,0,1,76,'#0a0410'); q(63,0,1,76,'#0a0410'); }; }
+// 🐺 the King of the Shadows, the great wolf of Tabor, speaks with his own face (_legacy: he borrowed the Pretender’s portrait)
+function wolfKingPortrait(q){ const K=_vkKit(q,1.75,32,20), {R,M,E,ME,P,MP}=K, d='#120c1a', b='#2a2038', l='#463660', h='#64508a', m='#5a4632', bn='#f0e6d4';
+  q(0,0,64,76,'#0c0814'); for(let i=0;i<5;i++) q(5+i*3,i*9,54-i*6,9,i%2?'#0c0814':'#1c1430'); for(let i=0;i<9;i++) q((i*23+5)%60,(i*17+3)%66,1,1,'#b090ff');
+  for(let i=0;i<6;i++) MP([[4+i*2.4,34],[10+i*2,12+i*3],[14+i*1.6,34]],i%2?b:d,i%2?l:b); E(0,30,17,13,b); MP([[4,22],[17,25],[14,30],[18,33],[8,36]],d,'#33284a'); P([[-9,27],[-4,26],[-6,33]],m);
+  P([[-4,2],[-8,-10],[-14,2],[-12,8]],l); P([[-7,2],[-8.6,-5],[-11,3]],'#5a2a4a'); P([[4,2],[5,-3],[7,-1],[8.4,-4.6],[10,0],[12,-1.4],[14,3],[12,8]],b); P([[7,2],[8.4,-1],[11,3]],m); E(0,8,12,10,b); E(-3,6,8.4,7.4,l); P([[-3,-1],[0,-4],[3,-1],[1.6,8],[-1.6,8]],h); for(let i=0;i<3;i++) MP([[9,8+i*3],[15-i,10+i*3.4],[8,11.6+i*3]],b,l); P([[5,1],[9,3],[6,6]],m);
+  MP([[2.4,6],[9.6,3.4],[9,8],[4,9]],d); MP([[3.6,6.6],[8.6,4.8],[8,7.4],[4.6,8]],'#d8ccff'); M(5.4,5.6,1.2,2.2,'#1a0a08'); MP([[2,5],[10,1.6],[10,3.6],[2.4,6.6]],b,h);
+  P([[-4,8],[4,8],[6,18],[3,21],[-3,21],[-6,18]],l); P([[-3.4,8],[-.4,8],[-1,17],[-5,17]],h); E(0,15.4,3.2,2.2,'#0a0610'); R(-1.6,14.2,1.4,.8,'#6a5a86'); P([[-6.4,18.4],[6.4,18.4],[5,26],[0,28],[-5,26]],'#1a060c'); P([[-3,23],[3,23],[2,26],[-2,26]],'#a83a4a'); MP([[2.8,18.4],[5.6,18.4],[4.4,24]],bn); M(.6,18.4,1.2,1.8,bn); MP([[2.4,26.4],[4.6,26],[3.6,22]],'#cfc0a8'); P([[-5.6,26],[0,28],[5.6,26],[3,30],[-3,30]],b);
+  q(0,0,64,1,'#0a0410'); q(0,75,64,1,'#0a0410'); q(0,0,1,76,'#0a0410'); q(63,0,1,76,'#0a0410'); }
+// Abaddon, the Demon King, across his three phases: the Deceiver, the Destroyer and the Desperate (_legacy: blocks swelling from 1.8x)
+// x,y: his tile. pose 0/1 as he stirs, 2 as he winds up
+const ABADDON_ART = 1;   // portraitFor asks whether his art is loaded
+const _vkStir=()=>Math.floor(performance.now()/420)%2;
+function drawAbaddonKing(x,y,ph,pose,hurt){ ph=Math.max(0,Math.min(2,ph|0)); drawVillain(x+8,y+18,'ab'+ph,pose,.84+ph*.04,hurt); }
 function drawDemon(x,y,d){
   // ── IRONHOLD: THE SHADE AND THE THING ──
   // The Iron Wraith is only cuttable while it commits to something. Patience is
@@ -43204,7 +43111,7 @@ if(typeof PORTRAITS!=='undefined' && typeof PP!=='undefined') PORTRAITS['old man
   PP.hair(q,P.H_WHITE,P.H_WHITE_D,P.H_WHITE_HI,'bald'); PP.brow(q,P.BROW,false); PP.eyes(q,P.SK_PALE_D,'#5a4a3a',true); PP.nose(q,P.SK_PALE,P.SK_PALE_D);
   PP.beard(q,P.H_WHITE,P.H_WHITE_D,P.H_WHITE_HI,1); PP.outline(q); };
 
-const BUILD_TAG = '2026-12-22-mg'; // the surf, Block Fall, the card table and the pet tournament redrawn (_legacy: '2026-12-22-bs') // the ten guardians each in a body of its own, raising arm or blade as it winds up (_legacy: '2026-12-22-ca') // a demon for every land, by day and by night, and the townsfolk redrawn (_legacy: '2026-12-22-lf') // Lumenfire, Zak’s own table game, played in the pavilion at Stormgate against the Squire, the Knight and the Master (_legacy: '2026-12-22-sp') // Stormgate’s empty plots filled: the Garden of Ten Lamps, the Rose Cloister, the Lumenfire Pavilion, the Harbour Market, the pets’ green (_legacy: '2026-12-22-sn') // ten sanctuaries repainted: a tall east wall and a great window for each town’s teaching, the view rising to it (_legacy: '2026-12-22-kp') // Ironhold Keep repainted, hall and barracks: a three-tile wall with its window and hangings, the long table laid, the armoury, the sparring ring, a bunk for each knight (_legacy: '2026-12-22-if') // nine inns, each painted for its town, their lights hung from the beam; the Forest of Disillusionment revamped (three woods, streams crossed on logs, twelve landmarks to read, dark and arched from outside) (_legacy: '2026-12-21-tb') // Tobias’s Cottage, both floors, repainted; the lyre pose redrawn and animated; a campfire can be put out (Ⓑ at it, or the Gear tab) (_legacy: '2026-12-21-hm') // every village home painted for its town (17 rooms, floor plans unchanged); indoor tables no longer drawn as a field gate, bookshelves no longer empty (_legacy: '2026-12-21-sh') // Shadowmere: the Watchers’ Barrow on its islet (the new way into the chapel; its doors barred till cleansed), the Watcher’s Cabin redrawn, Gloomfin and Dawnfin in the mere, reeds, the fen and road lanterns outside the walls (_legacy: '2026-12-19-ly') // the lyre (Gear › Play: sit, ⬆➡⬇⬅ strum C F G Am, Ⓑ stops) and campfires (Gear › Build; Ⓐ at one to sit, rest and play) — nothing saved (_legacy: '2026-12-19-hg') // Hellgate: corner towers, buttresses, the Great Gate’s arch, the pilgrims’ ossuary (the new way into the cathedral; its doors chained till cleansed; no planks, it carries its own chains), the pilgrims’ wall, cairns on the Doomway, seams of fire in the ash (_legacy: '2026-12-19-ab') // bigger A/B/potion buttons on phones (≈64px on an iPhone mini, with a margin of touch round each); pinch and double-tap zoom blocked on the play area (_legacy: '2026-12-18-sg')  // 👑 Stormgate, the capital, finished as in the 3D game: round towers with blue cone roofs and the King's banners on the wall's corners and flanks, a great gatehouse of twin drum towers over the harbour stair and smaller ones over the north gates, pennants across the royal way; beside King Karl's keep the stair down into the royal crypt behind its iron gate — the way into the bound cathedral (its doors barred until the general is freed) — and the Guard of the Royal Crypt, who hears thunder under the floor at night (_legacy: '2026-12-18-af') · 🔥 Ashfield, the town that burned, from the 3D game: the old bell tower, a burnt shell in the west quarter you can climb by its outside stair (Isaiah 61:3 at the top); the churchyard by the chapel and a cellar door half-sunk in ash — the way into the bound chapel (its doors barred until the general is freed); once the chapel is clean the town rebuilds — a new house going up in scaffolding, a treadwheel crane, a saw-pit and timber, the rubble round the walls turned to grain and poppies, a windmill by a granary, reapers in the fields (_legacy: '2026-12-18-cp') · 🏔 Crystalpeak, the mountain hold from the 3D game: a granite spur on the plateau with the snowmelt falls pouring over a cave mouth into a plunge pool — behind the water, the way into the bound chapel (its doors barred until the general is freed); the basket lift riding the west cliff; a beacon and a spyglass on the summit lookout; a granite arcade round the hot spring; crystal lamps along the path from the stair (_legacy: '2026-12-18-dh') · 🏜 Dusthaven, the caravan town from the 3D game: two new adobe houses of two storeys south of the square (wind-catchers, a ladder, rugs airing on the roof), an arch over the south road between them and a plank bridge roof to roof, striped souk cloths over the market streets, the caravanserai's camel yard by the east wall, tall date palms and reeds round the oasis, and the old town well by the Caravan Bazaar, run dry, a rope ladder down it — the way into the bound chapel (its doors barred until the general is freed) (_legacy: '2026-12-18-tw') · 🌲 Thornwood in the trees, after the 3D game: the four avenues of old posts beside the village are giant trees now — decks with little treehouses, lanterns, rope bridges slung overhead; the great tree in the square has a deck round its trunk you can climb to (Ⓐ at its ladder; Psalm 1:3 carved there); the Old Stones stand in their ring round a sunken well in the deep wood north-west of the village — the way into the bound chapel (its doors barred until the general is freed); a lumber yard south of the gate; ferns, moss and leaf-litter on the forest floor (_legacy: '2026-12-18-sm') · ⚓ Saltmere, the port from the 3D game: ships from far lands — the carrack of Tarshish at the east pier, the junk of Sinim and the dhow of Sheba at anchor, the longship of the North Isles off the west shore — and their four merchants ashore (Hiram, Lien, Yusra and Torvald, each with a word about home and the Scriptures); a treadwheel crane with foreign cargo, a boatyard with a half-built hull on its slipway, a smokehouse and drying racks, the fishing fleet bobbing at the west pier; the sea-stair below the churchyard is the way into the bound chapel (its doors barred until the general is freed) (_legacy: '2026-12-18-ih') · ⛏ Ironhold, the mining town from the 3D game: a knoll of rock in the north-east with the old adit cut into it — now the way into the bound chapel (its doors barred until the general is freed), its rails out to an ore cart; a headframe wheel turning over the shaft; a smelter with a waterwheel on a flume from a spring in the rock; round towers with cone roofs on the corners, a portcullis gatehouse over the south stair, sharpened stakes along the south wall; the chapel moved down the east side so the mine doesn't crowd it; 🧱 the side walls stand as tall as the north wall, so the back wall no longer looks to stand in front of them; a save made where something now stands loads beside it (_legacy: '2026-12-18-wt') · 🌊 soft waterlines: every river, lake and pond in the open country meets its bank along a wandering curve — a line of foam, a band of shallows, a wet bank — not a staircase of squares (the towns keep their own quays); 🐟 River Trout in Hearthvale's mill stream and pond (worth 9g; Robby counts them) (_legacy: '2026-12-18-hv') · 🏡 Hearthvale's vale, from the 3D game: a log palisade and timbered gatehouse, a watchtower you can climb (Ⓐ at its ladder; a verse cut in the rail), a mill stream of real water down the east side into a mill pond — fish it from the banks, cross it at two footbridges — and the sawmill's wheel turning in the current; washing on the line, woodpiles, a hen house, goats on the downs; ⚰ the chapel's doors are barred until Aiden is freed — the crypt on its east side is the way in (_legacy: '2026-12-18-se') · 🌾 smooth ground: grass meets sand, ash, snow and bog along a curve with a grass lip, not 4-px steps; ✦ Abaddon's barriers drawn as one soft, breathing veil (the same tiles blocked) (_legacy: '2026-10-24-gk') · 📜 Old Man Mario, from the 3D game: his hut at the wood's edge on the east side of the Homestead, fourteen Greek lessons (the alphabet to John 1:1–5 and the Lord's Prayer), practice for gold, thirteen old leaves of Scripture to find and read word by word (Hearthvale's chapel door, Eldan, the old monk, a lectern in every cleansed sanctuary), his story told a lesson at a time and a last scene when every leaf is read; the boot logo re-encoded smaller to make room on the phone (_legacy: '2026-10-24-gp') · 🎮 controllers: ☰ System → 🎮 Controller — Xbox and GameCube layouts, two Super Nintendo layouts (A & B as printed, or the sword on B), or any button changed, two per action; the left stick moves too; a pad's buttons arrive as the keys the game already knows, so it works on every screen (_legacy: '2026-10-23-bt') · ⛵ the boat stays where you left it: the save remembers where she is tied up (or that you were aboard — she waits on the water and you stand on the nearest shore); an older save on an island with no town drifts her to the nearest shore you can walk to (_legacy: '2026-10-14-dr') · 🚪 no more stuck in Tobias's doorway: walking out before the lessons steps you back into the room before he calls you back (it used to repeat every frame while you stood on the door) (_legacy: '2026-10-13-mz') · 🧭 every chapel maze can be walked: Hellgate's first maze was cut in two on every visit (its stair out of reach), and small pockets were sealed off in Ironhold, Crystalpeak and Stormgate — the cut-off parts are joined back through the fewest walls · ⚡ Ruth's hall: your own sword no longer cuts down her people, they come back with the hall after a fall, with none left the bolts come for you so the blade can still be charged, and a second more warning before each strike (_legacy: '2026-10-09-gl2') · 📜 the library's wares can be tapped on a phone: tap to choose, tap again to buy (the rows had no tap target) (_legacy: '2026-10-09-gl') · 🛡 worn gear shows on the knight, his own sprite recoloured part by part: the helm, the shoulders and belt (breastplate), the legs and the shield (on his arm and brought round on guard); story liveries still win · 🔥 the seat by the fire: he sits in the chapel library's chair, facing you, his strength coming back over 3½ seconds, and cannot walk, swing, guard or drink until he rises on his own (_legacy: '2026-10-09-rw') · 🏹 ranged weapons in the weapon slot, unlimited shots: the Shepherd's Sling (village shops), the Hunting Bow (Thornwood), the Throwing Axes (Dusthaven, thrown hard), the Crossbow (Ashfield and Hellgate, a bolt through three); each held in his left hand at rest and as he looses; the Prophetic Bow now draws like the hunting bow, gold-tipped, its arrows gold and trailing light (_legacy: '2026-10-09-ch') · 📦 set chapel chests: no more dice — every chest holds what its chapel's table says: the Short Sword in Hearthvale's first chest, Healing Potions (and later Reuben's brews) in every chapel, a piece of armour for each tier, and more gold the deeper you go (_legacy: '2026-10-09-pr') · ⌨ a keyboard controls map (☰ System → ⌨ Keyboard Controls: every key shown, two per action, change any of them, saved per computer; a one-time hint names the potion key) · 🛡 five gear slots — weapon, shield, helm, breastplate, legs — each old suit split into its pieces and sold apart, Ⓐ to wear or take off; ✝ the Armor of God, one piece from each late chapel named for its general, all five worn: "Stand firm" · 🧪 potions and tonics (Greater Healing, the Elixir of Renewal, Might, Ironbark, Swiftfoot, Eagle-Eye) and Reuben's Murky Flask, a quick slot (☰ Items ★, or R on a keyboard); 🍶 Reuben the wandering merchant camps by a cleansed village and moves on, and the inns know where (_legacy: '2026-10-09-bf') · ⚖ every boss fought by a bot: a boss's point-blank burst now lands once (standing inside a boss took a whole bar in one frame, Abaddon too); the warded Pretender King mends half as fast and never more than a tenth past where his knights were called (_legacy: '2026-10-09-rf') · 🌱 the Root Fiend can be beaten: each root heals it far less, they come more slowly and three at most, and cutting one holds the next off (_legacy: '2026-10-08-hb') · 👑 boss health bars like the knight's: green → yellow → red, the numbers on the bar, a pale chunk after each blow, a shake (Abaddon, the Pretender ×2, the King of the Shadows) (_legacy: '2026-10-08-hp') · ❤ a clearer health bar: longer, green → yellow → red, the numbers under it, a pale chunk for what a blow took, a shake when struck, a pulse and a red screen edge when low; 🔤 the canvas labels and race captions a size up, the pixel font preloaded; Squire Matthew moves on with the story; Aldric says "my child" (_legacy: '2026-10-08-tx') · 🔤 the text pass: every overlay's text scales with the screen (and ☰ System → Text Size); 📜 the story in order: lines that came too soon or went stale now follow the story, Abaddon is not re-fought (or un-won by dying), the knighting and the wedding staged true, the wedding verse Ecclesiastes 4:12, the generals' pronouns, no shared names (_legacy: '2026-10-07-si') · 🛒🍺 the shops and inns made grand: five shop halls (general store, forge, fish market, capital market, bazaar) and a two-storey inn with each town's sign over the hearth, all painted whole; the phone copy now shortens local names, proven the same program by scope (_legacy: '2026-10-07-ks') · 🛏 the homestead indoors: the knight's suite (library, fireplace, four-poster, wardrobe glass) with a walkout balcony over the farm, made over for Madison after the wedding and her place on the balcony; the family hall, the children's floor and the barn painted whole; Madison redrawn (dirty-blonde hair, four facings); the Old Mule drawn as a mule; one Sir Aldric after the wedding (_legacy: '2026-10-07-ty') · 🏇 the Tilting Yard: Stormgate's lists on the meadow under the north wall — grandstand, tilt, pavilions, racks and banners; two new north gates down from the city; Stormgate's marshals at its rail (_legacy: '2026-10-07-tk') · ⚔ tourney clean-up: you ride the joust yourself and the calls fade up in the sky; the knight seen from behind, turned square to his man, with forehand, backhand, guard, Ground Pound and hurt frames; a VICTORY / DEFEAT card that a mashed Ⓐ can't skip (_legacy: '2026-10-07-tj') · ⚔ the knight tourneys from behind the knight: circle the champion in duels, roam the melee, his combo and Ground Pound, read the wind-up and parry; 🐎 the joust (its own contest and the Grand Tournament's first bout); no potions (_legacy: '2026-10-07-sc') · 🐎 the tourney's horse race is a steeplechase from behind your mount: your own steed in its pet looks or a tourney horse, four courses through the towns' country, timed jumps, urging on the stride, stamina and drafting against fair rivals; per-course records (_legacy: '2026-10-06-br3') · 🏁 all five regatta courses race from behind your boat: Capital's figure-eight, Mistral's switchbacks, Tabor's sweep, Sunfall's spiral; rival crews slow for tight turns, a hard turn bleeds a little speed (_legacy: '2026-10-06-br2') · 🏁 race controls: ◀ ▶ together on the left, ROW on the right (_legacy: '2026-10-06-br') · 🏁 the boat race from behind your own boat: wind, buoys, gold gates and timed oar strokes against fair rivals (Saltmere first) (_legacy: '2026-10-06-kb2') · ⚓ dock at the Saltmere pier again (a pier or bridge counts as shore from the boat); moored, she looks as she sails (_legacy: '2026-10-06-kb') · ⛵ the knight's own boat is a little royal cutter, 40 px, showing every part fitted at the boat-race dock: hull, sail and mark, figurehead, rig and keel (_legacy: '2026-10-06-kp5') · 🛡 facing left the shield comes round from behind him on guard, not across his front; the side-on shield a touch smaller (_legacy: '2026-10-06-kp4') · 🛡 a bigger, brighter shield side-on, its edge behind him facing left, back at once after a Ground Pound; the point held nearly level (_legacy: '2026-10-06-kp3') · 🛡 the side-on point rides higher; facing right the shield stays on his near arm and swings round from there (_legacy: '2026-10-06-kp2') · 🗡 the resting weapon seen as it should be side-on (carried point-forward) and from behind (the back of the blade) (_legacy: '2026-10-06-kp') · 🛡 the sword hangs in his left hand at rest, the shield comes round on guard, the arms swing as he walks; the Version B weapons (_legacy: '2026-10-06-gp') · ⚔ the weapons redrawn on whole pixels, the crescent swing, one Ground Pound for every weapon (_legacy: '2026-10-05-still') · 🧱 buildings and props drawn in their own space: the brick shimmer is gone (_legacy: '2026-10-05-cam') · 📷 whole-pixel camera, no shimmer while walking; ✒ the outline cached and thinner (_legacy: '2026-10-05-so2', '2026-10-01-so', '2026-10-01-vs', '2026-10-01-hs', '2026-10-01-hl', '2026-10-01-dg', '2026-10-01-fd', '2026-10-01-ow', '2026-10-01-hg', '2026-10-01-sh', '2026-10-01-sg', '2026-10-01-af', '2026-10-01-cp', '2026-10-01-dh', '2026-10-01-tw', '2026-10-01-sm', '2026-10-01-ih', '2026-10-01-hv', '2026-10-01-sa', '2026-10-01-sf', '2026-10-01-ti', '2026-10-01-ta', '2026-09-30-mi', '2026-09-30-mh', '2026-09-30-pl', '2026-09-30-dh', '2026-09-30-uw2', '2026-09-30-uw', '2026-09-20-h')
+const BUILD_TAG = '2026-12-22-vl'; // the Pretender King one armoured goldfish at Hellgate and Sunfall, Abaddon in three finished forms, their talking portraits and the wolf’s (_legacy: '2026-12-22-mg') // the surf, Block Fall, the card table and the pet tournament redrawn (_legacy: '2026-12-22-bs') // the ten guardians each in a body of its own, raising arm or blade as it winds up (_legacy: '2026-12-22-ca') // a demon for every land, by day and by night, and the townsfolk redrawn (_legacy: '2026-12-22-lf') // Lumenfire, Zak’s own table game, played in the pavilion at Stormgate against the Squire, the Knight and the Master (_legacy: '2026-12-22-sp') // Stormgate’s empty plots filled: the Garden of Ten Lamps, the Rose Cloister, the Lumenfire Pavilion, the Harbour Market, the pets’ green (_legacy: '2026-12-22-sn') // ten sanctuaries repainted: a tall east wall and a great window for each town’s teaching, the view rising to it (_legacy: '2026-12-22-kp') // Ironhold Keep repainted, hall and barracks: a three-tile wall with its window and hangings, the long table laid, the armoury, the sparring ring, a bunk for each knight (_legacy: '2026-12-22-if') // nine inns, each painted for its town, their lights hung from the beam; the Forest of Disillusionment revamped (three woods, streams crossed on logs, twelve landmarks to read, dark and arched from outside) (_legacy: '2026-12-21-tb') // Tobias’s Cottage, both floors, repainted; the lyre pose redrawn and animated; a campfire can be put out (Ⓑ at it, or the Gear tab) (_legacy: '2026-12-21-hm') // every village home painted for its town (17 rooms, floor plans unchanged); indoor tables no longer drawn as a field gate, bookshelves no longer empty (_legacy: '2026-12-21-sh') // Shadowmere: the Watchers’ Barrow on its islet (the new way into the chapel; its doors barred till cleansed), the Watcher’s Cabin redrawn, Gloomfin and Dawnfin in the mere, reeds, the fen and road lanterns outside the walls (_legacy: '2026-12-19-ly') // the lyre (Gear › Play: sit, ⬆➡⬇⬅ strum C F G Am, Ⓑ stops) and campfires (Gear › Build; Ⓐ at one to sit, rest and play) — nothing saved (_legacy: '2026-12-19-hg') // Hellgate: corner towers, buttresses, the Great Gate’s arch, the pilgrims’ ossuary (the new way into the cathedral; its doors chained till cleansed; no planks, it carries its own chains), the pilgrims’ wall, cairns on the Doomway, seams of fire in the ash (_legacy: '2026-12-19-ab') // bigger A/B/potion buttons on phones (≈64px on an iPhone mini, with a margin of touch round each); pinch and double-tap zoom blocked on the play area (_legacy: '2026-12-18-sg')  // 👑 Stormgate, the capital, finished as in the 3D game: round towers with blue cone roofs and the King's banners on the wall's corners and flanks, a great gatehouse of twin drum towers over the harbour stair and smaller ones over the north gates, pennants across the royal way; beside King Karl's keep the stair down into the royal crypt behind its iron gate — the way into the bound cathedral (its doors barred until the general is freed) — and the Guard of the Royal Crypt, who hears thunder under the floor at night (_legacy: '2026-12-18-af') · 🔥 Ashfield, the town that burned, from the 3D game: the old bell tower, a burnt shell in the west quarter you can climb by its outside stair (Isaiah 61:3 at the top); the churchyard by the chapel and a cellar door half-sunk in ash — the way into the bound chapel (its doors barred until the general is freed); once the chapel is clean the town rebuilds — a new house going up in scaffolding, a treadwheel crane, a saw-pit and timber, the rubble round the walls turned to grain and poppies, a windmill by a granary, reapers in the fields (_legacy: '2026-12-18-cp') · 🏔 Crystalpeak, the mountain hold from the 3D game: a granite spur on the plateau with the snowmelt falls pouring over a cave mouth into a plunge pool — behind the water, the way into the bound chapel (its doors barred until the general is freed); the basket lift riding the west cliff; a beacon and a spyglass on the summit lookout; a granite arcade round the hot spring; crystal lamps along the path from the stair (_legacy: '2026-12-18-dh') · 🏜 Dusthaven, the caravan town from the 3D game: two new adobe houses of two storeys south of the square (wind-catchers, a ladder, rugs airing on the roof), an arch over the south road between them and a plank bridge roof to roof, striped souk cloths over the market streets, the caravanserai's camel yard by the east wall, tall date palms and reeds round the oasis, and the old town well by the Caravan Bazaar, run dry, a rope ladder down it — the way into the bound chapel (its doors barred until the general is freed) (_legacy: '2026-12-18-tw') · 🌲 Thornwood in the trees, after the 3D game: the four avenues of old posts beside the village are giant trees now — decks with little treehouses, lanterns, rope bridges slung overhead; the great tree in the square has a deck round its trunk you can climb to (Ⓐ at its ladder; Psalm 1:3 carved there); the Old Stones stand in their ring round a sunken well in the deep wood north-west of the village — the way into the bound chapel (its doors barred until the general is freed); a lumber yard south of the gate; ferns, moss and leaf-litter on the forest floor (_legacy: '2026-12-18-sm') · ⚓ Saltmere, the port from the 3D game: ships from far lands — the carrack of Tarshish at the east pier, the junk of Sinim and the dhow of Sheba at anchor, the longship of the North Isles off the west shore — and their four merchants ashore (Hiram, Lien, Yusra and Torvald, each with a word about home and the Scriptures); a treadwheel crane with foreign cargo, a boatyard with a half-built hull on its slipway, a smokehouse and drying racks, the fishing fleet bobbing at the west pier; the sea-stair below the churchyard is the way into the bound chapel (its doors barred until the general is freed) (_legacy: '2026-12-18-ih') · ⛏ Ironhold, the mining town from the 3D game: a knoll of rock in the north-east with the old adit cut into it — now the way into the bound chapel (its doors barred until the general is freed), its rails out to an ore cart; a headframe wheel turning over the shaft; a smelter with a waterwheel on a flume from a spring in the rock; round towers with cone roofs on the corners, a portcullis gatehouse over the south stair, sharpened stakes along the south wall; the chapel moved down the east side so the mine doesn't crowd it; 🧱 the side walls stand as tall as the north wall, so the back wall no longer looks to stand in front of them; a save made where something now stands loads beside it (_legacy: '2026-12-18-wt') · 🌊 soft waterlines: every river, lake and pond in the open country meets its bank along a wandering curve — a line of foam, a band of shallows, a wet bank — not a staircase of squares (the towns keep their own quays); 🐟 River Trout in Hearthvale's mill stream and pond (worth 9g; Robby counts them) (_legacy: '2026-12-18-hv') · 🏡 Hearthvale's vale, from the 3D game: a log palisade and timbered gatehouse, a watchtower you can climb (Ⓐ at its ladder; a verse cut in the rail), a mill stream of real water down the east side into a mill pond — fish it from the banks, cross it at two footbridges — and the sawmill's wheel turning in the current; washing on the line, woodpiles, a hen house, goats on the downs; ⚰ the chapel's doors are barred until Aiden is freed — the crypt on its east side is the way in (_legacy: '2026-12-18-se') · 🌾 smooth ground: grass meets sand, ash, snow and bog along a curve with a grass lip, not 4-px steps; ✦ Abaddon's barriers drawn as one soft, breathing veil (the same tiles blocked) (_legacy: '2026-10-24-gk') · 📜 Old Man Mario, from the 3D game: his hut at the wood's edge on the east side of the Homestead, fourteen Greek lessons (the alphabet to John 1:1–5 and the Lord's Prayer), practice for gold, thirteen old leaves of Scripture to find and read word by word (Hearthvale's chapel door, Eldan, the old monk, a lectern in every cleansed sanctuary), his story told a lesson at a time and a last scene when every leaf is read; the boot logo re-encoded smaller to make room on the phone (_legacy: '2026-10-24-gp') · 🎮 controllers: ☰ System → 🎮 Controller — Xbox and GameCube layouts, two Super Nintendo layouts (A & B as printed, or the sword on B), or any button changed, two per action; the left stick moves too; a pad's buttons arrive as the keys the game already knows, so it works on every screen (_legacy: '2026-10-23-bt') · ⛵ the boat stays where you left it: the save remembers where she is tied up (or that you were aboard — she waits on the water and you stand on the nearest shore); an older save on an island with no town drifts her to the nearest shore you can walk to (_legacy: '2026-10-14-dr') · 🚪 no more stuck in Tobias's doorway: walking out before the lessons steps you back into the room before he calls you back (it used to repeat every frame while you stood on the door) (_legacy: '2026-10-13-mz') · 🧭 every chapel maze can be walked: Hellgate's first maze was cut in two on every visit (its stair out of reach), and small pockets were sealed off in Ironhold, Crystalpeak and Stormgate — the cut-off parts are joined back through the fewest walls · ⚡ Ruth's hall: your own sword no longer cuts down her people, they come back with the hall after a fall, with none left the bolts come for you so the blade can still be charged, and a second more warning before each strike (_legacy: '2026-10-09-gl2') · 📜 the library's wares can be tapped on a phone: tap to choose, tap again to buy (the rows had no tap target) (_legacy: '2026-10-09-gl') · 🛡 worn gear shows on the knight, his own sprite recoloured part by part: the helm, the shoulders and belt (breastplate), the legs and the shield (on his arm and brought round on guard); story liveries still win · 🔥 the seat by the fire: he sits in the chapel library's chair, facing you, his strength coming back over 3½ seconds, and cannot walk, swing, guard or drink until he rises on his own (_legacy: '2026-10-09-rw') · 🏹 ranged weapons in the weapon slot, unlimited shots: the Shepherd's Sling (village shops), the Hunting Bow (Thornwood), the Throwing Axes (Dusthaven, thrown hard), the Crossbow (Ashfield and Hellgate, a bolt through three); each held in his left hand at rest and as he looses; the Prophetic Bow now draws like the hunting bow, gold-tipped, its arrows gold and trailing light (_legacy: '2026-10-09-ch') · 📦 set chapel chests: no more dice — every chest holds what its chapel's table says: the Short Sword in Hearthvale's first chest, Healing Potions (and later Reuben's brews) in every chapel, a piece of armour for each tier, and more gold the deeper you go (_legacy: '2026-10-09-pr') · ⌨ a keyboard controls map (☰ System → ⌨ Keyboard Controls: every key shown, two per action, change any of them, saved per computer; a one-time hint names the potion key) · 🛡 five gear slots — weapon, shield, helm, breastplate, legs — each old suit split into its pieces and sold apart, Ⓐ to wear or take off; ✝ the Armor of God, one piece from each late chapel named for its general, all five worn: "Stand firm" · 🧪 potions and tonics (Greater Healing, the Elixir of Renewal, Might, Ironbark, Swiftfoot, Eagle-Eye) and Reuben's Murky Flask, a quick slot (☰ Items ★, or R on a keyboard); 🍶 Reuben the wandering merchant camps by a cleansed village and moves on, and the inns know where (_legacy: '2026-10-09-bf') · ⚖ every boss fought by a bot: a boss's point-blank burst now lands once (standing inside a boss took a whole bar in one frame, Abaddon too); the warded Pretender King mends half as fast and never more than a tenth past where his knights were called (_legacy: '2026-10-09-rf') · 🌱 the Root Fiend can be beaten: each root heals it far less, they come more slowly and three at most, and cutting one holds the next off (_legacy: '2026-10-08-hb') · 👑 boss health bars like the knight's: green → yellow → red, the numbers on the bar, a pale chunk after each blow, a shake (Abaddon, the Pretender ×2, the King of the Shadows) (_legacy: '2026-10-08-hp') · ❤ a clearer health bar: longer, green → yellow → red, the numbers under it, a pale chunk for what a blow took, a shake when struck, a pulse and a red screen edge when low; 🔤 the canvas labels and race captions a size up, the pixel font preloaded; Squire Matthew moves on with the story; Aldric says "my child" (_legacy: '2026-10-08-tx') · 🔤 the text pass: every overlay's text scales with the screen (and ☰ System → Text Size); 📜 the story in order: lines that came too soon or went stale now follow the story, Abaddon is not re-fought (or un-won by dying), the knighting and the wedding staged true, the wedding verse Ecclesiastes 4:12, the generals' pronouns, no shared names (_legacy: '2026-10-07-si') · 🛒🍺 the shops and inns made grand: five shop halls (general store, forge, fish market, capital market, bazaar) and a two-storey inn with each town's sign over the hearth, all painted whole; the phone copy now shortens local names, proven the same program by scope (_legacy: '2026-10-07-ks') · 🛏 the homestead indoors: the knight's suite (library, fireplace, four-poster, wardrobe glass) with a walkout balcony over the farm, made over for Madison after the wedding and her place on the balcony; the family hall, the children's floor and the barn painted whole; Madison redrawn (dirty-blonde hair, four facings); the Old Mule drawn as a mule; one Sir Aldric after the wedding (_legacy: '2026-10-07-ty') · 🏇 the Tilting Yard: Stormgate's lists on the meadow under the north wall — grandstand, tilt, pavilions, racks and banners; two new north gates down from the city; Stormgate's marshals at its rail (_legacy: '2026-10-07-tk') · ⚔ tourney clean-up: you ride the joust yourself and the calls fade up in the sky; the knight seen from behind, turned square to his man, with forehand, backhand, guard, Ground Pound and hurt frames; a VICTORY / DEFEAT card that a mashed Ⓐ can't skip (_legacy: '2026-10-07-tj') · ⚔ the knight tourneys from behind the knight: circle the champion in duels, roam the melee, his combo and Ground Pound, read the wind-up and parry; 🐎 the joust (its own contest and the Grand Tournament's first bout); no potions (_legacy: '2026-10-07-sc') · 🐎 the tourney's horse race is a steeplechase from behind your mount: your own steed in its pet looks or a tourney horse, four courses through the towns' country, timed jumps, urging on the stride, stamina and drafting against fair rivals; per-course records (_legacy: '2026-10-06-br3') · 🏁 all five regatta courses race from behind your boat: Capital's figure-eight, Mistral's switchbacks, Tabor's sweep, Sunfall's spiral; rival crews slow for tight turns, a hard turn bleeds a little speed (_legacy: '2026-10-06-br2') · 🏁 race controls: ◀ ▶ together on the left, ROW on the right (_legacy: '2026-10-06-br') · 🏁 the boat race from behind your own boat: wind, buoys, gold gates and timed oar strokes against fair rivals (Saltmere first) (_legacy: '2026-10-06-kb2') · ⚓ dock at the Saltmere pier again (a pier or bridge counts as shore from the boat); moored, she looks as she sails (_legacy: '2026-10-06-kb') · ⛵ the knight's own boat is a little royal cutter, 40 px, showing every part fitted at the boat-race dock: hull, sail and mark, figurehead, rig and keel (_legacy: '2026-10-06-kp5') · 🛡 facing left the shield comes round from behind him on guard, not across his front; the side-on shield a touch smaller (_legacy: '2026-10-06-kp4') · 🛡 a bigger, brighter shield side-on, its edge behind him facing left, back at once after a Ground Pound; the point held nearly level (_legacy: '2026-10-06-kp3') · 🛡 the side-on point rides higher; facing right the shield stays on his near arm and swings round from there (_legacy: '2026-10-06-kp2') · 🗡 the resting weapon seen as it should be side-on (carried point-forward) and from behind (the back of the blade) (_legacy: '2026-10-06-kp') · 🛡 the sword hangs in his left hand at rest, the shield comes round on guard, the arms swing as he walks; the Version B weapons (_legacy: '2026-10-06-gp') · ⚔ the weapons redrawn on whole pixels, the crescent swing, one Ground Pound for every weapon (_legacy: '2026-10-05-still') · 🧱 buildings and props drawn in their own space: the brick shimmer is gone (_legacy: '2026-10-05-cam') · 📷 whole-pixel camera, no shimmer while walking; ✒ the outline cached and thinner (_legacy: '2026-10-05-so2', '2026-10-01-so', '2026-10-01-vs', '2026-10-01-hs', '2026-10-01-hl', '2026-10-01-dg', '2026-10-01-fd', '2026-10-01-ow', '2026-10-01-hg', '2026-10-01-sh', '2026-10-01-sg', '2026-10-01-af', '2026-10-01-cp', '2026-10-01-dh', '2026-10-01-tw', '2026-10-01-sm', '2026-10-01-ih', '2026-10-01-hv', '2026-10-01-sa', '2026-10-01-sf', '2026-10-01-ti', '2026-10-01-ta', '2026-09-30-mi', '2026-09-30-mh', '2026-09-30-pl', '2026-09-30-dh', '2026-09-30-uw2', '2026-09-30-uw', '2026-09-20-h')
 
 // ── tiny Web Audio kit (game has no audio system yet; kept self-contained) ──
 let bootAC=null;
