@@ -21538,7 +21538,8 @@ function loop(ts){
   // ⚔ GBA boot sequence (splash → title → save select) owns the frame until done
   // the title screen carries the homestead theme, so the music system has to run
   // here too — this branch returns before the main musicUpdate() call below
-  if(!boot.done){ musicUpdate(); rtTickAll(); bootTick(dt); drawBoot(); requestAnimationFrame(loop); return; }
+  if(!boot.done){ musicUpdate(); rtTickAll(); bootTick(dt); if(!boot.done) drawBoot(); requestAnimationFrame(loop); return; }
+  if(_fitOpen){ resize(); ctx.setTransform(RENDER_SCALE,0,0,RENDER_SCALE,0,0); ctx.imageSmoothingEnabled=false; }
   // The minimap belongs to the overworld. It used to hide itself only from inside
   // drawMinimap(), which the minigame branches (surf, race, regatta, tourney,
   // blocks) return before ever reaching — so it stayed pinned over the surf score
@@ -22501,7 +22502,7 @@ function drawCrop(x,y,stage,c){
   (CROP_SPRITES[(c&&c.type)||'wheat']||drawCrop_wheat)(x,y,s);
 }
 // the last arena sits mid-screen with room over the dais for his crown; a short screen leans to keep him and the knight both in sight. Only the view moves (_legacy: 0,0 — his head was under the health bar)
-function abaddonView(){ const x=Math.max(0,Math.round((VW-ABADDON_W*TILE)/2)), top=48, room=VH-ABADDON_H*TILE; if(room>=top||abaddon.victory&&room>=24) return [x,Math.min(top,room)]; return [x,Math.max(Math.max(0,room),Math.min(top,Math.round(VH/2-(Math.min(abaddon.y,player.y)-top+Math.max(player.y,abaddon.y)+22)/2)))]; }
+function abaddonView(){ const x=Math.max(0,Math.round((VW-ABADDON_W*TILE)/2)), top=Math.min(92,Math.max(48,VH-278)), room=VH-ABADDON_H*TILE; if(room>=top||abaddon.victory&&room>=24) return [x,Math.min(top,room)]; return [x,Math.max(Math.max(0,room),Math.min(top,Math.round(VH/2-(Math.min(abaddon.y,player.y)-top+Math.max(player.y,abaddon.y)+22)/2)))]; }
 function draw(){
   const m=activeGrid(), vw=VIEW_TW*TILE, vh=VIEW_TH*TILE;
   let camX=player.x-vw/2+TILE/2, camY=player.y-vh/2+TILE/2;
@@ -22525,73 +22526,12 @@ function draw(){
     //   placeholder art.
     const _P=bossCfg().phases[b.phase], _pc=_P.color;
     const _t=performance.now();
-    // the void beyond the hall, with slow embers rising through it
+    // (_legacy: flat flags, a gilt line for a dais and four grey boxes, with black above and below)
     ctx.fillStyle='#07030b'; ctx.fillRect(0,0,VW,VH); const _av=abaddonView(); ctx.save(); ctx.translate(_av[0],_av[1]);
-    for(let i=0;i<26;i++){
-      const sp=0.22+((i%5)*0.06);
-      const ex=((i*137)%(ABADDON_W*TILE));
-      const ey=(ABADDON_H*TILE) - (((_t*sp*0.03)+i*47)%(ABADDON_H*TILE+40));
-      const a=(0.10+0.10*Math.sin(_t/700+i)).toFixed(2);
-      ctx.fillStyle='rgba(255,120,60,'+a+')'; ctx.fillRect(ex,ey,1,i%3?1:2);
-    }
-    const camX2=0, camY2=0;
-    const ag=abaddon.grid;
-    for(let y=0;y<ABADDON_H;y++)for(let x=0;x<ABADDON_W;x++){
-      const sx=x*TILE, sy=y*TILE;
-      const t=(ag&&ag[y])?ag[y][x]:AB_FLOOR;
-      // Chasms are drawn in a SECOND pass, after the phase wash. Painting the
-      // wash over them filled the holes in and the whole hall went muddy — a
-      // hole has to stay darker than everything around it or it is just a brown
-      // square.
-      if(t===AB_CHASM) continue;
-      if(t===AB_PILLAR){
-        px(sx,sy,TILE,TILE,'#150c1c');
-        px(sx+1,sy+2,14,13,'#3a2a48'); px(sx+2,sy+2,3,13,'#54405f');   // lit face
-        px(sx+11,sy+2,3,13,'#261a32');                                  // shadowed face
-        px(sx,sy,TILE,3,'#4a3658'); px(sx,sy,TILE,1,'#6a5278');         // broken cap
-        px(sx+4,sy+8,2,1,'#1b1226'); px(sx+9,sy+5,2,1,'#1b1226');       // cracks
-        continue;
-      }
-      // flagstones: obsidian, with the seams picked out
-      const base = t===AB_DAIS ? ((x+y)%2?'#2b1a38':'#32203f')
-                               : ((x+y)%2?'#1a0e22':'#20122a');
-      px(sx,sy,TILE,TILE,base);
-      px(sx,sy,TILE,1,hexMix(base,'#000000',.45));
-      px(sx,sy,1,TILE,hexMix(base,'#000000',.45));
-      px(sx+TILE-1,sy,1,TILE,hexMix(base,'#ffffff',.05));
-      if(t===AB_DAIS){
-        // the dais is edged in old gold
-        px(sx,sy+TILE-2,TILE,2,'#4a3a1e');
-        if(y===1) px(sx,sy+TILE-1,TILE,1,'#7a6030');
-      }
-      if(t===AB_VEIN){
-        // a vein of old fire under the flag, breathing with the phase colour
-        const vv=(0.30+0.22*Math.sin(_t/520+x*2.1+y*1.3)).toFixed(2);
-        px(sx+2,sy+6,12,1,'rgba(255,90,40,'+vv+')');
-        px(sx+5,sy+4,2,2,'rgba(255,150,70,'+vv+')');
-        px(sx+9,sy+9,3,1,'rgba(255,120,50,'+vv+')');
-      }
-    }
-    // phase light: the flags take his colour as he worsens. Kept low — at 0.13
-    // it washed the palette flat and the dais gold vanished.
-    if(b.phase>0){
-      const pa=(b.phase===1?0.045:0.075)+0.02*Math.sin(_t/600);
-      ctx.fillStyle=_pc; ctx.globalAlpha=Math.max(0,pa);
-      ctx.fillRect(0,0,ABADDON_W*TILE,ABADDON_H*TILE); ctx.globalAlpha=1;
-    }
-    // ── the holes, over the wash ──
-    for(let y=0;y<ABADDON_H;y++)for(let x=0;x<ABADDON_W;x++){
-      if(!ag||!ag[y]||ag[y][x]!==AB_CHASM) continue;
-      const sx=x*TILE, sy=y*TILE;
-      px(sx,sy,TILE,TILE,'#05020a');                      // through to the dark below
-      px(sx,sy,TILE,2,'#3a1c2a'); px(sx,sy+2,TILE,1,'#1a0d16');   // the broken lip
-      px(sx,sy+TILE-1,TILE,1,'#241220');
-      px(sx,sy,1,TILE,'#1a0d16'); px(sx+TILE-1,sy,1,TILE,'#1a0d16');
-      const gl=(0.12+0.09*Math.sin(_t/420+x*1.7+y)).toFixed(2);
-      px(sx+4,sy+9,TILE-8,2,'rgba(255,90,40,'+gl+')');    // something burning far down
-    }
+    abHall(_av[0]);
+    if(b.phase>0&&abaddon.who==='pretender'){ ctx.fillStyle=_pc; ctx.globalAlpha=(b.phase===1?0.04:0.07)+0.02*Math.sin(_t/600); ctx.fillRect(0,0,ABADDON_W*TILE,ABADDON_H*TILE); ctx.globalAlpha=1; }
     // creeping shadow margin (shrinking safe zone)
-    if(b.shrink>0.1){ const m=b.shrink*TILE; ctx.fillStyle='rgba(40,0,30,0.66)';
+    if(b.shrink>0.1&&!abaddon.victory){ const m=b.shrink*TILE; ctx.fillStyle='rgba(40,0,30,0.66)';
       ctx.fillRect(0,0,ABADDON_W*TILE,m); ctx.fillRect(0,ABADDON_H*TILE-m,ABADDON_W*TILE,m);
       ctx.fillRect(0,0,m,ABADDON_H*TILE); ctx.fillRect(ABADDON_W*TILE-m,0,m,ABADDON_H*TILE);
       ctx.strokeStyle='#ff2a6a'; ctx.lineWidth=1; ctx.globalAlpha=0.5; ctx.strokeRect(m,m,ABADDON_W*TILE-2*m,ABADDON_H*TILE-2*m); ctx.globalAlpha=1; }
@@ -22641,7 +22581,7 @@ function draw(){
       }
       if(v.phase==='transition'){ ctx.fillStyle=`rgba(0,0,0,${v.fade||0})`; ctx.fillRect(-_av[0],-_av[1],VW,VH); }
     }
-    drawKnight(Math.round(player.x),Math.round(player.y)); ctx.restore();
+    drawKnight(Math.round(player.x),Math.round(player.y)); abFront(); ctx.restore();
     // boss HP bar (top) + phase name
     if(!abaddon.victory){ const P=bossCfg().phases[b.phase];
     // _legacy: a P.color fill on rgba(0,0,0,.6), 8px tall, no numbers
@@ -39986,9 +39926,10 @@ const ALDRIC_VICTORY_LINES = [
 ];
 function startAbaddonVictory(){
   abaddon.victory={ phase:'death', t:0, spoke:false, fade:0 };
+  abaddon.projectiles=[]; abaddon.adds=[]; abaddon.ring=0; abaddon.state='idle'; abaddon.shrink=0;   // nothing of his outlives him
   abaddon.deathMotes=[];
   for(let i=0;i<26;i++) abaddon.deathMotes.push({ x:abaddon.x+Math.random()*TILE, y:abaddon.y+Math.random()*TILE, vy:0.4+Math.random()*0.9, sway:Math.random()*6, life:1 });
-  cutAldric.x=(ABADDON_W/2|0)*TILE; cutAldric.y=(ABADDON_H)*TILE+6; cutAldric.dir='up'; cutAldric.frame=0;
+  cutAldric.x=(ABADDON_W/2|0)*TILE; cutAldric.y=(ABADDON_H)*TILE+62; cutAldric.dir='up'; cutAldric.frame=0;
   player.moving=false; player.dir='up';
 }
 function abaddonVictoryTick(dt){
@@ -41896,6 +41837,7 @@ try{ if(document.fonts&&document.fonts.load) document.fonts.load('8px "Press Sta
 function applyTextSize(w){ const base=Math.max(1,Math.min(1.6,(w||window.innerWidth||375)/260));
   document.documentElement.style.setProperty('--tx',(base*TEXT_SIZES[_textPref][1]).toFixed(3)); }
 function stepTextSize(){ _textPref=(_textPref+1)%TEXT_SIZES.length; try{ localStorage.setItem('klk_text',String(_textPref)); }catch(e){} applyTextSize(); }
+var _fitOpen=false;   // the canvas is fitted for the opening, not for play
 function resize(){
   // FIT-TO-SCREEN: the stage is locked to the exact visible viewport (handles
   // mobile URL bars via visualViewport). A comfortable uniform tile scale is
@@ -41917,6 +41859,9 @@ function resize(){
   const hudBox=hudEl?hudEl.getBoundingClientRect():null;
   const HUD_BAND=Math.min(Math.round(maxH*0.28),          // never eat the screen
                           Math.max(44, hudBox&&hudBox.height?Math.ceil(hudBox.bottom)+6:52));
+  let opening=false; try{ opening=!boot.done&&stage.classList.contains('booting'); }catch(e){ opening=!!(stage.classList&&stage.classList.contains('booting')); }   // (the first call comes before `boot` is made)
+  _fitOpen=opening&&maxW>0&&maxH>0;
+  if(_fitOpen){ const z=Math.min(maxW/240,maxH/213); VW=Math.ceil(maxW/z); VH=Math.ceil(maxH/z); cv.width=VW*RENDER_SCALE; cv.height=VH*RENDER_SCALE; cv.style.width=Math.round(VW*z)+'px'; cv.style.height=Math.round(VH*z)+'px'; cv.style.top='0px'; stage.style.width=maxW+'px'; stage.style.height=maxH+'px'; applyTextSize(maxW); return; }
   const availH=Math.max(64, maxH-HUD_BAND);
   let s=Math.min(maxW/(15*TILE), availH/(11*TILE));       // at least the classic 15×11 visible
   s=Math.min(4, Math.max(1.0, s));
@@ -46083,7 +46028,7 @@ function fkKeeperHere(){ if(place.kind!=='interior'||place.id==='ih_keep') retur
   const sg=strangerTalk; strangerTalk=function(){ const h=banner.innerHTML, r=sg.apply(this,arguments); if(place.kind==='interior'&&FK_INN[place.id]&&banner.innerHTML!==h&&!dialogue.open) fkFront('stranger'); return r; };
   const go=startTourney; startTourney=function(keep,mode){ const shut=!hunt.done, r=go.apply(this,arguments), k='m_'+String(keep).slice(0,2)+'_'+mode; if(shut&&place.kind==='overworld'&&FK[k]) fkFront(k); return r; }; }
 
-const BUILD_TAG = '2026-12-24-g22'; // lists that fit the screen, a sea without a stripe, ink that reads on parchment (_legacy: '2026-12-24-g21') // inside Mistral: the hall of the shepherd-kings and five chapels of their own (_legacy: '2026-12-24-g20') // inside Sunfall: lighthouses, cathedral, houses, and four bells to ring (_legacy: '2026-12-24-g19') // Sunfall redrawn, the straight way home, and things to do on the long road (_legacy: '2026-12-24-g18') // Mistral redrawn, fold by fold; the King of the Shadows; five shepherds (_legacy: '2026-12-24-g17b') // Tabor’s ground stays on Tabor (_legacy: '2026-12-24-g17') // Mount Tabor redrawn, frozen and thawed, with ladders (_legacy: '2026-12-23-g16') // the last of them: Ashfield, Stormgate, Shadowmere and the isles (_legacy: '2026-12-23-g15') // forest, desert and mountain (_legacy: '2026-12-23-g14') // farm, forge and sea, and the Old Mule (_legacy: '2026-12-23-g13') // behind nineteen doors (_legacy: '2026-12-23-g12') // the nine inns (_legacy: '2026-12-23-g11') // the counters, the four merchants and the lists (_legacy: '2026-12-23-g10') // the folk of the Reach and the school (_legacy: '2026-12-23-g9') // the Spear of Phineas (_legacy: '2026-12-23-g8') // Old Man Mario after the friend he is based on (_legacy: '2026-12-23-g7') // the Northern Reach and the Tower School (_legacy: '2026-12-23-g6') // the King's Bridge; Ashfield's cart out of the rock (_legacy: '2026-12-22-g5') // the trade wagons and their donkeys, the corral horses, hens, ducks, goats, camels, gulls, ravens and crabs redrawn (_legacy: '2026-12-22-g4') // the ten companions, Dylan, Ethan and Ranger Cody redrawn after their newest 3D selves (_legacy: '2026-12-22-pen') // the lost sheep you bring home stay in their pens (_legacy: '2026-12-22-g3') // the shepherds and their flocks, the winter wolves, the Old Mule, and Robby, Cheyenne and Benji redrawn after their newest 3D selves (_legacy: '2026-12-22-g2') // the keeps, the chapels, the generals and the fallen knights redrawn after their newest 3D selves; King Karl’s crown and Madison’s gold bodice put right (_legacy: '2026-12-22-kn') // the knight after his 3D self: great helm, swept plume, mantle and cape edged in gold, the shield of the tree and the crown, on his back until there is a fight (_legacy: '2026-12-22-ry') // the royal household and the family after their 3D selves, one Madison in every scene (_legacy: '2026-12-22-tr') // the Trapper’s and the Charcoal-Burner’s treehouses have rooms of their own, round, the trunk up through the floor (_legacy: '2026-12-22-tt') // Thornwood rebuilt in the treetops: five giants, decks, rope bridges, ladders and the great stair to climb and walk; the chapel and four homes up there, two of them new; two lookouts with a verse apiece (_legacy: '2026-12-22-rc') // the release check, the story played from the first page to the credits: the King of the Shadows no longer freezes the game; a bumped enemy no longer bounces through walls; a save made indoors wakes where it was made; Ⓐ is a blow, not a chat, with a demon in front (_legacy: '2026-12-22-vl') // the Pretender King one armoured goldfish at Hellgate and Sunfall, Abaddon in three finished forms, their talking portraits and the wolf’s (_legacy: '2026-12-22-mg') // the surf, Block Fall, the card table and the pet tournament redrawn (_legacy: '2026-12-22-bs') // the ten guardians each in a body of its own, raising arm or blade as it winds up (_legacy: '2026-12-22-ca') // a demon for every land, by day and by night, and the townsfolk redrawn (_legacy: '2026-12-22-lf') // Lumenfire, Zak’s own table game, played in the pavilion at Stormgate against the Squire, the Knight and the Master (_legacy: '2026-12-22-sp') // Stormgate’s empty plots filled: the Garden of Ten Lamps, the Rose Cloister, the Lumenfire Pavilion, the Harbour Market, the pets’ green (_legacy: '2026-12-22-sn') // ten sanctuaries repainted: a tall east wall and a great window for each town’s teaching, the view rising to it (_legacy: '2026-12-22-kp') // Ironhold Keep repainted, hall and barracks: a three-tile wall with its window and hangings, the long table laid, the armoury, the sparring ring, a bunk for each knight (_legacy: '2026-12-22-if') // nine inns, each painted for its town, their lights hung from the beam; the Forest of Disillusionment revamped (three woods, streams crossed on logs, twelve landmarks to read, dark and arched from outside) (_legacy: '2026-12-21-tb') // Tobias’s Cottage, both floors, repainted; the lyre pose redrawn and animated; a campfire can be put out (Ⓑ at it, or the Gear tab) (_legacy: '2026-12-21-hm') // every village home painted for its town (17 rooms, floor plans unchanged); indoor tables no longer drawn as a field gate, bookshelves no longer empty (_legacy: '2026-12-21-sh') // Shadowmere: the Watchers’ Barrow on its islet (the new way into the chapel; its doors barred till cleansed), the Watcher’s Cabin redrawn, Gloomfin and Dawnfin in the mere, reeds, the fen and road lanterns outside the walls (_legacy: '2026-12-19-ly') // the lyre (Gear › Play: sit, ⬆➡⬇⬅ strum C F G Am, Ⓑ stops) and campfires (Gear › Build; Ⓐ at one to sit, rest and play) — nothing saved (_legacy: '2026-12-19-hg') // Hellgate: corner towers, buttresses, the Great Gate’s arch, the pilgrims’ ossuary (the new way into the cathedral; its doors chained till cleansed; no planks, it carries its own chains), the pilgrims’ wall, cairns on the Doomway, seams of fire in the ash (_legacy: '2026-12-19-ab') // bigger A/B/potion buttons on phones (≈64px on an iPhone mini, with a margin of touch round each); pinch and double-tap zoom blocked on the play area (_legacy: '2026-12-18-sg')  // 👑 Stormgate, the capital, finished as in the 3D game: round towers with blue cone roofs and the King's banners on the wall's corners and flanks, a great gatehouse of twin drum towers over the harbour stair and smaller ones over the north gates, pennants across the royal way; beside King Karl's keep the stair down into the royal crypt behind its iron gate — the way into the bound cathedral (its doors barred until the general is freed) — and the Guard of the Royal Crypt, who hears thunder under the floor at night (_legacy: '2026-12-18-af') · 🔥 Ashfield, the town that burned, from the 3D game: the old bell tower, a burnt shell in the west quarter you can climb by its outside stair (Isaiah 61:3 at the top); the churchyard by the chapel and a cellar door half-sunk in ash — the way into the bound chapel (its doors barred until the general is freed); once the chapel is clean the town rebuilds — a new house going up in scaffolding, a treadwheel crane, a saw-pit and timber, the rubble round the walls turned to grain and poppies, a windmill by a granary, reapers in the fields (_legacy: '2026-12-18-cp') · 🏔 Crystalpeak, the mountain hold from the 3D game: a granite spur on the plateau with the snowmelt falls pouring over a cave mouth into a plunge pool — behind the water, the way into the bound chapel (its doors barred until the general is freed); the basket lift riding the west cliff; a beacon and a spyglass on the summit lookout; a granite arcade round the hot spring; crystal lamps along the path from the stair (_legacy: '2026-12-18-dh') · 🏜 Dusthaven, the caravan town from the 3D game: two new adobe houses of two storeys south of the square (wind-catchers, a ladder, rugs airing on the roof), an arch over the south road between them and a plank bridge roof to roof, striped souk cloths over the market streets, the caravanserai's camel yard by the east wall, tall date palms and reeds round the oasis, and the old town well by the Caravan Bazaar, run dry, a rope ladder down it — the way into the bound chapel (its doors barred until the general is freed) (_legacy: '2026-12-18-tw') · 🌲 Thornwood in the trees, after the 3D game: the four avenues of old posts beside the village are giant trees now — decks with little treehouses, lanterns, rope bridges slung overhead; the great tree in the square has a deck round its trunk you can climb to (Ⓐ at its ladder; Psalm 1:3 carved there); the Old Stones stand in their ring round a sunken well in the deep wood north-west of the village — the way into the bound chapel (its doors barred until the general is freed); a lumber yard south of the gate; ferns, moss and leaf-litter on the forest floor (_legacy: '2026-12-18-sm') · ⚓ Saltmere, the port from the 3D game: ships from far lands — the carrack of Tarshish at the east pier, the junk of Sinim and the dhow of Sheba at anchor, the longship of the North Isles off the west shore — and their four merchants ashore (Hiram, Lien, Yusra and Torvald, each with a word about home and the Scriptures); a treadwheel crane with foreign cargo, a boatyard with a half-built hull on its slipway, a smokehouse and drying racks, the fishing fleet bobbing at the west pier; the sea-stair below the churchyard is the way into the bound chapel (its doors barred until the general is freed) (_legacy: '2026-12-18-ih') · ⛏ Ironhold, the mining town from the 3D game: a knoll of rock in the north-east with the old adit cut into it — now the way into the bound chapel (its doors barred until the general is freed), its rails out to an ore cart; a headframe wheel turning over the shaft; a smelter with a waterwheel on a flume from a spring in the rock; round towers with cone roofs on the corners, a portcullis gatehouse over the south stair, sharpened stakes along the south wall; the chapel moved down the east side so the mine doesn't crowd it; 🧱 the side walls stand as tall as the north wall, so the back wall no longer looks to stand in front of them; a save made where something now stands loads beside it (_legacy: '2026-12-18-wt') · 🌊 soft waterlines: every river, lake and pond in the open country meets its bank along a wandering curve — a line of foam, a band of shallows, a wet bank — not a staircase of squares (the towns keep their own quays); 🐟 River Trout in Hearthvale's mill stream and pond (worth 9g; Robby counts them) (_legacy: '2026-12-18-hv') · 🏡 Hearthvale's vale, from the 3D game: a log palisade and timbered gatehouse, a watchtower you can climb (Ⓐ at its ladder; a verse cut in the rail), a mill stream of real water down the east side into a mill pond — fish it from the banks, cross it at two footbridges — and the sawmill's wheel turning in the current; washing on the line, woodpiles, a hen house, goats on the downs; ⚰ the chapel's doors are barred until Aiden is freed — the crypt on its east side is the way in (_legacy: '2026-12-18-se') · 🌾 smooth ground: grass meets sand, ash, snow and bog along a curve with a grass lip, not 4-px steps; ✦ Abaddon's barriers drawn as one soft, breathing veil (the same tiles blocked) (_legacy: '2026-10-24-gk') · 📜 Old Man Mario, from the 3D game: his hut at the wood's edge on the east side of the Homestead, fourteen Greek lessons (the alphabet to John 1:1–5 and the Lord's Prayer), practice for gold, thirteen old leaves of Scripture to find and read word by word (Hearthvale's chapel door, Eldan, the old monk, a lectern in every cleansed sanctuary), his story told a lesson at a time and a last scene when every leaf is read; the boot logo re-encoded smaller to make room on the phone (_legacy: '2026-10-24-gp') · 🎮 controllers: ☰ System → 🎮 Controller — Xbox and GameCube layouts, two Super Nintendo layouts (A & B as printed, or the sword on B), or any button changed, two per action; the left stick moves too; a pad's buttons arrive as the keys the game already knows, so it works on every screen (_legacy: '2026-10-23-bt') · ⛵ the boat stays where you left it: the save remembers where she is tied up (or that you were aboard — she waits on the water and you stand on the nearest shore); an older save on an island with no town drifts her to the nearest shore you can walk to (_legacy: '2026-10-14-dr') · 🚪 no more stuck in Tobias's doorway: walking out before the lessons steps you back into the room before he calls you back (it used to repeat every frame while you stood on the door) (_legacy: '2026-10-13-mz') · 🧭 every chapel maze can be walked: Hellgate's first maze was cut in two on every visit (its stair out of reach), and small pockets were sealed off in Ironhold, Crystalpeak and Stormgate — the cut-off parts are joined back through the fewest walls · ⚡ Ruth's hall: your own sword no longer cuts down her people, they come back with the hall after a fall, with none left the bolts come for you so the blade can still be charged, and a second more warning before each strike (_legacy: '2026-10-09-gl2') · 📜 the library's wares can be tapped on a phone: tap to choose, tap again to buy (the rows had no tap target) (_legacy: '2026-10-09-gl') · 🛡 worn gear shows on the knight, his own sprite recoloured part by part: the helm, the shoulders and belt (breastplate), the legs and the shield (on his arm and brought round on guard); story liveries still win · 🔥 the seat by the fire: he sits in the chapel library's chair, facing you, his strength coming back over 3½ seconds, and cannot walk, swing, guard or drink until he rises on his own (_legacy: '2026-10-09-rw') · 🏹 ranged weapons in the weapon slot, unlimited shots: the Shepherd's Sling (village shops), the Hunting Bow (Thornwood), the Throwing Axes (Dusthaven, thrown hard), the Crossbow (Ashfield and Hellgate, a bolt through three); each held in his left hand at rest and as he looses; the Prophetic Bow now draws like the hunting bow, gold-tipped, its arrows gold and trailing light (_legacy: '2026-10-09-ch') · 📦 set chapel chests: no more dice — every chest holds what its chapel's table says: the Short Sword in Hearthvale's first chest, Healing Potions (and later Reuben's brews) in every chapel, a piece of armour for each tier, and more gold the deeper you go (_legacy: '2026-10-09-pr') · ⌨ a keyboard controls map (☰ System → ⌨ Keyboard Controls: every key shown, two per action, change any of them, saved per computer; a one-time hint names the potion key) · 🛡 five gear slots — weapon, shield, helm, breastplate, legs — each old suit split into its pieces and sold apart, Ⓐ to wear or take off; ✝ the Armor of God, one piece from each late chapel named for its general, all five worn: "Stand firm" · 🧪 potions and tonics (Greater Healing, the Elixir of Renewal, Might, Ironbark, Swiftfoot, Eagle-Eye) and Reuben's Murky Flask, a quick slot (☰ Items ★, or R on a keyboard); 🍶 Reuben the wandering merchant camps by a cleansed village and moves on, and the inns know where (_legacy: '2026-10-09-bf') · ⚖ every boss fought by a bot: a boss's point-blank burst now lands once (standing inside a boss took a whole bar in one frame, Abaddon too); the warded Pretender King mends half as fast and never more than a tenth past where his knights were called (_legacy: '2026-10-09-rf') · 🌱 the Root Fiend can be beaten: each root heals it far less, they come more slowly and three at most, and cutting one holds the next off (_legacy: '2026-10-08-hb') · 👑 boss health bars like the knight's: green → yellow → red, the numbers on the bar, a pale chunk after each blow, a shake (Abaddon, the Pretender ×2, the King of the Shadows) (_legacy: '2026-10-08-hp') · ❤ a clearer health bar: longer, green → yellow → red, the numbers under it, a pale chunk for what a blow took, a shake when struck, a pulse and a red screen edge when low; 🔤 the canvas labels and race captions a size up, the pixel font preloaded; Squire Matthew moves on with the story; Aldric says "my child" (_legacy: '2026-10-08-tx') · 🔤 the text pass: every overlay's text scales with the screen (and ☰ System → Text Size); 📜 the story in order: lines that came too soon or went stale now follow the story, Abaddon is not re-fought (or un-won by dying), the knighting and the wedding staged true, the wedding verse Ecclesiastes 4:12, the generals' pronouns, no shared names (_legacy: '2026-10-07-si') · 🛒🍺 the shops and inns made grand: five shop halls (general store, forge, fish market, capital market, bazaar) and a two-storey inn with each town's sign over the hearth, all painted whole; the phone copy now shortens local names, proven the same program by scope (_legacy: '2026-10-07-ks') · 🛏 the homestead indoors: the knight's suite (library, fireplace, four-poster, wardrobe glass) with a walkout balcony over the farm, made over for Madison after the wedding and her place on the balcony; the family hall, the children's floor and the barn painted whole; Madison redrawn (dirty-blonde hair, four facings); the Old Mule drawn as a mule; one Sir Aldric after the wedding (_legacy: '2026-10-07-ty') · 🏇 the Tilting Yard: Stormgate's lists on the meadow under the north wall — grandstand, tilt, pavilions, racks and banners; two new north gates down from the city; Stormgate's marshals at its rail (_legacy: '2026-10-07-tk') · ⚔ tourney clean-up: you ride the joust yourself and the calls fade up in the sky; the knight seen from behind, turned square to his man, with forehand, backhand, guard, Ground Pound and hurt frames; a VICTORY / DEFEAT card that a mashed Ⓐ can't skip (_legacy: '2026-10-07-tj') · ⚔ the knight tourneys from behind the knight: circle the champion in duels, roam the melee, his combo and Ground Pound, read the wind-up and parry; 🐎 the joust (its own contest and the Grand Tournament's first bout); no potions (_legacy: '2026-10-07-sc') · 🐎 the tourney's horse race is a steeplechase from behind your mount: your own steed in its pet looks or a tourney horse, four courses through the towns' country, timed jumps, urging on the stride, stamina and drafting against fair rivals; per-course records (_legacy: '2026-10-06-br3') · 🏁 all five regatta courses race from behind your boat: Capital's figure-eight, Mistral's switchbacks, Tabor's sweep, Sunfall's spiral; rival crews slow for tight turns, a hard turn bleeds a little speed (_legacy: '2026-10-06-br2') · 🏁 race controls: ◀ ▶ together on the left, ROW on the right (_legacy: '2026-10-06-br') · 🏁 the boat race from behind your own boat: wind, buoys, gold gates and timed oar strokes against fair rivals (Saltmere first) (_legacy: '2026-10-06-kb2') · ⚓ dock at the Saltmere pier again (a pier or bridge counts as shore from the boat); moored, she looks as she sails (_legacy: '2026-10-06-kb') · ⛵ the knight's own boat is a little royal cutter, 40 px, showing every part fitted at the boat-race dock: hull, sail and mark, figurehead, rig and keel (_legacy: '2026-10-06-kp5') · 🛡 facing left the shield comes round from behind him on guard, not across his front; the side-on shield a touch smaller (_legacy: '2026-10-06-kp4') · 🛡 a bigger, brighter shield side-on, its edge behind him facing left, back at once after a Ground Pound; the point held nearly level (_legacy: '2026-10-06-kp3') · 🛡 the side-on point rides higher; facing right the shield stays on his near arm and swings round from there (_legacy: '2026-10-06-kp2') · 🗡 the resting weapon seen as it should be side-on (carried point-forward) and from behind (the back of the blade) (_legacy: '2026-10-06-kp') · 🛡 the sword hangs in his left hand at rest, the shield comes round on guard, the arms swing as he walks; the Version B weapons (_legacy: '2026-10-06-gp') · ⚔ the weapons redrawn on whole pixels, the crescent swing, one Ground Pound for every weapon (_legacy: '2026-10-05-still') · 🧱 buildings and props drawn in their own space: the brick shimmer is gone (_legacy: '2026-10-05-cam') · 📷 whole-pixel camera, no shimmer while walking; ✒ the outline cached and thinner (_legacy: '2026-10-05-so2', '2026-10-01-so', '2026-10-01-vs', '2026-10-01-hs', '2026-10-01-hl', '2026-10-01-dg', '2026-10-01-fd', '2026-10-01-ow', '2026-10-01-hg', '2026-10-01-sh', '2026-10-01-sg', '2026-10-01-af', '2026-10-01-cp', '2026-10-01-dh', '2026-10-01-tw', '2026-10-01-sm', '2026-10-01-ih', '2026-10-01-hv', '2026-10-01-sa', '2026-10-01-sf', '2026-10-01-ti', '2026-10-01-ta', '2026-09-30-mi', '2026-09-30-mh', '2026-09-30-pl', '2026-09-30-dh', '2026-09-30-uw2', '2026-09-30-uw', '2026-09-20-h')
+const BUILD_TAG = '2026-12-24-g23'; // the knight at rest across the whole screen, the sword come down for the I, and the last hall (_legacy: '2026-12-24-g22') // lists that fit the screen, a sea without a stripe, ink that reads on parchment (_legacy: '2026-12-24-g21') // inside Mistral: the hall of the shepherd-kings and five chapels of their own (_legacy: '2026-12-24-g20') // inside Sunfall: lighthouses, cathedral, houses, and four bells to ring (_legacy: '2026-12-24-g19') // Sunfall redrawn, the straight way home, and things to do on the long road (_legacy: '2026-12-24-g18') // Mistral redrawn, fold by fold; the King of the Shadows; five shepherds (_legacy: '2026-12-24-g17b') // Tabor’s ground stays on Tabor (_legacy: '2026-12-24-g17') // Mount Tabor redrawn, frozen and thawed, with ladders (_legacy: '2026-12-23-g16') // the last of them: Ashfield, Stormgate, Shadowmere and the isles (_legacy: '2026-12-23-g15') // forest, desert and mountain (_legacy: '2026-12-23-g14') // farm, forge and sea, and the Old Mule (_legacy: '2026-12-23-g13') // behind nineteen doors (_legacy: '2026-12-23-g12') // the nine inns (_legacy: '2026-12-23-g11') // the counters, the four merchants and the lists (_legacy: '2026-12-23-g10') // the folk of the Reach and the school (_legacy: '2026-12-23-g9') // the Spear of Phineas (_legacy: '2026-12-23-g8') // Old Man Mario after the friend he is based on (_legacy: '2026-12-23-g7') // the Northern Reach and the Tower School (_legacy: '2026-12-23-g6') // the King's Bridge; Ashfield's cart out of the rock (_legacy: '2026-12-22-g5') // the trade wagons and their donkeys, the corral horses, hens, ducks, goats, camels, gulls, ravens and crabs redrawn (_legacy: '2026-12-22-g4') // the ten companions, Dylan, Ethan and Ranger Cody redrawn after their newest 3D selves (_legacy: '2026-12-22-pen') // the lost sheep you bring home stay in their pens (_legacy: '2026-12-22-g3') // the shepherds and their flocks, the winter wolves, the Old Mule, and Robby, Cheyenne and Benji redrawn after their newest 3D selves (_legacy: '2026-12-22-g2') // the keeps, the chapels, the generals and the fallen knights redrawn after their newest 3D selves; King Karl’s crown and Madison’s gold bodice put right (_legacy: '2026-12-22-kn') // the knight after his 3D self: great helm, swept plume, mantle and cape edged in gold, the shield of the tree and the crown, on his back until there is a fight (_legacy: '2026-12-22-ry') // the royal household and the family after their 3D selves, one Madison in every scene (_legacy: '2026-12-22-tr') // the Trapper’s and the Charcoal-Burner’s treehouses have rooms of their own, round, the trunk up through the floor (_legacy: '2026-12-22-tt') // Thornwood rebuilt in the treetops: five giants, decks, rope bridges, ladders and the great stair to climb and walk; the chapel and four homes up there, two of them new; two lookouts with a verse apiece (_legacy: '2026-12-22-rc') // the release check, the story played from the first page to the credits: the King of the Shadows no longer freezes the game; a bumped enemy no longer bounces through walls; a save made indoors wakes where it was made; Ⓐ is a blow, not a chat, with a demon in front (_legacy: '2026-12-22-vl') // the Pretender King one armoured goldfish at Hellgate and Sunfall, Abaddon in three finished forms, their talking portraits and the wolf’s (_legacy: '2026-12-22-mg') // the surf, Block Fall, the card table and the pet tournament redrawn (_legacy: '2026-12-22-bs') // the ten guardians each in a body of its own, raising arm or blade as it winds up (_legacy: '2026-12-22-ca') // a demon for every land, by day and by night, and the townsfolk redrawn (_legacy: '2026-12-22-lf') // Lumenfire, Zak’s own table game, played in the pavilion at Stormgate against the Squire, the Knight and the Master (_legacy: '2026-12-22-sp') // Stormgate’s empty plots filled: the Garden of Ten Lamps, the Rose Cloister, the Lumenfire Pavilion, the Harbour Market, the pets’ green (_legacy: '2026-12-22-sn') // ten sanctuaries repainted: a tall east wall and a great window for each town’s teaching, the view rising to it (_legacy: '2026-12-22-kp') // Ironhold Keep repainted, hall and barracks: a three-tile wall with its window and hangings, the long table laid, the armoury, the sparring ring, a bunk for each knight (_legacy: '2026-12-22-if') // nine inns, each painted for its town, their lights hung from the beam; the Forest of Disillusionment revamped (three woods, streams crossed on logs, twelve landmarks to read, dark and arched from outside) (_legacy: '2026-12-21-tb') // Tobias’s Cottage, both floors, repainted; the lyre pose redrawn and animated; a campfire can be put out (Ⓑ at it, or the Gear tab) (_legacy: '2026-12-21-hm') // every village home painted for its town (17 rooms, floor plans unchanged); indoor tables no longer drawn as a field gate, bookshelves no longer empty (_legacy: '2026-12-21-sh') // Shadowmere: the Watchers’ Barrow on its islet (the new way into the chapel; its doors barred till cleansed), the Watcher’s Cabin redrawn, Gloomfin and Dawnfin in the mere, reeds, the fen and road lanterns outside the walls (_legacy: '2026-12-19-ly') // the lyre (Gear › Play: sit, ⬆➡⬇⬅ strum C F G Am, Ⓑ stops) and campfires (Gear › Build; Ⓐ at one to sit, rest and play) — nothing saved (_legacy: '2026-12-19-hg') // Hellgate: corner towers, buttresses, the Great Gate’s arch, the pilgrims’ ossuary (the new way into the cathedral; its doors chained till cleansed; no planks, it carries its own chains), the pilgrims’ wall, cairns on the Doomway, seams of fire in the ash (_legacy: '2026-12-19-ab') // bigger A/B/potion buttons on phones (≈64px on an iPhone mini, with a margin of touch round each); pinch and double-tap zoom blocked on the play area (_legacy: '2026-12-18-sg')  // 👑 Stormgate, the capital, finished as in the 3D game: round towers with blue cone roofs and the King's banners on the wall's corners and flanks, a great gatehouse of twin drum towers over the harbour stair and smaller ones over the north gates, pennants across the royal way; beside King Karl's keep the stair down into the royal crypt behind its iron gate — the way into the bound cathedral (its doors barred until the general is freed) — and the Guard of the Royal Crypt, who hears thunder under the floor at night (_legacy: '2026-12-18-af') · 🔥 Ashfield, the town that burned, from the 3D game: the old bell tower, a burnt shell in the west quarter you can climb by its outside stair (Isaiah 61:3 at the top); the churchyard by the chapel and a cellar door half-sunk in ash — the way into the bound chapel (its doors barred until the general is freed); once the chapel is clean the town rebuilds — a new house going up in scaffolding, a treadwheel crane, a saw-pit and timber, the rubble round the walls turned to grain and poppies, a windmill by a granary, reapers in the fields (_legacy: '2026-12-18-cp') · 🏔 Crystalpeak, the mountain hold from the 3D game: a granite spur on the plateau with the snowmelt falls pouring over a cave mouth into a plunge pool — behind the water, the way into the bound chapel (its doors barred until the general is freed); the basket lift riding the west cliff; a beacon and a spyglass on the summit lookout; a granite arcade round the hot spring; crystal lamps along the path from the stair (_legacy: '2026-12-18-dh') · 🏜 Dusthaven, the caravan town from the 3D game: two new adobe houses of two storeys south of the square (wind-catchers, a ladder, rugs airing on the roof), an arch over the south road between them and a plank bridge roof to roof, striped souk cloths over the market streets, the caravanserai's camel yard by the east wall, tall date palms and reeds round the oasis, and the old town well by the Caravan Bazaar, run dry, a rope ladder down it — the way into the bound chapel (its doors barred until the general is freed) (_legacy: '2026-12-18-tw') · 🌲 Thornwood in the trees, after the 3D game: the four avenues of old posts beside the village are giant trees now — decks with little treehouses, lanterns, rope bridges slung overhead; the great tree in the square has a deck round its trunk you can climb to (Ⓐ at its ladder; Psalm 1:3 carved there); the Old Stones stand in their ring round a sunken well in the deep wood north-west of the village — the way into the bound chapel (its doors barred until the general is freed); a lumber yard south of the gate; ferns, moss and leaf-litter on the forest floor (_legacy: '2026-12-18-sm') · ⚓ Saltmere, the port from the 3D game: ships from far lands — the carrack of Tarshish at the east pier, the junk of Sinim and the dhow of Sheba at anchor, the longship of the North Isles off the west shore — and their four merchants ashore (Hiram, Lien, Yusra and Torvald, each with a word about home and the Scriptures); a treadwheel crane with foreign cargo, a boatyard with a half-built hull on its slipway, a smokehouse and drying racks, the fishing fleet bobbing at the west pier; the sea-stair below the churchyard is the way into the bound chapel (its doors barred until the general is freed) (_legacy: '2026-12-18-ih') · ⛏ Ironhold, the mining town from the 3D game: a knoll of rock in the north-east with the old adit cut into it — now the way into the bound chapel (its doors barred until the general is freed), its rails out to an ore cart; a headframe wheel turning over the shaft; a smelter with a waterwheel on a flume from a spring in the rock; round towers with cone roofs on the corners, a portcullis gatehouse over the south stair, sharpened stakes along the south wall; the chapel moved down the east side so the mine doesn't crowd it; 🧱 the side walls stand as tall as the north wall, so the back wall no longer looks to stand in front of them; a save made where something now stands loads beside it (_legacy: '2026-12-18-wt') · 🌊 soft waterlines: every river, lake and pond in the open country meets its bank along a wandering curve — a line of foam, a band of shallows, a wet bank — not a staircase of squares (the towns keep their own quays); 🐟 River Trout in Hearthvale's mill stream and pond (worth 9g; Robby counts them) (_legacy: '2026-12-18-hv') · 🏡 Hearthvale's vale, from the 3D game: a log palisade and timbered gatehouse, a watchtower you can climb (Ⓐ at its ladder; a verse cut in the rail), a mill stream of real water down the east side into a mill pond — fish it from the banks, cross it at two footbridges — and the sawmill's wheel turning in the current; washing on the line, woodpiles, a hen house, goats on the downs; ⚰ the chapel's doors are barred until Aiden is freed — the crypt on its east side is the way in (_legacy: '2026-12-18-se') · 🌾 smooth ground: grass meets sand, ash, snow and bog along a curve with a grass lip, not 4-px steps; ✦ Abaddon's barriers drawn as one soft, breathing veil (the same tiles blocked) (_legacy: '2026-10-24-gk') · 📜 Old Man Mario, from the 3D game: his hut at the wood's edge on the east side of the Homestead, fourteen Greek lessons (the alphabet to John 1:1–5 and the Lord's Prayer), practice for gold, thirteen old leaves of Scripture to find and read word by word (Hearthvale's chapel door, Eldan, the old monk, a lectern in every cleansed sanctuary), his story told a lesson at a time and a last scene when every leaf is read; the boot logo re-encoded smaller to make room on the phone (_legacy: '2026-10-24-gp') · 🎮 controllers: ☰ System → 🎮 Controller — Xbox and GameCube layouts, two Super Nintendo layouts (A & B as printed, or the sword on B), or any button changed, two per action; the left stick moves too; a pad's buttons arrive as the keys the game already knows, so it works on every screen (_legacy: '2026-10-23-bt') · ⛵ the boat stays where you left it: the save remembers where she is tied up (or that you were aboard — she waits on the water and you stand on the nearest shore); an older save on an island with no town drifts her to the nearest shore you can walk to (_legacy: '2026-10-14-dr') · 🚪 no more stuck in Tobias's doorway: walking out before the lessons steps you back into the room before he calls you back (it used to repeat every frame while you stood on the door) (_legacy: '2026-10-13-mz') · 🧭 every chapel maze can be walked: Hellgate's first maze was cut in two on every visit (its stair out of reach), and small pockets were sealed off in Ironhold, Crystalpeak and Stormgate — the cut-off parts are joined back through the fewest walls · ⚡ Ruth's hall: your own sword no longer cuts down her people, they come back with the hall after a fall, with none left the bolts come for you so the blade can still be charged, and a second more warning before each strike (_legacy: '2026-10-09-gl2') · 📜 the library's wares can be tapped on a phone: tap to choose, tap again to buy (the rows had no tap target) (_legacy: '2026-10-09-gl') · 🛡 worn gear shows on the knight, his own sprite recoloured part by part: the helm, the shoulders and belt (breastplate), the legs and the shield (on his arm and brought round on guard); story liveries still win · 🔥 the seat by the fire: he sits in the chapel library's chair, facing you, his strength coming back over 3½ seconds, and cannot walk, swing, guard or drink until he rises on his own (_legacy: '2026-10-09-rw') · 🏹 ranged weapons in the weapon slot, unlimited shots: the Shepherd's Sling (village shops), the Hunting Bow (Thornwood), the Throwing Axes (Dusthaven, thrown hard), the Crossbow (Ashfield and Hellgate, a bolt through three); each held in his left hand at rest and as he looses; the Prophetic Bow now draws like the hunting bow, gold-tipped, its arrows gold and trailing light (_legacy: '2026-10-09-ch') · 📦 set chapel chests: no more dice — every chest holds what its chapel's table says: the Short Sword in Hearthvale's first chest, Healing Potions (and later Reuben's brews) in every chapel, a piece of armour for each tier, and more gold the deeper you go (_legacy: '2026-10-09-pr') · ⌨ a keyboard controls map (☰ System → ⌨ Keyboard Controls: every key shown, two per action, change any of them, saved per computer; a one-time hint names the potion key) · 🛡 five gear slots — weapon, shield, helm, breastplate, legs — each old suit split into its pieces and sold apart, Ⓐ to wear or take off; ✝ the Armor of God, one piece from each late chapel named for its general, all five worn: "Stand firm" · 🧪 potions and tonics (Greater Healing, the Elixir of Renewal, Might, Ironbark, Swiftfoot, Eagle-Eye) and Reuben's Murky Flask, a quick slot (☰ Items ★, or R on a keyboard); 🍶 Reuben the wandering merchant camps by a cleansed village and moves on, and the inns know where (_legacy: '2026-10-09-bf') · ⚖ every boss fought by a bot: a boss's point-blank burst now lands once (standing inside a boss took a whole bar in one frame, Abaddon too); the warded Pretender King mends half as fast and never more than a tenth past where his knights were called (_legacy: '2026-10-09-rf') · 🌱 the Root Fiend can be beaten: each root heals it far less, they come more slowly and three at most, and cutting one holds the next off (_legacy: '2026-10-08-hb') · 👑 boss health bars like the knight's: green → yellow → red, the numbers on the bar, a pale chunk after each blow, a shake (Abaddon, the Pretender ×2, the King of the Shadows) (_legacy: '2026-10-08-hp') · ❤ a clearer health bar: longer, green → yellow → red, the numbers under it, a pale chunk for what a blow took, a shake when struck, a pulse and a red screen edge when low; 🔤 the canvas labels and race captions a size up, the pixel font preloaded; Squire Matthew moves on with the story; Aldric says "my child" (_legacy: '2026-10-08-tx') · 🔤 the text pass: every overlay's text scales with the screen (and ☰ System → Text Size); 📜 the story in order: lines that came too soon or went stale now follow the story, Abaddon is not re-fought (or un-won by dying), the knighting and the wedding staged true, the wedding verse Ecclesiastes 4:12, the generals' pronouns, no shared names (_legacy: '2026-10-07-si') · 🛒🍺 the shops and inns made grand: five shop halls (general store, forge, fish market, capital market, bazaar) and a two-storey inn with each town's sign over the hearth, all painted whole; the phone copy now shortens local names, proven the same program by scope (_legacy: '2026-10-07-ks') · 🛏 the homestead indoors: the knight's suite (library, fireplace, four-poster, wardrobe glass) with a walkout balcony over the farm, made over for Madison after the wedding and her place on the balcony; the family hall, the children's floor and the barn painted whole; Madison redrawn (dirty-blonde hair, four facings); the Old Mule drawn as a mule; one Sir Aldric after the wedding (_legacy: '2026-10-07-ty') · 🏇 the Tilting Yard: Stormgate's lists on the meadow under the north wall — grandstand, tilt, pavilions, racks and banners; two new north gates down from the city; Stormgate's marshals at its rail (_legacy: '2026-10-07-tk') · ⚔ tourney clean-up: you ride the joust yourself and the calls fade up in the sky; the knight seen from behind, turned square to his man, with forehand, backhand, guard, Ground Pound and hurt frames; a VICTORY / DEFEAT card that a mashed Ⓐ can't skip (_legacy: '2026-10-07-tj') · ⚔ the knight tourneys from behind the knight: circle the champion in duels, roam the melee, his combo and Ground Pound, read the wind-up and parry; 🐎 the joust (its own contest and the Grand Tournament's first bout); no potions (_legacy: '2026-10-07-sc') · 🐎 the tourney's horse race is a steeplechase from behind your mount: your own steed in its pet looks or a tourney horse, four courses through the towns' country, timed jumps, urging on the stride, stamina and drafting against fair rivals; per-course records (_legacy: '2026-10-06-br3') · 🏁 all five regatta courses race from behind your boat: Capital's figure-eight, Mistral's switchbacks, Tabor's sweep, Sunfall's spiral; rival crews slow for tight turns, a hard turn bleeds a little speed (_legacy: '2026-10-06-br2') · 🏁 race controls: ◀ ▶ together on the left, ROW on the right (_legacy: '2026-10-06-br') · 🏁 the boat race from behind your own boat: wind, buoys, gold gates and timed oar strokes against fair rivals (Saltmere first) (_legacy: '2026-10-06-kb2') · ⚓ dock at the Saltmere pier again (a pier or bridge counts as shore from the boat); moored, she looks as she sails (_legacy: '2026-10-06-kb') · ⛵ the knight's own boat is a little royal cutter, 40 px, showing every part fitted at the boat-race dock: hull, sail and mark, figurehead, rig and keel (_legacy: '2026-10-06-kp5') · 🛡 facing left the shield comes round from behind him on guard, not across his front; the side-on shield a touch smaller (_legacy: '2026-10-06-kp4') · 🛡 a bigger, brighter shield side-on, its edge behind him facing left, back at once after a Ground Pound; the point held nearly level (_legacy: '2026-10-06-kp3') · 🛡 the side-on point rides higher; facing right the shield stays on his near arm and swings round from there (_legacy: '2026-10-06-kp2') · 🗡 the resting weapon seen as it should be side-on (carried point-forward) and from behind (the back of the blade) (_legacy: '2026-10-06-kp') · 🛡 the sword hangs in his left hand at rest, the shield comes round on guard, the arms swing as he walks; the Version B weapons (_legacy: '2026-10-06-gp') · ⚔ the weapons redrawn on whole pixels, the crescent swing, one Ground Pound for every weapon (_legacy: '2026-10-05-still') · 🧱 buildings and props drawn in their own space: the brick shimmer is gone (_legacy: '2026-10-05-cam') · 📷 whole-pixel camera, no shimmer while walking; ✒ the outline cached and thinner (_legacy: '2026-10-05-so2', '2026-10-01-so', '2026-10-01-vs', '2026-10-01-hs', '2026-10-01-hl', '2026-10-01-dg', '2026-10-01-fd', '2026-10-01-ow', '2026-10-01-hg', '2026-10-01-sh', '2026-10-01-sg', '2026-10-01-af', '2026-10-01-cp', '2026-10-01-dh', '2026-10-01-tw', '2026-10-01-sm', '2026-10-01-ih', '2026-10-01-hv', '2026-10-01-sa', '2026-10-01-sf', '2026-10-01-ti', '2026-10-01-ta', '2026-09-30-mi', '2026-09-30-mh', '2026-09-30-pl', '2026-09-30-dh', '2026-09-30-uw2', '2026-09-30-uw', '2026-09-20-h')
 
 // ── tiny Web Audio kit (game has no audio system yet; kept self-contained) ──
 let bootAC=null;
@@ -46094,6 +46039,210 @@ function bootAudio(){
   }catch(e){ bootAC=null; }
   return bootAC;
 }
+// 🌄 the title, painted for the whole screen, tall or wide. W,H in game pixels
+const TTL=(()=>{ const {P,E,Q}=MP2, O='#1a1a30', {at,al,pix,glow}=SFR.kit, h2=(x,y,s)=>sfArt().h2(x,y,s), vn=(x,y,s)=>sfArt().vn(x,y,s), lerp=(a,b,t)=>a+(b-a)*t;
+ const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)), mix=(a,b,t)=>{ const u=hx(a),v=hx(b); return '#'+u.map((q,i)=>Math.round(q+(v[i]-q)*t).toString(16).padStart(2,'0')).join(''); };
+ // ── letters, cut like an inscription ── each is boxes and strokes in a field 14 high
+ const arc=(cx,cy,rx,ry,a,b,w0,w1)=>{ const L=[]; for(let i=0;i<=60;i++){ const t=i/60,q=(a+(b-a)*t)*Math.PI/180; L.push([cx+Math.cos(q)*rx,cy+Math.sin(q)*ry,w0+(w1-w0)*Math.sin(t*Math.PI)]); } return {arc:L}; }, R=(x,y,w,h)=>({r:[x,y,w,h]}), G=(...p)=>({p});
+ const GL={ L:[9.2,[R(1.2,0,3,14),R(0,0,5.6,1.2),R(0,12.7,9,1.3),R(7.7,9.8,1.3,4)]], A:[11.6,[G([4.4,0],[6,0],[2.2,13.4],[.9,13.4]),G([4.6,0],[6.9,0],[10.9,13.4],[7.5,13.4]),R(2.6,8.6,5.6,1.4),R(0,12.8,3.8,1.2),R(6.4,12.8,5.2,1.2)]], S:[9.4,[arc(4.6,3.9,3.3,3.1,-28,-262,1.2,2.6),arc(4.7,10.1,3.5,3.1,-98,152,1.2,2.7),R(7,.4,1.1,3.6),R(.6,9.9,1.1,3.8)]], T:[10.6,[R(0,0,10.4,1.5),R(0,0,1.2,3.6),R(9.2,0,1.2,3.6),R(3.7,0,3,14),R(2,12.8,6.4,1.2)]],
+  K:[12,[R(1.2,0,3,14),R(0,0,5.4,1.2),R(0,12.8,5.4,1.2),G([4,7.2],[8,.6],[9.8,.6],[4,9.8]),G([4.8,6.2],[6.9,5],[11.5,13.4],[8,13.4]),R(6.8,0,4.4,1.2),R(7.2,12.8,4.9,1.2)]], N:[12.4,[R(1.5,0,1.7,14),G([1.3,0],[4.6,0],[10.8,14],[9,14]),R(9.1,0,1.7,14),R(0,0,4.2,1.2),R(0,12.8,4.8,1.2),R(7.6,0,4.7,1.2)]], G:[12,[arc(5.6,7,4.3,5.7,-38,-322,1.4,2.9),R(7.4,7.3,2.8,5.4),R(5.9,7.1,5.7,1.3),R(8.8,.8,1.2,3.6)]], H:[12.4,[R(1.3,0,3,14),R(7.9,0,3,14),R(4,6.2,4,1.6),R(0,0,5.6,1.2),R(0,12.8,5.6,1.2),R(6.6,0,5.6,1.2),R(6.6,12.8,5.6,1.2)]],
+  I:[5.8,[R(1.4,0,3,14),R(0,0,5.8,1.2),R(0,12.8,5.8,1.2)]], D:[11.6,[R(1.3,0,3,14),R(0,0,5.4,1.2),R(0,12.8,5.4,1.2),arc(4.6,7,5.2,6.2,-90,90,1.4,3)]], O:[11.6,[arc(5.6,7,4.4,5.8,0,360,1.8,1.8),arc(3.4,7,2,4.6,90,270,.6,2.2),arc(7.8,7,2,4.6,-90,90,.6,2.2)]], M:[14.8,[R(1.4,0,1.7,14),R(10.4,0,3,14),G([1.2,0],[4.6,0],[8.4,10.4],[6.9,13]),G([10.6,0],[12,0],[7.8,13],[6.6,10.6]),R(0,0,3.6,1.2),R(0,12.8,4.8,1.2),R(11,0,3.8,1.2),R(9,12.8,5.8,1.2)]], "'":[3.4,[R(.6,0,2,2.2),R(1.2,2,1.3,2.2)]], ' ':[5,[]] };
+ const word=(txt,z,gap=1)=>[...txt].reduce((a,c)=>a+GL[c][0]*z+gap*z,-gap*z);
+ function text(txt,x,y,z,pal,swordI){ const w=Math.ceil(word(txt,z))+12, h=Math.ceil(14*z)+12, N=w*2, M=h*2, m=new Uint8Array(N*M), set=(X,Y)=>{ const i=Math.round((X+6)*2-.5), j=Math.round((Y+6)*2-.5); if(i>=0&&j>=0&&i<N&&j<M) m[j*N+i]=1; }; let cx=0; const I=[]; for(const c of txt){ const [gw,sh]=GL[c]; if(c==='I'&&swordI){ I.push(cx+gw*z/2); cx+=(gw+1)*z; continue; } for(const s of sh){ if(s.r){ const [a,b,ww,hh]=s.r; for(let Y=b*z;Y<(b+hh)*z;Y+=.5) for(let X=a*z;X<(a+ww)*z;X+=.5) set(cx+X+.25,Y+.25); } else if(s.p){ const p=s.p, ys=p.map(q=>q[1]*z); for(let Y=Math.min(...ys);Y<Math.max(...ys);Y+=.5){ const xs=[]; for(let i=0;i<p.length;i++){ const [x1,y1]=p[i],[x2,y2]=p[(i+1)%p.length]; const a=y1*z,b=y2*z; if((a<=Y+.25)!==(b<=Y+.25)) xs.push((x1+(x2-x1)*((Y+.25-a)/(b-a)))*z); } xs.sort((a,b)=>a-b); for(let i=0;i+1<xs.length;i+=2) for(let X=xs[i];X<xs[i+1];X+=.5) set(cx+X,Y+.25); } } else for(const [a,b,r] of s.arc){ const q=r*z/2; for(let Y=-q;Y<=q;Y+=.5) for(let X=-q;X<=q;X+=.5) if(X*X+Y*Y<=q*q) set(cx+a*z+X,b*z+Y); } } cx+=(gw+1)*z; }
+  const near=(i,j,r)=>{ for(let b=-r;b<=r;b++) for(let a=-r;a<=r;a++) if(a*a+b*b<=r*r+1&&m[(j+b)*N+i+a]) return true; return false; }; pix(x-6,y-6,w,h,(X,Y)=>{ const i=Math.round((X-x+6)*2), j=Math.round((Y-y+6)*2), t=(Y-y)/(14*z); if(m[j*N+i]){ const up=!m[(j-1)*N+i]||!m[(j-2)*N+i], lf=!m[j*N+i-1], dn=!m[(j+1)*N+i]||!m[(j+2)*N+i]; return up?pal[0]:dn?pal[4]:lf?pal[1]:t<.36?pal[1]:t<.5?pal[2]:t<.56?pal[0]:t<.8?pal[2]:pal[3]; } if(near(i,j,2)) return pal[5]; if(near(i,j,4)) return pal[6]; if(near(i-3,j-4,3)) return pal[6]; return null; }); return I.map(q=>x+q); }
+ const STEEL=['#ffffff','#e6ecf8','#b8c4dc','#8c9abc','#66749a','#d8a23a','#1c1c3a'], GOLD=['#fffbe0','#ffe48a','#f0b840','#c8862a','#96601c','#4a2a14','#1c1c3a'];
+ // the sword that stands for the I
+ function sword(x,y,z){ const O2='#1c1c3a', L=30*z; P(x-3.2*z,y-9*z,6.4*z,1,O2); for(let i=0;i<L;i+=.5){ const w=i>L-6*z?2.3*z*(L-i)/(6*z):2.3*z; P(x-w-1.2,y-1*z+i,w*2+2.4,.5,O2); } for(let i=0;i<L-.8;i+=.5){ const w=i>L-6*z?2.3*z*(L-i)/(6*z):2.3*z; P(x-w,y-1*z+i,w,.5,'#f4f8ff'); P(x,y-1*z+i,w,.5,'#a8b4d0'); if(i<L-9*z) P(x-.4*z,y+i,.8*z,.5,'#8090b4'); } P(x-6.4*z,y-3.6*z,12.8*z,3.4*z,O2); P(x-5.8*z,y-3*z,11.6*z,2.2*z,'#e8b040'); P(x-5.8*z,y-3*z,11.6*z,.8*z,'#ffe89a'); for(const s of [-1,1]) E(x+s*6*z,y-1.9*z,1.7*z,1.7*z,O2),E(x+s*6*z,y-1.9*z,1.1*z,1.1*z,'#ffd868'); P(x-1.8*z,y-10*z,3.6*z,6.8*z,O2); for(let i=0;i<5;i++) P(x-1.2*z,y-9.6*z+i*1.3*z,2.4*z,1*z,i&1?'#7a3a2a':'#a85a3a'); E(x,y-11.4*z,2.6*z,2.6*z,O2); E(x,y-11.4*z,2*z,2*z,'#e8b040'); E(x-.5*z,y-12*z,.9*z,.9*z,'#fff4c0'); P(x-.4*z,y-12.6*z,.8*z,2.6*z,'#c0392e'); P(x-1.3*z,y-11.8*z,2.6*z,.8*z,'#c0392e'); }
+
+ // ── the country at first light ──
+ const SKY=['#2a3a78','#3c5298','#5872b4','#8094c4','#b0aacc','#e0b8bc','#f8ccaa','#ffe0a8','#fff0c4'];
+ function* land(W,H,wide){ const hz=Math.round(wide?H*.58:H*.56), sx=wide?W*.62:W*.56; yield* pxG(0,0,W,hz+30,(x,y)=>{ const t=Math.pow(Math.max(0,y/hz),1.15)*8.2+(h2(x*2|0,y*2|0,1)-.5)*.7; const d=Math.hypot(x-sx,(y-hz+8)*1.1); let v=Math.min(8,Math.max(0,t+Math.max(0,1-d/110)*1.6)); return SKY[Math.round(v)]||SKY[8]; });
+  for(let i=0;i<34;i++){ const X=h2(i,1,2)*W,Y=h2(i,2,2)*hz*.34; al(.35+.5*h2(i,3,2),()=>P(X,Y,h2(i,4,2)>.8?1.5:1,1,'#ffffff')); }
+  // the sun just up, and its light
+  for(let i=5;i>0;i--) al(.07,()=>E(sx,hz-9,16+i*13,14+i*11,'#fff2c0')); for(let i=0;i<11;i++){ const a=-Math.PI+(i+.5)/11*Math.PI; for(let k=1;k<9;k++) al(.022,()=>Q([[sx,hz-9],[sx+Math.cos(a-.045)*k*17,hz-9+Math.sin(a-.045)*k*15],[sx+Math.cos(a+.045)*k*17,hz-9+Math.sin(a+.045)*k*15]],'#fff6d0')); } E(sx,hz-9,15,15,'#ffe89a'); E(sx,hz-9,13,13,'#fffbe6');
+  // long clouds, lit from beneath
+  for(const [cx,cy,cw] of [[.18,.62,58],[.82,.52,64],[.5,.76,46],[.06,.84,40],[.95,.8,44]]){ const X=cx*W,Y=cy*hz; for(let i=0;i<9;i++){ const a=X-cw/2+i/8*cw, r=5+h2(i,cw,3)*6*(1-Math.abs(i-4)/5); E(a,Y,r*1.5,r*.72,'#8a80b4'); } for(let i=0;i<9;i++){ const a=X-cw/2+i/8*cw, r=5+h2(i,cw,3)*6*(1-Math.abs(i-4)/5); E(a,Y+.8,r*1.36,r*.56,'#c8a8c0'); E(a+2,Y+2,r*1.1,r*.36,'#ffd8b0'); } }
+  // far mountains, snow taking the light on the sunward side
+  const ridge=(y0,amp,sd,f)=>x=>y0-(vn(x/f,3,sd)*.7+vn(x/(f*.38),5,sd+1)*.3)*amp; const m1=ridge(hz+4,wide?46:52,10,34); yield* pxG(0,hz-60,W,66,(x,y)=>{ const t=m1(x); if(y<t) return null; const d=y-t, sl=m1(x+2)-m1(x-2), lit=(x<sx?sl<0:sl>0)?0:1; if(d<.6) return '#4a5088'; if(d<7+vn(x/4,y/3,12)*8) return lit?'#fff0dc':'#a8b0d4'; return vn(x/5,y/6,13)>.55?(lit?'#8a8cb8':'#6a74a8'):(lit?'#7a80b0':'#5c669c'); });
+  // Stormgate, small on its hill, against the sun
+  const kx=sx+(wide?-46:64), ky=hz+1, K='#4a4e80', KL='#e8c0a0'; for(const [a,w,h] of [[-20,5,16],[-13,26,11],[-9,6,24],[3,7,30],[13,5,18],[-2,5,20]]){ P(kx+a,ky-h,w,h+2,K); P(kx+a+w-1.2,ky-h,1.2,h,KL); for(let i=0;i<w;i+=2) P(kx+a+i,ky-h-1.2,1.1,1.4,K); } for(const [a,h] of [[-6,24],[6.5,30],[-17.5,16]]){ Q([[kx+a-3.6,ky-h],[kx+a,ky-h-9],[kx+a+3.6,ky-h]],'#3a4a90'); Q([[kx+a,ky-h-9],[kx+a+3.6,ky-h],[kx+a+1.4,ky-h]],'#6a80c4'); P(kx+a-.3,ky-h-13,.7,5,K); P(kx+a+.4,ky-h-13,3.4,2,'#d8483a'); }
+  // hills falling toward us, mist between
+  const hill=function*(y0,amp,sd,f,c){ const r=ridge(y0,amp,sd,f); yield* pxG(0,Math.round(y0-amp-2),W,Math.ceil(H-y0+amp+2),(x,y)=>{ const t=r(x); if(y<t) return null; const d=y-t; if(d<1) return c[3]; if(d<2.2) return c[2]; const n=vn(x/9,y/5,sd+3)+(h2(x*2|0,y*2|0,sd)-.5)*.16; return n>.62?c[2]:n<.34?c[0]:c[1]; }); return r; };
+  yield* hill(hz+8,12,20,46,['#5a78a0','#6a8cac','#7ea0b4','#d8ccb0']); al(.35,()=>P(0,hz+6,W,3,'#ffe8c8')); yield* hill(hz+20,14,30,38,['#4e8a78','#5e9e80','#78b48a','#e8dca0']); for(let i=0;i<W/7;i++){ const X=i*7+h2(i,1,31)*5,Y=hz+18+h2(i,2,31)*9; Q([[X-2,Y],[X,Y-6],[X+2,Y]],'#3a7068'); P(X+.2,Y-5,.8,4,'#8ac09a'); }
+  const r3=yield* hill(hz+40,14,40,60,['#4a9a50','#5cae58','#74c266','#f0e88a']);
+  yield;
+  // the river, carrying the sky
+  for(let i=0;i<150;i++){ const t=i/150, y=hz+30+t*(H-hz-30), c=(wide?Math.max(W*.66,W*.21+198):W*.82)+Math.sin(t*5.2+.4)*(10+t*26)+t*(wide?40:4), w=2+t*t*30+t*5; if(y>r3(c)-2){ P(c-w/2-1,y,w+2,(H-hz-30)/150+.6,'#e8dca8'); P(c-w/2,y,w,(H-hz-30)/150+.6,t<.25?'#f0d8c0':t<.5?'#a8c4e0':'#5c9cd4'); } } for(let i=0;i<70;i++){ const t=h2(i,1,33), y=hz+30+t*(H-hz-30), c=(wide?Math.max(W*.66,W*.21+198):W*.82)+Math.sin(t*5.2+.4)*(10+t*26)+t*(wide?40:4), w=2+t*t*30+t*5; if(y>r3(c)) P(c+(h2(i,2,33)-.5)*w*.7,y,1+w*.16,.6,i%3?'#d8ecff':'#fff0d0'); }
+  yield;
+  // Hearthvale below: thatch, a palisade, a chapel, smoke going straight up
+  const vx=wide?Math.max(W*.48,W*.21+146):W*.72, vy=hz+48; for(const [a,b,s,rf] of [[-30,2,1,0],[-14,-3,.9,1],[4,3,1.1,0],[22,-2,.9,1],[-22,12,1.1,1],[14,14,1.15,0]]){ at(vx+a,vy+b,()=>{ const w=11*s,h=6*s; P(-w/2-.6,-h-.6,w+1.2,h+1.2,O); P(-w/2,-h,w,h,'#f4e4c4'); P(w*.2,-h,w*.3,h,'#d8bc94'); Q([[-w*.68,-h+.6],[-w*.36,-h-5*s],[w*.36,-h-5*s],[w*.68,-h+.6]],O); Q([[-w*.6,-h],[-w*.33,-h-4.4*s],[w*.33,-h-4.4*s],[w*.6,-h]],rf?'#d8a850':'#c8923c'); Q([[w*.08,-h-4.4*s],[w*.33,-h-4.4*s],[w*.6,-h],[w*.2,-h]],'#ffdc88'); P(-1.2*s,-3.8*s,2.4*s,3.8*s,'#7a4a2c'); P(-w*.38,-h*.72,2*s,2*s,'#ffe07a'); }); al(.4,()=>{ for(let k=0;k<9;k++) E(vx+a+3+Math.sin(k*.8+a)*1.4,vy+b-13-k*3.4,1.2+k*.22,1.4,'#f8f0f0'); }); }
+  at(vx-2,vy-9,()=>{ P(-5.6,-10.6,11.2,11.2,O); P(-5,-10,10,10,'#c0c0d4'); P(2,-10,3,10,'#f0dccc'); Q([[-7,-9.4],[0,-15.6],[7,-9.4]],O); Q([[-6,-10],[0,-15],[6,-10]],'#6a70a4'); P(-2.6,-23.6,5.2,11,O); P(-2,-23,4,10,'#d0d0e0'); Q([[-3.4,-23],[0,-31],[3.4,-23]],O); Q([[-2.7,-23.4],[0,-30],[2.7,-23.4]],'#5a62a0'); P(-.4,-35,.9,5,'#ffe07a'); P(-1.6,-33.8,3.3,.9,'#ffe07a'); P(-1.2,-4,2.4,4,'#6a4028'); });
+  for(let i=0;i<26;i++){ const X=vx-44+i*3.6,Y=vy+21+Math.sin(i*.3)*2; P(X-.4,Y-4,2.6,5,O); P(X,Y-3.6,1.7,4.2,'#a8743c'); P(X,Y-3.6,.7,4.2,'#e8b46a'); }
+  return {hz,sx}; }
+
+ // the great oak, and who rests beneath it
+ function oak(x,y,s){ at(x,y,()=>{ const g=MP2.g(); g.scale(s,s); E(6,1,52,8,'rgba(20,40,40,.35)'); const bark=(X,Y)=>{ const n=vn(X*1.1,Y/7,50); return n>.66?'#b88458':n>.42?'#8a5c3c':'#5e3c2c'; }; const shape=(X,Y)=>{ const t=-Y/86, w=t<0?0:9.6+Math.pow(1-Math.min(1,t),3.2)*13-t*2.4+Math.sin(Y*.13)*1; return Math.abs(X-Math.sin(t*2.6)*5)<w; }; pix(-34,-92,70,94,(X,Y)=>{ if(Y>0) return null; if(!shape(X,Y)) return shape(X-1,Y)||shape(X+1,Y)?O:null; const e=X-Math.sin(-Y/86*2.6)*5; return e>6?'#d8a470':e<-7?'#46302c':bark(X,Y); }); for(const [a,b,c,d,w] of [[-2,-70,-40,-104,5],[6,-72,42,-108,5],[2,-80,6,-124,5]]) for(let i=0;i<=40;i++){ const t=i/40; E(a+(c-a)*t,b+(d-b)*t-Math.sin(t*3)*3,w*(1-t*.5)+.7,w*(1-t*.5)+.7,O); } for(const [a,b,c,d,w] of [[-2,-70,-40,-104,5],[6,-72,42,-108,5],[2,-80,6,-124,5]]) for(let i=0;i<=40;i++){ const t=i/40; E(a+(c-a)*t,b+(d-b)*t-Math.sin(t*3)*3,w*(1-t*.5),w*(1-t*.5),t%.2<.1?'#8a5c3c':'#74492f'); }
+   const cl=[[-52,-104,23],[-28,-122,27],[4,-136,30],[36,-124,27],[58,-104,22],[-40,-92,18],[44,-92,18],[-8,-108,25],[20,-106,24],[-66,-90,14],[70,-90,13]]; for(const [a,b,r] of cl) E(a,b,r+1.2,r*.8+1.2,O); for(const [a,b,r] of cl) E(a,b,r,r*.8,'#2a6a48'); for(const [a,b,r] of cl){ E(a+r*.12,b-r*.12,r*.84,r*.64,'#3f8a4c'); E(a+r*.26,b-r*.24,r*.62,r*.44,'#5eaa54'); E(a+r*.38,b-r*.34,r*.36,r*.24,'#94cc62'); } for(let i=0;i<330;i++){ const [a,b,r]=cl[i%cl.length], q=h2(i,1,51)*6.283, d=Math.sqrt(h2(i,2,51))*r*.98, X=a+Math.cos(q)*d, Y=b+Math.sin(q)*d*.78, up=(Math.cos(q)-Math.sin(q))*d/r; E(X,Y,1.7,1.1,up>.7?(i%3?'#b8e070':'#f0f09a'):up>.1?'#5eaa54':up>-.5?'#3f8a4c':'#235a42'); } for(let i=0;i<13;i++){ const [a,b,r]=cl[i%cl.length]; const X=a+(h2(i,3,51)-.5)*r*1.4,Y=b+r*.3+h2(i,4,51)*r*.4; E(X,Y,1.2,1.5,O); E(X,Y,.8,1.1,'#d89a4a'); } }); }
+ // ⛨ Zak's own arms of Luminar, from the 3D knight's shield, tilted to lean: two dots to the pixel
+ const ARMS="................................................................................ ................................................................................ ................................................................................ ................................................................................ ............................................n................................... .......................................nnnngGgn................................. ................................nnnnggGHHHHHHHHGnn.............................. .......................nnnnnnggGHHHHHHHHHGGgnGHHHGnn............................ ...............nnnnnnggGGHHHHHHHHHHGGgnnnnnnnnngHHHHgn.......................... .........nnnnggGHHHHHHHHHHHHHGggnnnnnnnnnnnnnnnnngHHHHgnn....................... .........gHHHHHHHHHGGGggnnnnnnnnnnnnnnnnnnngHnnnnnnnGHHHGgn..................... .........GHGggnnnnnnnnnnnnnnnnnnnnnnnnnnngGGHnnnnnnnnngHHHHgnn.................. .........GHnnnnnnnnnnnnnnnnnnnnnnnnnnnnnngGHHHgnnnnnnnnngGHHHGnn................ ........nHHnnnnnnnnnnnnnnnnnnnngGgnnnnnnnnnGGnnnnnnnnnnnnnnGHHHHgmm............. ........nHHnnnnnnnnnnnnGnnnnnnnnGHgnnnHnnggHGnnnnnnnnnnnnnnnngGHGGGgmm.......... ........nHHnnnnnnnnnnnGHnnnnnnnnnHnnnHHHnGGggnnnggnnnnnnnnnnnnnmgGGGGGgmm....... ........nHHnnnnnGHGnnnHHGnnnggnnnHHGHHgGHgnngHGGHGnnnGHGnnnnnnmmmmmGGGGGGmm..... ........gHGnnnnnnHHHnnHHGnGHHnnnngGgggHGgnnnnnGGgHnnnHGnnnnnnmmmmmmmmgGGGGGgmm.. ........gHGnnnnnnGHHgnGHGgHHGnnnnnHHHHHHHgnnngGGHGHGGHnnnnnnmmmmmmmmmmmmgGGGGGm. ........GHGnnnnnnnngGnnHnHGgnnnnnnHHHGGgggnnGHHHHGggHnnnnnnnmmmGmmmmmmmmmmmGGGm. ........GHGnnnnnnnnnngnGGnnnnnnnnngnggGGHHGGgnnGHHHHGnnnnHGmmmGGmmmmmmmmmmmgGG.. .......nHHGnnnGGHHHgnGnHgnnGHGnnnngHHHGggggGHHHGnGHHnnnnnGGGmmGGgmmmmmmmmmmgGG.. .......nHHGnnnnGHHHGGGHHngHHHnnnnnngnngGGGGGgngGHGggnnnnnmGGggGGmmmgGGmmmmmGGg.. .......nHHgnnnnnngnnnGHGnHHHnnnnnnnngHHggnggGHGnnGHnnnnnmmgGGgGGmmGGGgmmmmmGGg.. .......nHHnnnnnnnnnnnnHgGgnnnnnnnnnGHnnnnnHnnnGHnnnnnnngGmmmGmGmmGGGGmmmmmmGGm.. .......nHHnnnnnnnngnnnHHgnnnnnnnnnHGggnnnnHnnnngHnnnnnmmGGGmmGmmGgmmmmmmmmmGGm.. .......gHHnngGgnnngHGnHHnnnnnnnnnGHnnHnnnnHnnnnggHnnnmmmGGGgmGmGmmmmmmmmmmmGGm.. .......gHGnnnHHHGnnHHgHGnnnnnnnnnHnnnnHnnnGnnnGGnGGnmmmmmGGGmGGggGGGGmmmmmmGGm.. .......gHGnnnGHHHnnGHGHGnnnnnGgnGGnnnnnGngGnnHgnnnHnmmmmmmmGmGGGmgGGGGGmmmgGG... .......GHgnnnnGHHHnnnGHGnnnnnHgnHgnnnnnggggnHnnnnnHgmmmmmmmmGGGmmmmGGmmmmmgGG... .......GHgnnnnnnnnGgnnHGnnnnnHnnHgGGGggnGGGGnnnnnnGgmmmmmmmmGGmmmmmmmmmmmmGGg... .......GHnnnnnnggnnGGnHGnnnGGGnnHnnnnggGGnGGGggnnmGGmGgmmmmmGGmgGGmmmmmmmmGGg... .......GHnnnnGHHHGGHHHGHnnnnHggnHnnnnnngGGGnnngGGGGgmGGmmmmmGGGGGmmmmmmmmmGGm... .......GHnnnGHHHnnnngHHHnnnnnHnnHgnnnnGGnHnHnnnmmmGgmggmmmmmGGGGGmmgGGGmmmGGm... .......GHnnnGGGnnnnnnnHHGnnnGGGngHnngHgnnHnnGnmmmmGmggggmmmgGGgmmmGGGGgmmmGGm... ......nGHnnnnnnngHHHnngHHnnnggGHnHggHnnnnGnngGmmmGgmGGGmmmmGGmmmgGGGGgmmmgGGm... ......nGHnnnnnnnGHHHHnnHHgngGGnHngHgnnnnggnnmGgmgGmmGGmmmmmGGmGGmmmmmmmmmgGG.... .......GHnnnnnnnnnGGGGnnHHnnngHggggHnnnnggnnmmggGmgGGgmmmmGGGGGGgmmmmmmmmGGg.... .......GHnnnnnnnnnnnnnHgGHGnnnnGngggHGnngnnmmgGGmmGmmgmmmgGGGgmmmGGGgmmmmGGm.... .......GHnnnnnnGHHHGHHHHHHHGnnnGgnGnnGHHGGGGGGgmgGGGGGmmmGGGmmmmmmGGGmmmmGGm.... .......GHgnnnnHHHGnGGnnngHHHHgngGHHHnnnngGGgmmgGmggmmmmmGGGmmmGgmmgGGGmmmGGm.... .......gHgnnnGHHHnHGnnnnnnHHHHgnnnnnHGGGGgmggGGmmGmmmmmGGGmmgGGGGmmmgGmmgGG..... .......gHGnnnHGgnGHnnnnnnnnGHHHnnnnGngnmggGGggggGGmmmgGGGgGGgGGGGgmmmmmmGGg..... .......gHGnnnnnnnHHnngHGnnnnnGHHnnnnnrmmGmmmgGmmmmmmGGGGGGGgmmmmmmmmmmmmGGm..... .......nHHnnnnnnnGHnnnHHHnnnnnHHHnnnrrmmmmrmmgmmmmGGGGGgmmgGGGggmmmmmmmmGGm..... .......nHHnnnnnnngGnnnnHHHGHHHHHHHgnrrmmmmrrmmmmGGGGGmmmmmmmGgGGGgmmmmmgGG...... .......nHHnnnnnnnnnnnnnnngHgnngHHHHnmrmrmmrrmmGGGGGmmmmmmmmmgGmGGGmmmmmGGg...... ........GHgnnnnnnnnngHHHgGnnnnnngHHGmmmrrmmmgGGGGGGmmmmgGgmmmGggGGGmmmmGGm...... ........gHHnnnnnnnngHHHngHnnnnnnngGGGmrrrmmGGGGGGGGGGGGGGGmmmGGmgGGmmmgGGm...... ........nHHnnnnnnnnGHGnnHHnnnnnnnmGGGGmrmgGGGGmmmmmmGggGGmmmgGgmmmgmmmGGg....... ........nHHgnnnnnnnnnnnGHHnnnnnnmmgGGGmmmGGGGmmmmmmmmGgmmmmmGGmmmmmmmmGGm....... .........gHGnnnnnnnnnnnGHgnnnnnmmmmGGGGmGGGGmmmmmmmmgGmGGGmmmgmmmmmmmGGG........ .........nHHnnnnnnnnnnnGnnnnnnmmmmmGGGGGGGGGmmmmmmmmGGggGGGmmmmmmmmmmGGm........ .........nGHnnnnnnnnnnnnnnnnnmmmmmmGGGGGGGGmmmmmmmmmGGGmGGGmmmmmmmmmgGGm........ ..........gHGnnnnnnnnnnnnnnnmmmmmmmGGGGGGGGmmmmmmmmmGGGmmmGgmmmmmmmmGGm......... ..........nHHnnnnnnnnnnnnnnnmmmmmmgGGGGGGGGmmmmmmmmmmGGmmmmmmmmmmmmgGGm......... ...........gHGnnnnnnnnnnnnnmmmmmmmGGGGGGGGGmmmmmmmmmmmgmmmmmmmmmmmmGGm.......... ...........nHHnnnnnnnnnnnnmmmmmmmmGGGGGGGGGmmmmmmmmmmmmmmmmmmmmmmmGGGm.......... ............GHGnnnnnnnnnnmmmmmmmmGGGGGGGGGGmmmmmmmmmmmmmmmmmmmmmmmGGm........... ............nHHnnnnnnnnnmmmmmmmmGGGGGGGGGGGgmmmmmmmmmmmmmmmmmmmmmGGG............ .............GHGnnnnnnnmmmmmmmmGGGmGGGGGGgGGmmmmmmmmmmmmmmmmmmmmGGGm............ .............nHHnnnnnnmgGggggGGGGmgGGGGGGgGGgmmmmmmmmmmmmmmmmmmgGGm............. ..............gHHnnnnmGGGGGGGGGgmmGGGGGGGGmGGgmmmmmmmmmmmmmmmmmGGg.............. ..............nHHgngGGgmmmgGGmmmmGGGgGGGGGmmGGGmmmmmmmmmmmmmmmGGGm.............. ...............nHHnnmmmmmGGGmmmGGGGmgGGgGGGmmGGGGGGgmmmmmmmmmGGGm............... ................gHHmmmmgGmGmmmGGGGmmGGGmGGGmmmGGGGGGGmmmmmmmGGGm................ ................nHGGmmggmmGmmGGGGmmgGGGmmGGGmmmGGgmmGGmmmmmGGGm................. .................mGGgmmmmmGmmGmGmmmGGmGgmmGGGmmmGGgmmGGgmmGGGm.................. ..................mGGgmmmmmmGGmGmmGGmmgGmmGGGGmggmGmmmmmmGGGm................... ...................gGGmmmmgGGmmGmmGmmmmGmmGgGGmggmmGgmmmGGGm.................... ...................mGGGmmmmmmmmGmmGmmmgGmgGmgGmmGmmmmmmGGGm..................... ....................mGGGmmmmmmGGmmGgmmGGmGGmmGgmmmmmmgGGGm...................... .....................mGGGmmmmmgmGmGGmGGmmGGmmmGGmmmmGGGgm....................... ......................mGGGmmmgmmgmmGgGmmGgGmmmmmmmmGGGm......................... .......................mGGGmmmmmmmmGGGmmgmmgmmmmmGGGGm.......................... ........................mGGGmmmmmmmGGmmmmmmmmmmmGGGgm........................... .........................mGGGmmmmmmgmgmmmmmmmmGGGGm............................. ..........................mGGGmmmmgmmgmmmmmmgGGGgm.............................. ...........................mGGGmmmmmmmmmmmmGGGGm................................ ............................mGGGmmmmmmmmgGGGGm.................................. .............................mGGGgmmmmmGGGGmm................................... ..............................mGGGGmmGGGGgm..................................... ...............................mgGGGGGGgm....................................... .................................mGGGgm......................................... ..................................mgm........................................... ................................................................................ ................................................................................ ................................................................................ ................................................................................ ................................................................................".split(' ');
+ function arms(x,y){ const n=ARMS[0].length, h=ARMS.length, C={H:'#ffe08a',G:'#e8b440',g:'#94742e',n:'#24386c',m:'#1b2a54',r:'#e03a34'}, x0=Math.round(x*2)/2-n/4, y0=Math.round(y*2)/2-h/2, on=(i,j)=>j>=0&&j<h&&i>=0&&i<n&&ARMS[j][i]!=='.'; for(let j=-2;j<h+2;j++) for(let i=-2;i<n+2;i++){ if(on(i,j)) P(x0+i*.5,y0+j*.5,.5,.5,C[ARMS[j][i]]); else if(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1)||on(i-1,j-1)||on(i+1,j-1)) P(x0+i*.5,y0+j*.5,.5,.5,O); } }
+ // his sword, asleep in its sheath
+ function sheathed(x,y,a,z){ at(x,y,()=>{ const g=MP2.g(); g.rotate(a); g.scale(z,z); Q([[-3,-27],[3,-27],[2.6,-3],[0,1.4],[-2.6,-3]],O); Q([[-2.3,-26.4],[2.3,-26.4],[2,-3.2],[0,.4],[-2,-3.2]],'#6e3a20'); Q([[-2.3,-26.4],[-.7,-26.4],[-.6,-1],[-2,-3.2]],'#a8623a'); for(const v of [-19,-12.4]){ P(-2.4,v,4.8,1.5,O); P(-2.2,v+.3,4.4,.9,'#e8b040'); } Q([[-2.5,-6],[2.5,-6],[2.2,-3.1],[0,.8],[-2.2,-3.1]],'#e8b040'); Q([[-2.5,-6],[-.8,-6],[-.8,-1],[-2.2,-3.1]],'#ffe89a'); P(-3.2,-28,6.4,3.4,O); P(-2.7,-27.5,5.4,2.4,'#e8b040'); P(-2.7,-27.5,5.4,.8,'#ffe89a'); P(-7.4,-31,14.8,3.8,O); P(-6.8,-30.4,13.6,2.6,'#e8b040'); P(-6.8,-30.4,13.6,1,'#ffe89a'); for(const m of [-7,7]) E(m,-29.1,2,2,O),E(m,-29.1,1.4,1.4,'#ffd868'); P(-2,-38,4,7.4,O); for(let i=0;i<5;i++) P(-1.4,-37.4+i*1.4,2.8,1.1,i&1?'#7a3a2a':'#a85a3a'); E(0,-39.6,3.1,3.1,O); E(0,-39.6,2.4,2.4,'#e8b040'); E(-.5,-40.2,1,1,'#fff4c0'); P(-.5,-41.2,1,3.2,'#c0392e'); P(-1.6,-40.1,3.2,1,'#c0392e'); }); }
+ // the knight at rest: helm on, back to the oak, the Bible open on his knee, his eyes on the land
+ function knight(x,y,s){ at(x,y,()=>{ const g=MP2.g(); g.scale(s,s); const A=['#6a7690','#98a4bc','#c8d0e0','#ffffff'], B=['#1d3780','#2f55b4','#5b84e0'], C=['#9a7020','#e0b040','#ffe89a'], R=['#8a1e20','#c8342c','#f06a50'], L=['#4a2c1c','#7a4a2c'], K='#101a38', lean=f=>{ g.save(); g.translate(-3,-3); g.rotate(-.17); g.translate(3,3); f(); g.restore(); };
+   E(8,1.6,27,4,'rgba(20,40,40,.4)');
+   // the blue cape he sits on, edged in gold
+   Q([[-13,2.4],[-14,-8],[-2,-7],[28,-1.4],[33,3]],O); Q([[-12,1.8],[-13,-7],[-2,-6],[27,-.8],[31,2.2]],B[0]); Q([[-12,1.8],[-4,-.4],[20,.2],[31,2.2]],B[1]); Q([[-12,1.1],[31,1.4],[31.4,2.3],[-12,2]],C[1]);
+   // the far leg stretched toward the valley
+   Q([[2,-8],[17,-5.4],[17,.6],[2,0]],O); Q([[2.8,-7.2],[16.6,-4.6],[16.6,-.2],[2.8,-.8]],A[1]); Q([[2.8,-7.2],[16.6,-4.6],[16.6,-3.2],[2.8,-5.4]],A[3]); Q([[16,-6.6],[27.4,-4.2],[27.8,.8],[16,.8]],O); Q([[16.8,-5.6],[26.4,-3.4],[27,.2],[16.8,.2]],A[1]); Q([[16.8,-5.6],[26.4,-3.4],[26.4,-2],[16.8,-4]],A[3]); P(24,-3.6,.8,3.6,C[1]); E(16.4,-3.4,3.3,3.5,O); E(16.4,-3.4,2.6,2.8,A[2]); E(15.8,-4.3,1.3,1.2,A[3]); Q([[25.6,-7.6],[29.4,-7.8],[31,.8],[25.6,.8]],O); Q([[26.2,-7],[28.8,-7.2],[30.2,.2],[26.2,.2]],A[1]); Q([[26.2,-7],[27.2,-7],[27.6,.2],[26.2,.2]],A[3]);
+   // the near knee drawn up
+   Q([[0,-8],[10,-18],[14.6,-16],[7,-2.4]],O); Q([[1,-7.6],[10.2,-17],[13.4,-15.4],[6.4,-3.4]],A[1]); Q([[1,-7.6],[10.2,-17],[11.4,-16.4],[3.2,-6.4]],A[3]); Q([[10.6,-16.8],[15.2,-16],[15.4,.8],[10,.8]],O); Q([[11.3,-16],[14.5,-15.4],[14.7,.2],[10.8,.2]],A[1]); P(13.4,-14.4,1.1,14,A[3]); P(10.9,-4,3.8,1,C[1]); E(12.4,-16,3.3,3,O); E(12.4,-16,2.6,2.3,A[2]); E(12.9,-16.7,1.2,1,A[3]); Q([[9.6,-1.8],[19,-1.6],[19.6,1.2],[9.6,1.2]],O); Q([[10.2,-1.2],[18.4,-1],[18.9,.6],[10.2,.6]],A[2]); P(10.4,-1.2,7.6,.6,A[3]);
+   lean(()=>{
+   Q([[-10.6,-1.4],[-12,-21],[-5,-25.4],[4,-23],[6.4,-9],[6,-1]],O); Q([[-9.8,-2],[-11.2,-20.6],[-5,-24.4],[3.2,-22.2],[5.6,-9],[5.2,-1.6]],B[1]); Q([[-9.8,-2],[-11.2,-20.6],[-8,-22.4],[-6.6,-2]],B[0]); Q([[1,-22.8],[3.2,-22.2],[5.6,-9],[5.2,-1.6],[2.6,-1.8]],B[2]); P(-2.8,-17.6,1.8,7.6,C[1]); P(-5.2,-15,6.6,1.8,C[1]); P(-2.8,-17.6,.7,7.6,C[2]); for(const [i,j] of [[-4.8,-17.2],[.2,-17.2],[-4.8,-12.4],[.2,-12.4]]) P(i,j,1,1,C[1]); P(-10,-8.4,16,2.5,O); P(-9.6,-7.9,15.2,1.5,L[1]); P(-9.6,-7.9,15.2,.5,'#a8683e'); P(-.6,-8.6,3.4,3,O); P(0,-8,2.2,1.8,C[1]); Q([[-9.8,-2.6],[5.3,-2.2],[5.2,-1.2],[-9.8,-1.6]],C[1]);
+   E(3,-19,3.4,3,O); E(3,-19,2.7,2.3,A[1]); Q([[2.6,-20],[5.4,-19.6],[11,-11.6],[8,-9.6],[2,-16]],O); Q([[3.2,-19.2],[5,-18.8],[10,-11.6],[8.2,-10.6],[2.8,-16.2]],A[1]); });
+   // Bible, open and easy on his knee
+   at(8.6,-16.4,()=>{ g.rotate(-.1); g.scale(1.08,1.12); Q([[-9.4,.2],[-8.4,-5.6],[0,-4.2],[8.6,-6.4],[10.4,-.6],[.4,2.6]],O); Q([[-8.6,-.2],[-7.9,-4.8],[0,-3.2],[8.2,-5.4],[9.6,-1],[.4,1.8]],'#8a3a24'); Q([[-8,-1.2],[-7.4,-6],[-3.6,-6.6],[0,-4.6],[.3,.6]],'#fffaf0'); Q([[0,-4.6],[3.4,-7],[7.8,-6.6],[9.2,-2],[.3,.6]],'#f6ead0'); for(let i=0;i<4;i++){ Q([[-6.7+i*.05,-5+i*1.05],[-1.2,-4.1+i*1.1],[-1.2,-3.6+i*1.1],[-6.7,-4.5+i*1.05]],'#a08c78'); Q([[1.2,-4.4+i*1.05],[7+i*.3,-6+i*1.05],[7+i*.3,-5.5+i*1.05],[1.2,-3.9+i*1.05]],'#a08c78'); } P(-.3,-4.6,.8,5.2,'#c8a880'); Q([[2.2,1],[3.4,.6],[3.8,4.6],[3,3.8],[2.4,4.8]],'#d8483a'); });
+   E(18.4,-15.4,2.2,1.9,O); E(18.4,-15.4,1.6,1.3,L[1]); P(17.4,-16.4,1.6,.6,'#a8683e');
+   glow(9,-22,13,'#fff6c8',.26); lean(()=>{
+   // the near arm, resting along it
+   Q([[-9.6,-20],[-4,-21],[-1.4,-12.6],[3.4,-14],[4.2,-10.8],[-2.2,-8.6],[-6,-10.4]],O); Q([[-8.8,-19.6],[-4.4,-20.2],[-1.8,-11.8],[2.8,-13],[3.3,-11.3],[-2.2,-9.4],[-5.4,-11]],A[2]); Q([[-8.8,-19.6],[-7,-19.9],[-3.6,-10.4],[-5.4,-11]],A[0]); Q([[-5.6,-20],[-4.4,-20.2],[-1.8,-11.8],[-2.8,-11.6]],A[3]); E(-3.4,-10.8,2.1,1.9,O); E(-3.4,-10.8,1.5,1.3,A[3]); E(3.6,-12.4,2.5,2.1,O); E(3.6,-12.4,1.9,1.5,L[1]); P(2.8,-13.4,1.6,.6,'#a8683e');
+   // the blue mantle, gold at the hem
+   Q([[-13,-18.4],[-11.4,-24.6],[-4,-27],[4,-25.6],[6.8,-19],[1,-17.4],[-6,-17]],O); Q([[-12.2,-18.8],[-10.8,-24],[-4,-26.2],[3.6,-24.8],[5.9,-19.4],[1,-18.1],[-6,-17.8]],B[1]); Q([[-12.2,-18.8],[-10.8,-24],[-7,-25.4],[-8,-18.2]],B[0]); Q([[0,-25.6],[3.6,-24.8],[5.9,-19.4],[3,-18.7]],B[2]); Q([[-12.2,-19.7],[-6,-18.8],[1,-19.1],[5.6,-20.4],[5.9,-19.4],[1,-18.1],[-6,-17.8],[-12.2,-18.8]],C[1]);
+   // the plume, swept back over the bark
+   for(const [k,c,o] of [[1.1,O,0],[0,R[1],0]]) for(let i=0;i<=30;i++){ const t=i/30, X=-1-Math.sin(t*2.1)*12.4, Y=-40.6-Math.sin(t*3.5)*3.6+t*t*13.5, w=3.4*(1-t*.55)+k; E(X,Y,w,w*.92,c); } for(let i=3;i<=30;i++){ const t=i/30, X=-1-Math.sin(t*2.1)*12.4, Y=-40.6-Math.sin(t*3.5)*3.6+t*t*13.5; E(X+1.2,Y+1.4,1.7*(1-t*.5),1.3*(1-t*.5),R[0]); if(t<.8) E(X-.5,Y-1.5,1.5*(1-t*.5),.8,i%3?R[2]:R[1]); }
+   // the great helm: ridge and band of gold, a dark slit, breaths; turned to the valley, chin up a little
+   at(-1.4,-31.4,()=>{ g.rotate(.13); Q([[-7.8,7.6],[-8.4,-2],[-6.6,-7],[-2.4,-9.8],[2.6,-9.8],[6.4,-7],[7.9,-2],[8.3,3],[7,7.6]],O); Q([[-7,6.8],[-7.6,-2],[-5.9,-6.5],[-2.2,-9],[2.4,-9],[5.8,-6.5],[7.1,-2],[7.5,3],[6.3,6.8]],A[2]); Q([[-7,6.8],[-7.6,-2],[-5.9,-6.5],[-2.2,-9],[-3.6,-5],[-4.4,0],[-4,6.8]],A[1]); Q([[-7,6.8],[-7.6,-2],[-6.6,-4.6],[-6,6.8]],A[0]); Q([[2.4,-9],[5.8,-6.5],[6.6,-3.4],[2,-3.4],[1,-8.6]],A[3]); Q([[-2.2,-9],[1.2,-9],[2.4,-3],[.2,-3],[-1,-8]],C[1]); Q([[0,-9],[1.2,-9],[2.4,-3],[1.4,-3]],C[2]); Q([[-7.6,-3],[7.1,-3],[7.3,-1.2],[-7.6,-1.2]],C[1]); P(-3,-3,10.2,.6,C[2]); Q([[.2,-1],[7.5,-1],[7.7,1.4],[.2,1.4]],K); Q([[4.4,1],[6,1],[5.9,6.4],[4.6,6.4]],K); Q([[3.2,1.6],[4.1,1.6],[4.3,6.8],[3.4,6.8]],C[1]); for(let i=0;i<3;i++) for(let j=0;j<2;j++) P(-.6+j*1.7,2.6+i*1.4,.7,.7,A[0]); Q([[-7.1,5.8],[6.6,5.8],[6.3,7],[-7,7]],C[1]); P(-2,5.8,8.4,.5,C[2]); E(-2.6,-.2,1.7,1.7,C[0]); E(-2.6,-.2,1,1,C[2]); P(1,-.8,2,.5,'#3a4a80'); }); });
+   }); }
+ // his lion, asleep with one eye on the valley
+ function lion(x,y,s){ at(x,y,()=>{ const g=MP2.g(); g.scale(s,s); const F=['#b07a30','#dca850','#f8d488'],M=['#6e3a1c','#9a5426','#c87a3a']; E(4,1.4,21,3.4,'rgba(20,40,40,.4)'); for(let i=0;i<=26;i++){ const t=i/26; E(20+Math.sin(t*3)*9,-1-t*13,1.7,1.7,O); } for(let i=0;i<=26;i++){ const t=i/26; E(20+Math.sin(t*3)*9,-1-t*13,1,1,F[1]); } E(20.6,-15,2.9,3.1,O); E(20.6,-15,2.1,2.3,M[1]); E(20,-16,1,1.1,M[2]);
+   E(3,-5.4,14,7,O); E(3,-5.4,13.2,6.2,F[1]); E(2,-8.4,10,2.7,F[2]); E(14,-5.6,9,7.2,O); E(14,-5.6,8.2,6.4,F[1]); E(14.6,-8,5.8,3.2,F[2]); E(12,-2.4,5,2.4,F[0]); Q([[6,1.2],[6,-2.2],[19,-2.6],[20,1.2]],O); Q([[6.8,.5],[6.8,-1.5],[18.4,-1.9],[19.2,.5]],F[1]); P(7,-1.4,4,.8,F[2]); Q([[-16,.8],[-15,-2.6],[-4,-3.4],[-3,.8]],O); Q([[-15.2,.3],[-14.4,-2],[-4,-2.8],[-3.6,.3]],F[2]);
+   for(let i=0;i<13;i++){ const a=i/13*6.283; E(-9+Math.cos(a)*7,-8.6+Math.sin(a)*6.2,3.6,3.4,O); } for(let i=0;i<13;i++){ const a=i/13*6.283; E(-9+Math.cos(a)*7,-8.6+Math.sin(a)*6.2,2.9,2.7,M[i%3]); } E(-9,-8.4,7,6.2,M[1]); E(-10,-7.4,5.6,5,O); E(-10,-7.4,4.9,4.3,F[1]); E(-11,-5.4,3.4,2.5,F[2]); E(-12.4,-6.4,1.3,1,'#5a2a24'); P(-10.6,-8.8,2.2,.7,O); P(-14.6,-8.6,1.4,.7,O); P(-13,-4.6,2.6,.6,O); for(const a of [-13.6,-5.8]){ E(a,-12,1.7,1.6,O); E(a,-12,1.1,1,F[1]); } }); }
+ function* fore(W,H,wide){ // the near hill, long grass and flowers
+  const y0=wide?H*.78:H*.8, r=x=>y0+(wide?(x>W*.42?(x-W*.42)*.34:0):(x>W*.52?(x-W*.52)*.3:0))-Math.sin(x*.02+.6)*6+vn(x/12,1,60)*3; yield* pxG(0,Math.round(y0-16),W,Math.ceil(H-y0+17),(x,y)=>{ const t=r(x); if(y<t) return null; const d=y-t, n=vn(x/8,y/4,61)+(h2(x*2|0,y*2|0,62)-.5)*.22; if(d<1) return '#d8f08a'; return d<3?'#8ccc58':n>.64?'#62b04c':n<.32?'#2f7a48':'#469a4a'; }); for(let i=0;i<W*1.5;i++){ const X=h2(i,1,63)*W,Y=r(X)+h2(i,2,63)*(H-r(X)), h=2.4+h2(i,3,63)*3.4; P(X,Y-h,.7,h,i%4?'#6cbc50':'#a8e06a'); P(X+1,Y-h*.7,.7,h*.7,'#2f7a48'); } for(let i=0;i<W/5;i++){ const X=h2(i,1,64)*W,Y=r(X)+4+h2(i,2,64)*(H-r(X)-4), c=['#ffffff','#ffd84a','#ff9ab8','#c8a0ff','#ff7a5a'][i%5]; P(X-.3,Y-3,.7,4,'#2f7a48'); P(X-1.5,Y-4,3,1.1,c); P(X-.5,Y-5,1.1,3,c); P(X-.4,Y-3.9,.8,.8,'#e8902a'); } return r; }
+ function* scene(W,H){ const wide=W>H*1.1; yield* land(W,H,wide); const r=yield* fore(W,H,wide); yield; const ox=wide?W*.21:W*.26, oy=r(ox)+10, s=wide?.92:1.02; oak(ox,oy,s); yield; const u=wide?.82:1; sheathed(ox-(wide?8:10),oy+3,.1,wide?.98:1.2); arms(ox-(wide?25:28),oy+(wide?8:7)); knight(ox+(wide?29:33),oy+5,wide?1.02:1.26); lion(ox+(wide?82:97),oy+(wide?12:17),wide?1:1.2); }
+ // what: 1 the upper line, 2 LAST KN GHT with a gap for the sword, 3 all of it
+ function lay(W,H){ const wide=W>H*1.1; if(wide){ const z=Math.min(2,W/250), lw=word('LAST KNIGHT',z,1), x=Math.min(W*.6-lw/2,W-lw-10), y=H*.07+14*z*.62+7; return {wide,z,x,y,sy:y+1.4*z,sz:z*.72}; } const z=W/240, a=2.55*z, b=2.62*z, y=H*.07+22*z+a*14+19*z; return {wide,z,a,b,y,x:W/2-word('KNIGHT',b)/2,sy:y+1,sz:z*1.72}; }
+ function logo(W,H,what){ const L=lay(W,H), z=L.z; if(what&1) L.wide?text("KINGDOM'S",L.x+4,H*.07,z*.62,GOLD):text("KINGDOM'S",W/2-word("KINGDOM'S",1.24*z)/2,H*.07,1.24*z,GOLD); if(what&2){ if(!L.wide) text('LAST',W/2-word('LAST',L.a)/2,H*.07+22*z,L.a,STEEL); text(L.wide?'LAST KNIGHT':'KNIGHT',L.x,L.y,L.wide?z:L.b,STEEL,true); } if(what===3){ const S=swordAt(W,H); sword(S.x,S.y,S.z); } }
+ // where the sword comes to rest: in the place of the I. x,y: the point sword() is drawn from; tip: where its point is
+ function swordAt(W,H){ const L=lay(W,H), t=L.wide?'LAST KN':'KN', q=L.wide?L.z:L.b, x=L.x+(word(t,q)+q)+GL.I[0]*q/2; return {x,y:L.sy,z:L.sz,len:30*L.sz,tip:L.sy+29*L.sz}; }
+ return { scene, logo, sword:swordAt, blade:sword }; })();
+// 👑 the last hall: Abaddon's, the Pretender's after him, and the hall set free. The floor is the same 15 by 11 the fight has always used
+const THR=(()=>{ const {P,E,Q}=MP2, O='#0a0614', {at,al,pix,glow}=SFR.kit, h2=(x,y,s)=>sfArt().h2(x,y,s), vn=(x,y,s)=>sfArt().vn(x,y,s), TW=240, TH=176, PI=Math.PI;
+ const LOOK={ ab0:{ st:['#1c1230','#2c1e48','#3e2c62','#584280','#8468ac'], fl:['#160e26','#22163a','#2e1f4c','#40305f'], gl:['#5a1a9c','#a03cf0','#e0a0ff'], fire:['#8a1420','#f05a20','#ffd060'], cl:['#4a0c1c','#8a1a30','#c83a48'], met:['#6a4a1a','#c8942c','#ffe07a'], sky:['#140a24','#3a1460','#7a2ab0'] },
+  ab1:{ st:['#22102a','#361a3c','#4e264e','#6c3a64','#9e6690'], fl:['#180a20','#26122e','#361c3e','#4a2a50'], gl:['#8a1a74','#e03a9a','#ffa8d8'], fire:['#941620','#f8621e','#ffd868'], cl:['#4a0c1c','#8a1a30','#c83a48'], met:['#6a421a','#c8862c','#ffd87a'], sky:['#1e0820','#5a1444','#b02a70'] },
+  ab2:{ st:['#241018','#3c1a28','#582838','#7c3c48','#b4605c'], fl:['#180a14','#28101e','#3a1828','#502434'], gl:['#9c1428','#f03a3a','#ffb080'], fire:['#a01810','#ff6a1a','#ffe070'], cl:['#4a0c1c','#8a1a30','#c83a48'], met:['#6a3a1a','#c87a2c','#ffd07a'], sky:['#24060c','#7a1418','#e04a28'] },
+  pr:{ st:['#122230','#1c3444','#2a4a5a','#406878','#74a0a4'], fl:['#101a28','#182838','#22384a','#32505e'], gl:['#0c6a6a','#28c0a8','#b0ffe0'], fire:['#0a3a4a','#1c8a94','#8af0dc'], cl:['#7a3010','#d0641c','#ffa850'], met:['#5a4a2a','#b08a40','#f4dc8a'], sky:['#0a1c30','#145066','#3aa89c'] },
+  won:{ st:['#6c6484','#948ca8','#bcb4c8','#dcd6dc','#fff8ec'], fl:['#9c94a8','#bab2bc','#d4ccd0','#ece6e0'], gl:['#ffd070','#fff0b0','#ffffff'], fire:['#d8902c','#ffd860','#ffffff'], cl:['#24449c','#3c6cd0','#80a8f4'], met:['#a87820','#f0c040','#fff4b0'], sky:['#6ab0f0','#ffe8b0','#ffffff'] } };
+ const blocks=(C,s)=>(X,Y)=>{ const r=Math.floor(Y/9), q=((X+(r&1?9:0))%18+18)%18, f=((Y%9)+9)%9; if(f<.6||q<.6) return C.st[0]; const n=vn(X/7,Y/5,s)+(h2(Math.floor((X+(r&1?9:0))/18),r,s)-.5)*.5; return f<1.4?C.st[3]:n>.68?C.st[2]:n<.3?C.st[0]:C.st[1]; };
+ // a tall pointed window; what shines through it is whoever sits here
+ function win(x,y,w,h,C,k,i){ const g=MP2.g(), arch=(e)=>[[x-w/2-e,y+e],[x-w/2-e,y-h*.55],[x-w*.36-e*.8,y-h*.8],[x,y-h-e*1.6],[x+w*.36+e*.8,y-h*.8],[x+w/2+e,y-h*.55],[x+w/2+e,y+e]]; Q(arch(3),O); Q(arch(2.3),C.st[4]); Q(arch(1.2),C.st[2]); Q(arch(.2),O); g.save(); g.beginPath(); arch(-.4).forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.clip(); pix(x-w/2,y-h-1,w,h+2,(X,Y)=>{ const t=(y-Y)/h, n=vn(X/3,Y/4,40+i)*.35; const v=t+n+(h2(X*2|0,Y*2|0,41)-.5)*.12; return v<.45?C.sky[2]:v<.85?C.sky[1]:C.sky[0]; });
+   if(k==='won'){ const c=['#e8485a','#3c78e0','#f0b838','#4ab870','#9a5ad8']; for(let r=0;r<7;r++) for(let q=0;q<3;q++) al(.5,()=>Q([[x-w/2+q*w/3,y-r*h/7],[x-w/2+(q+1)*w/3,y-r*h/7],[x-w/2+(q+.5)*w/3,y-(r+1)*h/7]],c[(r*2+q+i)%5])); P(x-.7,y-h*.72,1.4,h*.4,'#ffffff'); P(x-w*.26,y-h*.62,w*.52,1.4,'#ffffff'); } else if(k==='pr'){ for(let q=0;q<3;q++){ const X=x-3+q*3.4,Y=y-8-q*9; E(X,Y,2.4,1.3,'#0a3040'); Q([[X+2,Y],[X+4,Y-1.5],[X+4,Y+1.5]],'#0a3040'); } } else { E(x,y-h*.62,w*.24,w*.3,O); P(x-w*.14,y-h*.62-.6,w*.1,1.2,C.gl[2]); P(x+w*.05,y-h*.62-.6,w*.1,1.2,C.gl[2]); Q([[x-w*.24,y-h*.68],[x-w*.4,y-h*.86],[x-w*.08,y-h*.76]],O); Q([[x+w*.24,y-h*.68],[x+w*.4,y-h*.86],[x+w*.08,y-h*.76]],O); Q([[x-w*.4,y],[x-w*.2,y-h*.44],[x+w*.2,y-h*.44],[x+w*.4,y]],O); }
+   for(let yy=1;yy<5;yy++) P(x-w/2,y-yy*h/5.4,w,.6,O); P(x-w*.17,y-h,.6,h,O); P(x+w*.17,y-h,.6,h,O); g.restore(); glow(x,y-h*.4,w*1.6,C.gl[1],.2); }
+ function brazier(x,y,C,s=1){ at(x,y,()=>{ const g=MP2.g(); g.scale(s,s); E(0,.6,5,1.8,'rgba(0,0,0,.45)'); for(const a of [-3.4,3.4]) Q([[a*.3-.8,-6],[a*.3+.8,-6],[a+.9,.6],[a-.9,.6]],O); P(-1.2,-8,2.4,8,O); P(-.6,-8,1.2,7.6,C.met[1]); Q([[-6,-12.4],[6,-12.4],[3.6,-7],[-3.6,-7]],O); Q([[-5.3,-11.8],[5.3,-11.8],[3.1,-7.6],[-3.1,-7.6]],C.met[0]); Q([[-5.3,-11.8],[5.3,-11.8],[4.8,-10.5],[-4.8,-10.5]],C.met[2]); glow(0,-16,22,C.fire[1],.32); for(const [a,h,w,c] of [[-2.4,9,2.4,0],[2.4,10,2.4,0],[0,14,3.6,0],[-1.8,6.5,1.7,1],[1.9,7.5,1.7,1],[0,11,2.6,1],[0,6,1.4,2]]) Q([[a-w,-12.2],[a-w*.7,-12.2-h*.5],[a+w*.2,-12.2-h],[a+w*.8,-12.2-h*.42],[a+w,-12.2]],C.fire[c]); }); }
+ // the throne, high as a tower
+ function throne(x,y,C,k){ at(x,y,()=>{ const s=C.st; E(0,1,26,4,'rgba(0,0,0,.5)');
+   if(k!=='won') for(let i=0;i<9;i++){ const a=-PI/2+(i-4)*.27, L=[34,42,50,56,64,56,50,42,34][i], b=[Math.cos(a)*L,-26+Math.sin(a)*L]; const nx=Math.cos(a+PI/2)*3.4, ny=Math.sin(a+PI/2)*3.4; Q([[nx,-26+ny],[-nx,-26-ny],b],O); Q([[nx*.66,-26+ny*.66],[-nx*.66,-26-ny*.66],[b[0]*.965,-26+(b[1]+26)*.965]],k==='pr'?'#5a4634':s[2]); Q([[nx*.66,-26+ny*.66],[0,-26],[b[0]*.965,-26+(b[1]+26)*.965]],k==='pr'?'#8a7050':s[4]); }
+   Q([[-15,1],[-16,-40],[-10,-52],[0,-60],[10,-52],[16,-40],[15,1]],O); Q([[-14,.4],[-15,-39.6],[-9.4,-51.2],[0,-58.8],[9.4,-51.2],[15,-39.6],[14,.4]],s[2]); Q([[-14,.4],[-15,-39.6],[-9.4,-51.2],[0,-58.8],[0,-55],[-7.6,-48.6],[-12,-38.6],[-11.4,.4]],s[4]); Q([[-10.6,-2],[-11.2,-38],[-6.8,-47.4],[0,-53.4],[6.8,-47.4],[11.2,-38],[10.6,-2]],O); Q([[-9.9,-2.4],[-10.4,-37.6],[-6.2,-46.8],[0,-52.2],[6.2,-46.8],[10.4,-37.6],[9.9,-2.4]],C.cl[1]); Q([[-9.9,-2.4],[-10.4,-37.6],[-6.2,-46.8],[-4,-48.6],[-6.6,-36],[-6.4,-2.4]],C.cl[0]); for(let i=0;i<5;i++) for(let j=-1;j<2;j++){ const X=j*5.4+(i&1?2.7:0), Y=-12-i*6.6; if(Math.abs(X)<8){ E(X,Y,.9,.9,C.met[1]); } }
+   for(const m of [-1,1]){ Q([[m*10,1],[m*10,-17],[m*20,-17],[m*20,1]],O); Q([[m*10.8,.4],[m*10.8,-16.2],[m*19.2,-16.2],[m*19.2,.4]],s[2]); P(m*15-4.2,-16.2,8.4,2.2,s[4]); P(m*15-4.2,-9,8.4,.8,s[0]); if(k!=='won'){ E(m*15,-19.6,3.9,3.7,O); E(m*15,-19.6,3.2,3,'#d8ccb8'); E(m*15-.6,-20.6,1.8,1.3,'#fff8e8'); for(const e of [-1.2,1.2]) E(m*15+e,-19.4,.8,.9,O),P(m*15+e-.25,-19.6,.5,.6,C.gl[1]); P(m*15-1.4,-17.4,2.8,.7,O); } }
+   P(-11,-13,22,6,O); P(-10.4,-12.4,20.8,4.6,C.cl[2]); P(-10.4,-9.2,20.8,1.4,C.cl[1]); P(-10.4,-7.6,20.8,8,s[1]); P(-10.4,-7.6,20.8,1,C.met[1]);
+   if(k==='pr'){ at(0,-60,()=>{ P(-1.4,-2,2.8,15,O); P(-.8,-1.4,1.6,14,'#a8b4bc'); P(-5,1,10,2,O); P(-4.4,1.4,8.8,1,'#d8e4e8'); for(let i=0;i<=20;i++){ const a=.25+i/20*(PI-.5); E(Math.cos(a)*8,6+Math.sin(a)*7,1.9,1.9,O); } for(let i=0;i<=20;i++){ const a=.25+i/20*(PI-.5); E(Math.cos(a)*8,6+Math.sin(a)*7,1.2,1.2,i>10?'#e8f0f4':'#8a98a4'); } }); al(.75,()=>{ for(let i=0;i<9;i++){ const t=i/8; for(let u=0;u<=16;u++){ const v=u/16; E(12+v*8-t*7,-42+t*30+v*7,.45,.45,'#e0d0a0'); } } for(let i=0;i<7;i++){ for(let u=0;u<=20;u++){ const v=u/20; E(12-v*7+i*1.3,-42+v*30+i*1.1,.45,.45,'#c0ac78'); } } }); }
+   else if(k==='won'){ const L=[[-3,-56],[2,-46],[-3,-36],[3,-26],[-1,-15]]; for(let i=0;i<4;i++) Q([[L[i][0]-.9,L[i][1]],[L[i][0]+.9,L[i][1]],[L[i+1][0]+.7,L[i+1][1]],[L[i+1][0]-.7,L[i+1][1]]],O); for(let i=0;i<24;i++){ const t=i/24; E(-14+Math.sin(t*9)*3+t*5,-t*46,1.8,1.5,i%3?'#4a9a4a':'#8acc5a'); if(i%5===2) E(-13+Math.sin(t*9)*3+t*5,-t*46-1,1.3,1.3,'#ffffff'); } }
+   else { at(0,-47,()=>{ Q([[-6,0],[-6,-7],[-3,-3.6],[0,-9],[3,-3.6],[6,-7],[6,0]],O); Q([[-5.2,-.6],[-5.2,-5.2],[-2.8,-2.6],[0,-7.4],[2.8,-2.6],[5.2,-5.2],[5.2,-.6]],C.met[1]); P(-5.2,-1.6,10.4,1,C.met[2]); E(0,-2.6,1.2,1.2,C.gl[1]); }); } }); }
+ function banner(x,y,h,C,k,s=1){ at(x,y,()=>{ const g=MP2.g(); g.scale(s,s); P(-8,-1.6,16,2.4,O); P(-7.4,-1,14.8,1.2,C.met[1]); Q([[-6.8,0],[6.8,0],[6.8,h],[0,h-6],[-6.8,h]],O); Q([[-6,0],[6,0],[6,h-1.6],[0,h-7],[-6,h-1.6]],C.cl[1]); Q([[-6,0],[-3,0],[-3.4,h-4.6],[-6,h-1.6]],C.cl[0]); Q([[3,0],[5,0],[5,h-2.6],[3.4,h-4]],C.cl[2]); const c=C.met[2]; if(k==='won'){ P(-.9,5,1.8,13,c); P(-3.6,8.4,7.2,1.8,c); } else if(k==='pr'){ P(-.7,5,1.4,9,c); E(0,4.6,1.5,1.5,c); for(let i=0;i<=10;i++) E(-2.6-Math.cos(i/10*PI)*2.6,14+Math.sin(i/10*PI)*3,.9,.9,c); Q([[-6,13.6],[-5.2,10.6],[-4,13.8]],c); } else { Q([[-4,13],[-4,7],[-2,10],[0,5],[2,10],[4,7],[4,13]],c); P(-1.6,14.6,1.2,1.8,c); P(.4,14.6,1.2,1.8,c); } }); }
+ // a great pillar, broken off, standing on its tile
+ function pillar(x,y,C,k,h,sd){ at(x,y,()=>{ E(8,15,10.6,3.6,'rgba(0,0,0,.5)'); P(-1.4,8.4,18.8,7.4,O); P(-.8,9,17.6,6.2,C.st[2]); P(-.8,9,17.6,1.4,C.st[4]); P(.6,5.4,14.8,4,O); P(1.2,6,13.6,3,C.st[3]); const top=X=>6-h+vn(X/3,2,sd)*7; pix(1,-h-4,14,h+12,(X,Y)=>{ if(X<1.6||X>14.4) return Y>top(X)?O:null; const t=top(X); if(Y<t) return Y>t-1?O:null; if(Y<t+2.4) return C.st[4]; const f=((X-1.6)%3.2); return X<4.4?C.st[4]:f<.6?C.st[0]:X>11.4?C.st[1]:f<1.4?C.st[3]:C.st[2]; }); P(1,-2,14,2.4,O); P(1.6,-1.6,12.8,1.5,C.met[1]); P(1.6,-1.6,12.8,.5,C.met[2]); if(k==='won') for(let i=0;i<13;i++) E(3+Math.sin(i*1.1)*2+i*.5,13-i*2.6,1.8,1.4,i%3?'#4a9a4a':'#8acc5a'); }); for(const [a,b] of [[-3,14],[18,12]]){ E(x+a,y+b,2.2,1.6,O); E(x+a,y+b,1.6,1.1,C.st[3]); } }
+ // what lies beneath: fire, black water, or clear water with the sky in it
+ const deep=(C,k,s)=>(X,Y)=>{ const n=vn(X/16,Y/5+Math.sin(X*.06)*.8,s)*.75+vn(X/5,Y/2.2,s+1)*.25+(h2(X*2|0,Y*2|0,s)-.5)*.06; if(k==='won') return n>.64?'#ffffff':n>.52?'#a8dcf8':n>.36?'#68b4ec':'#3c88d0'; if(k==='pr') return n>.68?'#3ab0a4':n>.56?'#14606c':n>.36?'#0c3a4c':'#082438'; return n>.68?C.fire[2]:n>.57?C.fire[1]:n>.45?C.fire[0]:n>.36?'#4a0c14':'#1c0812'; };
+ function* room(W,H,top,key,ox){ const C=LOOK[key], k=key.startsWith('ab')?'ab':key, cx=ox+TW/2, bot=top+TH;
+  // the wall behind
+  yield* pxG(0,0,W,top+4,blocks(C,5)); al(.55,()=>pix(0,0,W,30,(X,Y)=>h2(X*2|0,Y*2|0,6)<1-Y/30?O:null));
+  for(const m of [-1,1]){ win(cx+m*46,top-9,19,top*.74,C,k,m+2); win(cx+m*92,top-9,19,top*.66,C,k,m+5); for(let q=0;W/2>130&&q<Math.ceil((W/2-120)/46);q++) win(cx+m*(138+q*46),top-9,19,top*.6,C,k,q+m+9); }
+  for(const m of [-1,1]) for(const a of [27,69,115,161,207]){ const X=cx+m*a; P(X-4,0,8,top+1,O); P(X-3.4,0,6.8,top,C.st[2]); P(X-3.4,0,2,top,C.st[4]); P(X+1.6,0,1.8,top,C.st[1]); P(X-5,top-7,10,8,O); P(X-4.4,top-6.4,8.8,6.6,C.st[2]); P(X-4.4,top-6.4,8.8,1.2,C.st[4]); }
+  P(0,top-3,W,3.4,O); P(0,top-2.4,W,1.6,C.met[0]); P(0,top-2.4,W,.6,C.met[1]);
+  // the floor: great slabs, each with its bevel; a ring of old letters set into it
+  yield* pxG(0,top,W,TH,(X,Y)=>{ const x=X-ox,y=Y-top, a=Math.floor(x/16),b=Math.floor(y/16), f=((x%16)+16)%16,e=((y%16)+16)%16, d=Math.hypot(x-120,(y-100)*1.18), o=(a+b)&1; const out=x<0||x>TW; if(out){ const q=blocks(C,9)(X,Y); return q; } if(Math.abs(d-62)<1.1||Math.abs(d-50)<.7) return C.met[Math.abs(d-62)<.5?2:1]; if(d>51.5&&d<60){ const an=Math.atan2((y-100)*1.18,x-120), s=an*15, u=((s%6)+6)%6, id=Math.floor(s/6), v=(d-52)/8; if(u>1.4&&u<4.6&&v>.16&&v<.84&&h2(Math.floor(u*1.4)+id*7,Math.floor(v*5),21)>.46) return C.gl[1]; return C.fl[0]; } const n=vn(x/9,y/7,22)+(o?.1:-.08)+(h2(x*2|0,y*2|0,23)-.5)*.1; if(f<.6||e<.6) return O===0?0:C.fl[0]; if(f<1.4||e<1.4) return C.fl[3]; if(f>15||e>15) return C.fl[0]; return n>.62?C.fl[2]:n<.28?C.fl[0]:C.fl[1]; });
+  if(W>TW) for(const m of [-1,1]) P(m<0?ox-2:ox+TW,top,2,TH,O);
+  // light thrown down from the windows
+  for(const m of [-1,1]) for(const a of [46,92]) al(k==='won'?.26:.13,()=>Q([[cx+m*a-8,top],[cx+m*a+8,top],[cx+m*(a*.72)+13,top+84],[cx+m*(a*.72)-13,top+84]],C.gl[1]));
+  yield;
+  // the long cloth, from the dais to the stair
+  const rg=(w,c,y0,y1)=>Q([[cx-w,y0],[cx+w,y0],[cx+w,y1],[cx-w,y1]],c); rg(15,O,top+32,bot); rg(14,C.met[1],top+32,bot); rg(12.8,C.cl[1],top+32,bot); rg(9.8,C.cl[0],top+32,bot); rg(9,C.cl[1],top+32,bot); for(let y=top+42;y<bot-4;y+=16){ Q([[cx,y-5],[cx+5,y],[cx,y+5],[cx-5,y]],C.cl[2]); Q([[cx,y-2.4],[cx+2.4,y],[cx,y+2.4],[cx-2.4,y]],C.met[1]); } if(k!=='won') for(let i=0;i<5;i++){ const y=top+48+h2(i,1,24)*110,s=i&1?1:-1; Q([[cx+s*15.4,y],[cx+s*(15-4-h2(i,2,24)*6),y+3],[cx+s*15.4,y+7]],C.fl[0]); }
+  // the dais, five tiles wide, two deep, stepped and edged with gold
+  P(ox+76,top,88,37,'rgba(0,0,0,.4)'); for(const [i,a] of [[2,4],[1,2],[0,0]]){ P(ox+80-a,top,80+a*2,29+i*2.7,O); P(ox+80.6-a,top,78.8+a*2,28.4+i*2.7,C.st[i?1:2]); P(ox+80.6-a,top+26+i*2.7,78.8+a*2,1,C.met[2]); P(ox+80.6-a,top+27+i*2.7,78.8+a*2,1.4,C.met[0]); } pix(ox+81,top,78,26,(X,Y)=>{ const f=(X-ox)%16,e=(Y-top)%13; return f<.6||e<.6?C.st[0]:f<1.3||e<1.3?C.st[4]:vn(X/6,Y/5,25)>.55?C.st[3]:C.st[2]; });
+  yield; throne(cx,top+13,C,k); for(const m of [-1,1]){ banner(cx+m*69,top*.2,top*.62,C,k,.95); brazier(cx+m*52,top+10,C,1); }
+  // veins of old fire where the game has always had them
+  for(const [a,b] of [[6,6],[8,6],[4,9],[10,9],[7,3]]){ const X=ox+a*16+8,Y=top+b*16+8; if(k==='won'){ for(let i=0;i<7;i++){ const q=(h2(a,i,26)-.5)*14,w=(h2(b,i,27)-.5)*9; P(X+q,Y+w-3,.8,4,'#4a9a4a'); P(X+q+1,Y+w-2,.8,3,'#8acc5a'); if(i%2) E(X+q+.4,Y+w-3.4,1.3,1.2,['#ffffff','#ffd84a','#ff9ab8'][i%3]); } continue; } glow(X,Y,10,C.fire[1],.25); let px0=X-9,py=Y; for(let i=0;i<7;i++){ const nx=px0+2.7,ny=Y+(h2(a,i,28)-.5)*8; Q([[px0,py-1.2],[nx,ny-1.2],[nx,ny+1.2],[px0,py+1.2]],C.fire[0]); Q([[px0,py-.6],[nx,ny-.6],[nx,ny+.6],[px0,py+.6]],C.fire[1]); if(i%2) P(nx-.6,ny-.5,1.2,1,C.fire[2]); px0=nx; py=ny; } }
+  // the drop at our feet, and what is down there
+  yield* pxG(0,bot,W,H-bot,(X,Y)=>deep(C,k,30)(X,Y)); yield* pxG(0,bot,W,Math.min(46,H-bot),(X,Y)=>{ const d=Y-bot, e=26+vn(X/11,1,31)*15-Math.abs(X-cx)*.02; if(d>e) return d<e+1?O:null; if(d<1) return C.st[4]; if(d<5) return ((X-ox)%16+16)%16<.7?O:C.st[3]; if(d<6) return O; const n=vn(X/4,Y/9,32); return d>e-3?C.fire[k==='won'?1:0]:n>.62?C.st[2]:n<.35?O:C.st[1]; });
+  for(let i=0;i<W/30;i++){ const X=h2(i,1,34)*W,Y=bot+54+h2(i,2,34)*Math.max(4,H-bot-60),r=5+h2(i,3,34)*7; if(Y>H-2||Math.abs(X-cx)<30) continue; E(X,Y+1,r+2,r*.4+1.4,C.fire[k==='pr'?1:2]); E(X,Y,r,r*.42,O); E(X,Y-1.4,r*.9,r*.34,C.st[1]); E(X-r*.2,Y-2,r*.5,r*.16,C.st[3]); }
+  yield;
+  // the stair he came up, going down over it
+  if(H-bot>20){ const n=Math.ceil((H-bot)/7); for(let i=n;i>=0;i--){ const y=bot+i*7,w=21+i*1.1; P(cx-w-1,y,w*2+2,8,O); P(cx-w,y,w*2,3.6,C.st[3]); P(cx-w,y,w*2,.8,C.st[4]); P(cx-w,y+3.6,w*2,3,C.st[1]); P(cx-13,y,26,3.6,C.cl[1]); P(cx-13,y+3.6,26,3,C.cl[0]); P(cx-14,y,1.2,6.6,C.met[1]); P(cx+12.8,y,1.2,6.6,C.met[1]); if(i%4===1) for(const m of [-1,1]){ const X=cx+m*(w-1); P(X-3,y-9,6,14,O); P(X-2.4,y-8.4,4.8,12.6,C.st[2]); P(X-2.4,y-8.4,1.5,12.6,C.st[4]); E(X,y-10.6,3,2.8,O); E(X,y-10.6,2.3,2.1,C.gl[1]); E(X-.6,y-11.3,.9,.8,C.gl[2]); glow(X,y-10,11,C.gl[1],.24); } } }
+  if(k==='won') for(let i=5;i>0;i--) al(.075,()=>Q([[cx-5*i*.7,0],[cx+5*i*.7,0],[cx+13*i,bot],[cx-13*i,bot]],'#fffbe0'));
+  return {ox,top,C,k}; }
+ function hole(x,y,C,k,sd){ for(const [a,b,r] of [[-2.4,12,1.6],[18,5,1.8],[15,18,1.4]]){ E(x+a,y+b,r+.6,r*.7+.6,O); E(x+a,y+b,r,r*.7,C.st[3]); } pix(x-2,y-2,20,20,(X,Y)=>{ const u=X-x-8,v=Y-y-8, an=Math.atan2(v,u), R=8.3+(vn(an*2.2+9,1,sd)-.5)*2.6, d=R-Math.max(Math.abs(u)*.98,Math.abs(v)*.98,(Math.abs(u)+Math.abs(v))*.74); if(d<-.9) return null; if(d<-.2) return C.st[4]; if(d<.5) return O; const w=8+v; if(v<-1.2&&d<R+v-1.4&&w<7.5+(vn(X/2,1,sd+3)-.5)*3) return w<3.4?C.st[2]:w<5.4?C.st[1]:C.st[0]; return d<1.3?O:v>3.4?C.fire[2]:v>.6?C.fire[1]:C.fire[0]; }); glow(x+8,y+10,14,C.fire[1],.3); }
+ return { room, hole, pillar, LOOK }; })();
+// ── a big picture painted a little at a time, so nothing on the screen ever stops for it (2026-12-24-g23) ──
+function* pxG(x0,y0,w,h,fn){ const {pix}=SFR.kit; for(let y=0;y<h;y+=8){ pix(x0,y0+y,w,Math.min(8,h-y),fn); yield; } }
+function easel(w,h,oy,gen){ const Z=RENDER_SCALE, c=document.createElement('canvas'); c.width=Math.ceil(w*Z); c.height=Math.ceil(h*Z); const g=c.getContext('2d'); let it=null;
+  return { c, done:false, out:null, work(ms){ if(this.done) return true; const T=performance.now(); do{ if(!it){ g.imageSmoothingEnabled=false; g.setTransform(Z,0,0,Z,0,oy*Z); it=gen(); } MP2.set(g); TP.set(g); const r=it.next(); if(r.done){ this.done=true; this.out=r.value; break; } } while(performance.now()-T<ms); return this.done; } }; }
+
+// ── THE TITLE, across the whole screen: the knight at rest under his oak, Luminar below him. (_legacy: a 240×160 picture in a
+//    black surround). Zak: helm on, the shield and the sheathed sword against the tree, his Bible open; and the sword still flies
+//    in with its ring, only now it comes down out of the sky and stands where the I of KNIGHT should be. ──
+const BT={ key:'', scene:null, top:null, low:null, sel:null, n:'' }, BT_LAND=820;   // BT_LAND: when the point goes home
+const btWide=()=>VW>VH*1.1;
+function btScene(ms){ const k=VW+'x'+VH; if(BT.key!==k){ BT.key=k; const W=VW,H=VH; BT.scene=easel(W,H,0,()=>TTL.scene(W,H)); BT.top=BT.low=BT.sel=null; } return BT.scene.work(ms); }
+function btLetters(){ if(BT.low) return; const W=VW,H=VH, mk=fn=>{ const e=easel(W,H,0,function*(){ return fn(); }); e.work(1e9); return e; }; BT.top=mk(()=>TTL.logo(W,H,1)); BT.low=mk(()=>TTL.logo(W,H,2)); }
+function btText(t,x,y,z,c,al,ol){ ctx.font=z+'px "Press Start 2P"'; ctx.textAlign=al||'center'; if(ol!==0){ ctx.fillStyle='#1c1c3a'; for(const [a,b] of [[-1,0],[1,0],[0,-1],[0,1.5],[-1,-1],[1,-1],[-1,1.5],[1,1.5]]) ctx.fillText(t,x+a,y+b); } ctx.fillStyle=c; ctx.fillText(t,x,y); }
+function btFoot(x){ btText('\u00a9 2026 kspearproductions',x,VH-14,5,'#e8f0d0');
+  // ── BUILD TAG ── so a stale cached copy can be told from a fresh one at a glance.
+  btText('build '+BUILD_TAG,x,VH-6,5,'#c8dcb0'); }
+function btLife(t){ const W=VW,H=VH; ctx.imageSmoothingEnabled=false; ctx.drawImage(BT.scene.c,0,0,W,H);
+  for(let i=0;i<2;i++){ const X=((t*.006)+i*90)%(W+40)-20, Y=H*.47+i*8+Math.sin(t/500+i)*2, w=Math.sin(t/160+i*2)>0?1:0; px(Math.round(X),Math.round(Y),2,1,'#3a4470'); px(Math.round(X)+2,Math.round(Y)-w,2,1,'#3a4470'); px(Math.round(X)-2,Math.round(Y)-w,2,1,'#3a4470'); }   // a far pair of birds, as there always were
+  for(let i=0;i<9;i++){ const s=9000+i*1300, u=((t+i*2100)%s)/s, X=W*(.02+i*.05)+u*W*.45+Math.sin(u*19+i)*6, Y=H*(btWide()?.36:.52)+u*H*.46; ctx.globalAlpha=Math.min(1,u*8,(1-u)*8); px(Math.round(X*2)/2,Math.round(Y*2)/2,Math.sin(u*40+i)>0?2:1,1,i%3?'#a8d860':'#f0e080'); } ctx.globalAlpha=1; }   // leaves let go of the oak
+function btSword(t){ const L=TTL.sword(VW,VH), u=(t-540)/(BT_LAND-540); if(u<=0) return; const s=t-BT_LAND, y=s<0?-L.len-(L.y+L.len)*0+(L.y+L.len)*u*u*u : L.y+Math.sin(Math.min(1,s/260)*Math.PI*3)*4.5*Math.exp(-s/90);
+  if(s<0){ const g=ctx.createLinearGradient(0,y-L.len*1.6,0,y); g.addColorStop(0,'rgba(232,240,255,0)'); g.addColorStop(1,'rgba(232,240,255,.55)'); ctx.fillStyle=g; ctx.fillRect(L.x-2.2*L.z,y-L.len*1.6,4.4*L.z,L.len*1.6); }   // the streak behind it
+  MP2.set(ctx); TTL.blade(L.x,y,L.z);
+  if(s>=0&&s<620){ for(let i=0;i<18;i++){ const a=-Math.PI*(i+.5)/18, v=(16+sfArt().h2(i,3,9)*30)*L.z*.6, q=s/620, X=L.x+Math.cos(a)*v*q*1.5, Y=L.tip+Math.sin(a)*v*q+26*q*q; ctx.globalAlpha=1-q; px(Math.round(X*2)/2,Math.round(Y*2)/2,i%3?1:2,i%3?1:2,i%2?'#fff4c0':'#ffc850'); } ctx.globalAlpha=1; } }
+function drawBootTitle(){ const t=boot.t; btScene(1e9); btLetters(); btLife(t); const s=t-BT_LAND, sh=s>=0&&s<240?Math.sin(s/18)*2.4*(1-s/240):0;
+  const k1=bootEase((t-80)/420), k2=bootEase((t-BT_LAND-120)/360);
+  if(k1>0){ ctx.globalAlpha=k1; ctx.drawImage(BT.low.c,Math.round((1-k1)*VW*.7*2)/2,Math.round(sh*2)/2,VW,VH); }   // LAST KN GHT, with a gap where the sword goes
+  if(k2>0){ ctx.globalAlpha=k2; ctx.drawImage(BT.top.c,0,Math.round((1-k2)*-20)/2,VW,VH); } ctx.globalAlpha=1;
+  btSword(t);
+  if(s>=0&&s<110){ ctx.fillStyle='rgba(255,255,255,'+(.85*(1-s/110)).toFixed(3)+')'; ctx.fillRect(0,0,VW,VH); }   // the flash as it strikes home
+  if(t>1500){ const x=btWide()?VW*.65:VW/2, y=VH-(btWide()?25:32); if(Math.floor(t/520)%2===0){ btText('PRESS',x-9,y,9,'#fff4d0'); const {E}=(MP2.set(ctx),MP2); E(x+25,y-4.2,8,8,'#1c1c3a'); E(x+25,y-4.2,6.8,6.8,'#d8483a'); E(x+25,y-5,6,5.4,'#f07a5a'); btText('A',x+25.5,y-.2,8,'#ffffff','center',0); } btFoot(x); }
+  ctx.textAlign='left'; }
+const BT_ROW=31;
+function btSel(){ const h=SLOTS*BT_ROW, w=Math.min(212,VW-20), y=btWide()?Math.round(VH*.38):Math.min(Math.round(VH*.39),VH-h-46); return {x:Math.round((VW-w)/2),y,w,h}; }
+function drawBootSelect(){ btScene(1e9); const W=VW,H=VH,S=btSel();
+  if(!BT.sel){ BT.sel=easel(W,H,0,function*(){ const g=MP2.g(); g.drawImage(BT.scene.c,0,0,W,H); g.fillStyle='rgba(16,20,56,.5)'; g.fillRect(0,0,W,H); const z=btWide()?.66:Math.min(.62,(S.y-22)/(H*.07+124*W/240)); g.save(); g.translate(btWide()?W*(.5-.6*z):W*(1-z)/2,btWide()?-H*.02:2); g.scale(z,z); TTL.logo(W,H,3); g.restore(); }); BT.sel.work(1e9); }
+  ctx.imageSmoothingEnabled=false; ctx.drawImage(BT.sel.c,0,0,W,H); MP2.set(ctx); const {P,Q}=MP2, x=S.x, w=S.w; if(!boot.infos) boot.infos=Array.from({length:SLOTS},(_,i)=>slotInfo(i+1));
+  btText('CHOOSE YOUR KNIGHT',W/2,S.y-8,8,'#ffe48a');
+  boot.infos.forEach((r,i)=>{ const Y=S.y+i*BT_ROW, c=i===boot.cursor; P(x-1,Y-1,w+2,29,'#1c1c3a'); P(x,Y,w,27,c?'#f0b840':'#6a7098'); P(x+1.5,Y+1.5,w-3,24,c?'#fff4d8':'#e0d8cc'); P(x+1.5,Y+22.5,w-3,3,c?'#ecd8a8':'#c4bcb4');
+    if(c){ const b=Math.sin(boot.t/220)>0?1:0; Q([[x-7+b,Y+8],[x-7+b,Y+19],[x+1+b,Y+13.5]],'#1c1c3a'); Q([[x-6+b,Y+9.6],[x-6+b,Y+17.4],[x-.6+b,Y+13.5]],'#ffe48a'); }
+    if(r){ P(x+5,Y+3,22,20,'#7ab0e0'); const K=sfSpr('bootKnight',3,2,22,20,()=>{ const s=ctx, g=MP2.g(); ctx=g; try{ drawKnight(0,0); }catch(e){} ctx=s; }); MP2.set(ctx); tbPut(K,x+8,Y+5);
+      btText(r.name.toUpperCase().slice(0,10),x+33,Y+12,8,'#2a2018','left',0); btText('Level '+r.level,x+33,Y+21,5.5,'#5a4a38','left',0); btText(r.towns+'/10 towns',x+w-(r.won?18:7),Y+11,5.5,'#2f6a4a','right',0); btText(fmtPlay(r.playMs).toLowerCase(),x+w-7,Y+21,5.5,'#5a4a38','right',0);
+      if(r.won){ const a=x+w-11.5, b=Y+7.5; Q([[a-4.6,b+3.6],[a-4.6,b-2.6],[a-2.2,b],[a,b-4],[a+2.2,b],[a+4.6,b-2.6],[a+4.6,b+3.6]],'#7a5010'); Q([[a-3.8,b+2.8],[a-3.8,b-1],[a-2,b+.8],[a,b-2.6],[a+2,b+.8],[a+3.8,b-1],[a+3.8,b+2.8]],'#f0b840'); } }   // a crown for the one who finished
+    else { P(x+5,Y+3,22,20,'#a8a4b0'); btText('+',x+16.5,Y+18,10,'#5a5670','center',0); btText('New game',x+33,Y+17,7,'#5a5670','left',0); } });
+  btText(IS_TOUCH?'tap a knight, tap again to play':'\u25b2\u25bc choose \u00b7 A confirm \u00b7 B back',W/2,S.y+S.h+9,5,'#e8e2f4'); btFoot(W/2); ctx.textAlign='left'; }
+// ── 👑 THE LAST HALL, live: painted once for each of its faces, and the next face made ready while he fights ──
+const ABW={ jobs:{}, size:'', cur:null, turn:null }, AB_UP=96;
+const abLook=()=>abaddon.victory?'won':abaddon.who==='pretender'?'pr':'ab'+Math.max(0,Math.min(2,abaddon.phase|0));
+function abJob(k){ const ox=Math.max(0,Math.round((VW-ABADDON_W*TILE)/2)), W=VW, H=AB_UP+ABADDON_H*TILE+Math.max(130,VH-ABADDON_H*TILE), sz=W+'x'+H; if(ABW.size!==sz){ ABW.size=sz; ABW.jobs={}; } return ABW.jobs[k]||(ABW.jobs[k]=easel(W,H,0,()=>THR.room(W,H,AB_UP,k,ox))); }
+function abHole(k,x,y){ const X=x*TILE,Y=y*TILE; tbPut(sfSpr('abh'+k+x+'_'+y,8-X,8-Y,34,34,()=>THR.hole(X,Y,THR.LOOK[k],k==='pr'||k==='won'?k:'ab',x*9+y)),0,0); }
+const AB_PIL=[[2,3,30],[12,3,24],[2,7,20],[12,7,31]];
+function abPillar(k,i){ const [x,y,h]=AB_PIL[i], X=x*TILE, Y=y*TILE; tbPut(sfSpr('abp'+k+i,8-X,38-Y,34,58,()=>THR.pillar(X,Y,THR.LOOK[k],k==='pr'||k==='won'?k:'ab',h,50+i)),0,0); }
+function abFace(k,ox){ const j=abJob(k); j.work(1e9); ctx.imageSmoothingEnabled=false; ctx.drawImage(j.c,-ox,-AB_UP,j.c.width/RENDER_SCALE,j.c.height/RENDER_SCALE); const ag=abaddon.grid; if(ag&&k!=='won') for(let y=0;y<ABADDON_H;y++) for(let x=0;x<ABADDON_W;x++) if(ag[y]&&ag[y][x]===AB_CHASM) abHole(k,x,y); for(let i=0;i<4;i++) abPillar(k,i); }
+function abHall(ox){ const now=performance.now()/1000, want=abLook(); if(!ABW.cur||want==='pr'||want==='ab0'){ if(ABW.cur!==want) ABW.turn=null; ABW.cur=want; }
+  if(ABW.turn&&ABW.turn.to!==want){ ABW.cur=ABW.turn.to; ABW.turn=null; } if(ABW.cur!==want&&!ABW.turn&&abJob(want).work(want==='won'?14:7)) ABW.turn={to:want,t0:now,x:abaddon.x+8,y:abaddon.y+8};
+  abFace(ABW.cur,ox); const nx={ab0:'ab1',ab1:'ab2',ab2:'won'}[want]; if(nx&&!ABW.turn&&ABW.cur===want) abJob(nx).work(3);
+  if(ABW.turn){ const T=ABW.turn, t=(now-T.t0)/(T.to==='won'?2.2:1.1), r=Math.max(0,t)*(.35+t*.65)*460; ctx.save(); ctx.beginPath(); ctx.arc(T.x,T.y,r,0,7); ctx.clip(); abFace(T.to,ox); ctx.restore(); for(let i=0;i<46;i++){ const q=i/46*6.283+now*.3, z=r+Math.sin(i*2.3+now*5)*5; px(Math.round(T.x+Math.cos(q)*z),Math.round(T.y+Math.sin(q)*z),2,2,T.to==='won'?(i%3?'#ffe9a0':'#ffffff'):(i%3?'#ff6a2a':'#ffd070')); } if(t>=1){ ABW.cur=T.to; ABW.turn=null; } }
+  const C=THR.LOOK[ABW.cur], cx=ABADDON_W*TILE/2, rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)).join(','), F=rgb(C.fire[1]);   // what moves: the braziers’ light, and sparks (or motes) going up
+  for(const m of [-1,1]) for(const [r,a] of [[13,.09],[8,.13]]){ ctx.fillStyle='rgba('+F+','+(a*(1+.5*Math.sin(now*9+m*2+Math.sin(now*5)))).toFixed(3)+')'; ctx.beginPath(); ctx.arc(cx+m*52,-6,r,0,7); ctx.fill(); }
+  for(let i=0;i<26;i++){ const X=-ox+((i*137.3+Math.sin(now*.7+i)*9)%VW), Y=VH-48-((now*(9+i%5*3)+i*47)%(VH+30)); ctx.fillStyle='rgba('+(ABW.cur==='won'?'255,250,220':F)+','+(.28+.24*Math.sin(now*3+i)).toFixed(2)+')'; ctx.fillRect(Math.round(X*2)/2,Math.round(Y*2)/2,1,i%3?1:1.5); } }
+// a pillar he has stepped behind goes over him again, thin enough to see him through
+function abFront(){ AB_PIL.forEach(([x,y],i)=>{ const X=x*TILE,Y=y*TILE; if(player.y>=Y-2||player.y<Y-30||player.x+13<X||player.x>X+13) return; if(!abaddon.dead&&abaddon.y+8>Y&&Math.abs(abaddon.x-X)<34) return; ctx.globalAlpha=.7; abPillar(ABW.cur||'ab0',i); ctx.globalAlpha=1; }); }
 function sfxSlash(){ // metallic slash: filtered noise sweep + a falling saw "shing"
   const ac=bootAudio(); if(!ac||ac.state!=='running') return;
   const t0=ac.currentTime;
@@ -46121,11 +46270,6 @@ function sfxBlip(up){ // menu blip (up=confirm chirp, else move tick)
 }
 
 // ── helpers ──
-function bootShade(hex,f){ // darken a #rrggbb toward black by factor f (0..1 kept)
-  const n=parseInt(hex.slice(1),16);
-  const r=Math.round(((n>>16)&255)*f), g=Math.round(((n>>8)&255)*f), b=Math.round((n&255)*f);
-  return '#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1);
-}
 function bootEase(x){ x=Math.max(0,Math.min(1,x)); return 1-Math.pow(1-x,3); } // easeOutCubic
 function bootScale(){ return Math.min(VW/BOOT_W, VH/BOOT_H); }
 function bootPhase(p){ boot.fading=p; boot.fade=1; } // start a fade-out into phase p
@@ -46138,7 +46282,7 @@ function bootA(){
   if(boot.phase==='logo'){ sfxBlip(false); bootPhase('splash'); return; }
   if(boot.phase==='splash'){ sfxBlip(false); bootPhase('title'); return; }
   if(boot.phase==='title'){
-    if(boot.t<620){ boot.t=620; return; }  // still slashing → jump to settled, don't confirm yet
+    if(boot.t<BT_LAND){ boot.t=BT_LAND; return; }  // the sword still falling → jump to settled, don't confirm yet
     sfxBlip(true); bootPhase('select'); return;
   }
   if(boot.phase==='select'){
@@ -46170,20 +46314,17 @@ function bootTap(clientX, clientY){
   bootAudio();
   const r=cv.getBoundingClientRect();
   const cx=(clientX-r.left)*VW/r.width, cy=(clientY-r.top)*VH/r.height;
-  const s=bootScale(), ox=(VW-BOOT_W*s)/2, oy=(VH-BOOT_H*s)/2;
-  const gx=(cx-ox)/s, gy=(cy-oy)/s;   // tap in 240×160 GBA space
   if(boot.phase!=='select'){ bootA(); return; }
   // select screen: tap a slot card — first tap moves the cursor, tap again confirms
   for(let i=0;i<SLOTS;i++){
-    const y0=BOOT_SEL_Y0+i*BOOT_SEL_H;
-    if(gx>=16&&gx<=BOOT_W-16&&gy>=y0&&gy<=y0+BOOT_SEL_H-4){
+    const S=btSel(), y0=S.y+i*BT_ROW;
+    if(cx>=S.x-4&&cx<=S.x+S.w+4&&cy>=y0-1&&cy<y0+BT_ROW-1){
       if(boot.cursor===i) bootA();
       else { boot.cursor=i; sfxBlip(false); }
       return;
     }
   }
 }
-const BOOT_SEL_Y0=52, BOOT_SEL_H=30;
 
 // ── finish: hand off to the real game ──
 function bootFinish(){
@@ -46208,13 +46349,14 @@ function bootFinish(){
 
 // ── tick ──
 function bootTick(dt){
+  if((boot.phase==='logo'&&boot.t>120)||boot.phase==='splash') btScene(7);   // the picture is painted behind the cards
   boot.t+=dt;
   if(boot.fading){
     boot.fade-=dt/300;
     if(boot.fade<=0){
       const p=boot.fading; boot.fading=null; boot.fade=0; boot.fin=1;
       if(p==='out'){ bootFinish(); return; }
-      boot.phase=p; boot.t=0; boot.slashed=false; boot.confirmed=false;
+      boot.phase=p; boot.t=0; boot.slashed=false; boot.confirmed=false; boot.infos=null;
       if(p==='select') boot.cursor=Math.min(SLOTS-1, Math.max(0, activeSlot-1));
     }
     return;
@@ -46223,7 +46365,8 @@ function bootTick(dt){
   // logo card -> "kspearproductions presents" -> title
   if(boot.phase==='logo' && boot.t>=2000) bootPhase('splash');
   if(boot.phase==='splash' && boot.t>=1900) bootPhase('title');
-  if(boot.phase==='title' && !boot.slashed && boot.t>=90){ boot.slashed=true; sfxSlash(); }
+  if(boot.phase==='title' && !boot.slashed && boot.t>=BT_LAND-210)   // the ring begins as it falls, as it always did a breath before the flash
+   { boot.slashed=true; sfxSlash(); }
 }
 
 // ── drawing ──
@@ -46267,235 +46410,18 @@ function drawBootSplash(){
   ctx.fillText('presents', BOOT_W/2, BOOT_H/2+14);
   ctx.restore(); ctx.textBaseline='alphabetic';
 }
-function drawBootVillage(bx,by,sway){ // the valley village — Homestead thatch palette (continuity)
-  const th=(TOWN_THEMES.homestead&&TOWN_THEMES.homestead.pal)||{};
-  const WALL=th.wall||'#e6dcc6', WALLD=th.wallDark||'#b8ae98', ROOF=th.roof||'#c8a04a', ROOFL=th.roofLit||'#e0bc6a', ROOFD=th.roofDark||'#9a7a34';
-  const house=(hx,hy,w)=>{
-    px(hx,hy,w,5,WALL); px(hx+w-1,hy,1,5,WALLD);
-    px(hx-1,hy-3,w+2,3,ROOF); px(hx-1,hy-3,w+2,1,ROOFL); px(hx-1,hy-1,w+2,1,ROOFD);
-    px(hx+Math.floor(w/2)-1,hy+2,2,3,'#6a4e30');                    // door
-    px(hx+1,hy+1,1,1,'#5a7a8a');                                    // window
-  };
-  house(bx,by,8); house(bx+14,by+2,7); house(bx+27,by,8); house(bx+42,by+3,6);
-  // the village chapel — white walls, a cross on the steeple (cleansed-chapel continuity)
-  px(bx+55,by-4,7,9,'#f0ece0'); px(bx+61,by-4,1,9,'#c8c2b0');
-  px(bx+54,by-7,9,3,ROOFD); px(bx+54,by-7,9,1,ROOF);
-  px(bx+58,by-12,1,5,'#f0ece0'); px(bx+57,by-10,3,1,'#e8b93a'); px(bx+58,by-12,1,4,'#e8b93a'); // gold cross
-  px(bx+57,by+2,2,3,'#6a4e30');
-  // little swaying trees among the houses
-  for(let i=0;i<5;i++){
-    const tx=bx-8+i*16, ty=by+6, s=Math.round(Math.sin(sway+i*1.9)*1.2);
-    px(tx+2,ty-2,2,4,'#6a4e30');
-    px(tx+s,ty-8,6,5,'#4e7a4a'); px(tx+s,ty-8,6,1,'#639659'); px(tx+1+s,ty-10,4,3,'#639659');
-  }
-}
-function drawBootTree(sway){ // the great oak, bottom-left — the knight's resting place
-  const TR='#6a4e30', TRD='#4a3420', TRL='#8a6a44';
-  const L1='#3a6a3a', L2='#4e8a4a', L3='#66a85c', L4='#82c072';
-  px(24,96,10,44,TR); px(24,96,3,44,TRL); px(31,96,3,44,TRD);         // trunk
-  px(18,128,8,6,TR); px(18,128,8,2,TRL);                              // root flare left
-  px(32,130,9,5,TR); px(38,130,3,5,TRD);                              // root flare right
-  px(20,90,6,10,TR); px(34,88,6,12,TR); px(35,88,3,3,TRD);            // rising limbs
-  const s1=Math.sin(sway)*2, s2=Math.sin(sway+1.3)*1.5;               // canopy sway (two layers)
-  const blob=(cx,cy,r,c)=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(cx,cy,r,0,7); ctx.fill(); };
-  blob(30+s1*0.5,66,30,L1);  blob(6+s1,74,22,L1);  blob(58+s1,72,24,L1);
-  blob(24+s2,58,24,L2);      blob(52+s2,60,18,L2); blob(0+s2,62,16,L2);
-  blob(36+s1,52,18,L3);      blob(12+s1,54,14,L3);
-  blob(28+s2,46,12,L4);      blob(48+s2,50,9,L4);
-  // a leaf or two drifting down on the breeze
-  const lt=(sway*140)%260, lx=54+((sway*80)%30), ly=70+lt*0.5;
-  if(ly<132){ px(Math.round(lx+Math.sin(lt/14)*6), Math.round(ly), 2,1,'#82c072'); }
-}
-function drawBootChampion(t){ // the Grand Champion at rest — silver plate, golden cape, open Bible
-  // palette lifted from drawKnightBody's championRobe branch (continuity)
-  const PL='#dfe4ee', PLH='#f7f9fd', PLD='#b6bccb', OL='#3a4252';
-  const CAPE='#d8a828', CAPE_L='#f0c94a', CAPE_D='#a67e1e', RC='#c0392e';
-  const SKIN='#e0b080', SKIND='#b98a5a', HAIR='#6a4a2a', HAIRL='#8a6a3a';
-  const LEG='#2a4a8a', LEGD='#1f3a70';
-  const kx=36, ky=110;                                  // back to the trunk, facing the valley
-  const br=Math.sin(t/1500)>0.2?1:0;                    // a slow, gentle breath
-  // golden cape spread beneath him on the grass, red cross showing
-  px(kx-2,ky+14,22,3,CAPE); px(kx-2,ky+14,22,1,CAPE_L); px(kx+15,ky+15,5,2,CAPE_D);
-  px(kx+2,ky+14,2,3,RC); px(kx+1,ky+15,4,1,RC);
-  // legs stretched toward the valley, knees gently raised
-  px(kx+5,ky+10,6,3,LEG); px(kx+5,ky+10,6,1,LEGD);                                    // thigh
-  px(kx+9,ky+8,4,2,LEG); px(kx+9,ky+8,4,1,LEGD);                                      // raised knee
-  px(kx+12,ky+9,3,5,LEG); px(kx+14,ky+9,1,5,LEGD);                                    // shin
-  px(kx+14,ky+13,4,2,PLD); px(kx+14,ky+13,4,1,PL);                                    // sabatons
-  // breastplate, reclined against the bark
-  px(kx,ky+3-br,7,8+br,PL); px(kx,ky+3-br,2,8+br,PLH); px(kx+5,ky+3-br,2,8+br,PLD);
-  px(kx,ky+3-br,7,1,PLH); px(kx-1,ky+3,1,9,OL);
-  px(kx-1,ky+4,3,4,CAPE); px(kx-1,ky+4,1,4,CAPE_D); px(kx-1,ky+4,3,1,CAPE_L);         // cape over the near shoulder
-  // bare head, at ease — eyes lowered to the page
-  px(kx+1,ky-2+br,5,5,SKIN); px(kx+4,ky-2+br,2,5,SKIND);
-  px(kx,ky-3+br,6,2,HAIR); px(kx,ky-3+br,6,1,HAIRL); px(kx,ky-2+br,1,3,HAIR);
-  px(kx+4,ky+1+br,1,1,'#3a2a1a');
-  // arms reaching to the open Bible on his knees
-  px(kx+3,ky+6,2,3,PL); px(kx+3,ky+6,1,3,PLH);
-  px(kx+6,ky+6,4,3,'#f7f4ea'); px(kx+11,ky+6,4,3,'#efe9da');                          // open pages
-  px(kx+6,ky+5,4,1,'#fffdf6'); px(kx+11,ky+5,4,1,'#fffdf6');                          // page tops in the light
-  px(kx+10,ky+5,1,4,'#7a4a24');                                                       // spine
-  px(kx+7,ky+6,2,1,'#b8b0a0'); px(kx+12,ky+6,2,1,'#b8b0a0');                          // lines of scripture
-  px(kx+7,ky+7,3,1,'#b8b0a0'); px(kx+12,ky+7,3,1,'#b8b0a0');
-  px(kx+6,ky+9,9,1,'#c9a94a');                                                        // gilded page edges
-  px(kx+5,ky+8,2,2,SKIN); px(kx+14,ky+7,2,2,SKIN);                                    // hands holding it open
-  // his helm set on the grass beside him, plume stirring
-  const pw=Math.sin(t/700)>0?1:0;
-  px(kx+22,ky+11,6,4,PL); px(kx+22,ky+11,6,1,PLH); px(kx+27,ky+11,1,4,PLD);
-  px(kx+22,ky+13,6,1,'#8a94a4');                                                      // visor slit
-  px(kx+23,ky+9,4,1,'#e05a4a'); px(kx+24+pw,ky+8,2,1,'#c0392e'); px(kx+25,ky+10,2,1,'#c0392e');
-}
-function drawBootTitleScene(){
-  const t=boot.t, sway=t/900;
-  // a clear morning sky
-  const sky=ctx.createLinearGradient(0,0,0,110);
-  sky.addColorStop(0,'#6fb2e0'); sky.addColorStop(0.7,'#a8d4ee'); sky.addColorStop(1,'#d8ecf4');
-  ctx.fillStyle=sky; ctx.fillRect(0,0,BOOT_W,110);
-  // the sun, gentle glow
-  ctx.fillStyle='rgba(255,240,190,0.35)'; ctx.beginPath(); ctx.arc(206,22,16,0,7); ctx.fill();
-  ctx.fillStyle='#fff2c0'; ctx.beginPath(); ctx.arc(206,22,9,0,7); ctx.fill();
-  ctx.fillStyle='#fffbe8'; ctx.beginPath(); ctx.arc(204,20,5,0,7); ctx.fill();
-  // clouds drifting slowly on the breeze
-  ctx.fillStyle='#fbfdff';
-  const CLOUDS=[[38,6],[52,15],[30,86]];   // kept clear of the title band
-  for(let i=0;i<CLOUDS.length;i++){
-    const cw=CLOUDS[i][0], cy=CLOUDS[i][1];
-    const cx=((i*83 + t*(0.0035+i*0.0012)) % (BOOT_W+cw+40))-cw-20;
-    ctx.fillRect(cx,cy,cw,5); ctx.fillRect(cx+6,cy-3,cw-14,3); ctx.fillRect(cx+4,cy+5,cw-8,2);
-  }
-  // a far pair of birds gliding over the valley
-  for(let i=0;i<2;i++){
-    const bx2=((t*0.006)+i*70)%280-20, by2=66+i*8+Math.sin(t/500+i)*2, w=Math.sin(t/160+i*2)>0?1:0;
-    px(Math.round(bx2),Math.round(by2),2,1,'#4a5a6a'); px(Math.round(bx2)+2,Math.round(by2)-w,2,1,'#4a5a6a');
-  }
-  // far hills, then the valley floor
-  ctx.fillStyle='#9cc48e'; ctx.beginPath();
-  ctx.moveTo(0,104); ctx.quadraticCurveTo(60,92,130,102); ctx.quadraticCurveTo(190,110,240,98);
-  ctx.lineTo(240,160); ctx.lineTo(0,160); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#8ab87c'; ctx.fillRect(0,112,BOOT_W,48);
-  // hedgerow field lines give the valley its patchwork
-  ctx.fillStyle='rgba(90,140,80,0.5)';
-  ctx.fillRect(120,116,90,1); ctx.fillRect(150,124,80,1); ctx.fillRect(112,131,60,1);
-  drawBootVillage(122,118,sway);
-  // the foreground hill he rests on
-  ctx.fillStyle='#6aa85c'; ctx.beginPath();
-  ctx.moveTo(0,120); ctx.quadraticCurveTo(50,100,105,126); ctx.quadraticCurveTo(130,138,150,160);
-  ctx.lineTo(0,160); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#7cbc6a'; ctx.beginPath();
-  ctx.moveTo(0,124); ctx.quadraticCurveTo(50,104,100,130); ctx.lineTo(70,160); ctx.lineTo(0,160);
-  ctx.closePath(); ctx.fill();
-  drawBootTree(sway);
-  drawBootChampion(t);
-  // grass tufts + wildflowers on the hillside
-  const gr=[[8,126],[58,120],[76,128],[92,136],[40,132],[66,142],[16,140]];
-  for(let i=0;i<gr.length;i++){ const b=Math.round(Math.sin(sway*2+i)*1);
-    px(gr[i][0]+b,gr[i][1]-2,1,2,'#4e8a4a'); px(gr[i][0]+2,gr[i][1]-3,1,3,'#4e8a4a'); px(gr[i][0]+4-b,gr[i][1]-2,1,2,'#4e8a4a'); }
-  px(84,124,1,1,'#e86a8a'); px(96,132,1,1,'#f0f0f8'); px(52,128,1,1,'#f2c14e'); px(30,142,1,1,'#e86a8a');
-}
-function drawBootSword(t){
-  // sword pierces left→right along y=64, overshoots, settles centered — the knight's own steel
-  const BLADE='#e8e8f0', BLADE_HI='#ffffff', BLADE_D='#9aa2b2', GUARD='#d8b24a', GUARD_D='#a8842a', GRIP='#7a4a24', POMMEL='#c9a94a';
-  const dur=560, k=bootEase(t/dur);
-  const over=t<dur ? Math.sin(Math.min(1,t/dur)*Math.PI)*10 : 0;
-  const sx=-140 + k*(BOOT_W/2-70+140) + over;   // pommel x; settles so the 140px sword centers
-  const y=64;
-  if(t<dur){ // motion streak behind the tip
-    const g=ctx.createLinearGradient(sx-70,0,sx+140,0);
-    g.addColorStop(0,'rgba(232,232,240,0)'); g.addColorStop(1,'rgba(232,232,240,0.35)');
-    ctx.fillStyle=g; ctx.fillRect(Math.max(0,sx-70),y-1,140+70,3);
-  }
-  px(sx,y-2,4,5,POMMEL);                       // pommel
-  px(sx+4,y-1,12,3,GRIP);                      // grip
-  px(sx+16,y-5,4,11,GUARD); px(sx+16,y+4,4,2,GUARD_D);   // crossguard
-  px(sx+20,y-2,112,5,BLADE);                   // blade
-  px(sx+20,y-2,112,1,BLADE_HI);
-  px(sx+20,y+2,112,1,BLADE_D);
-  px(sx+132,y-2,5,2,BLADE); px(sx+132,y,5,2,BLADE);      // tip taper
-  px(sx+137,y-1,3,3,BLADE_HI);
-  // impact flash as the blade crosses center
-  if(t>300&&t<390){ ctx.fillStyle='rgba(255,255,255,'+(0.85*(1-(t-300)/90))+')'; ctx.fillRect(0,0,BOOT_W,BOOT_H); }
-}
-function bootOutlineText(txt,x,y,fill,outline){
-  ctx.fillStyle=outline;
-  ctx.fillText(txt,x-1,y); ctx.fillText(txt,x+1,y); ctx.fillText(txt,x,y-1); ctx.fillText(txt,x,y+1);
-  ctx.fillText(txt,x+2,y+2);   // deeper corner shadow keeps the GBA weight
-  ctx.fillStyle=fill; ctx.fillText(txt,x,y);
-}
-function drawBootTitleText(t){
-  const k1=bootEase((t-360)/420);   // LAST KNIGHT slams in from the right as the sword passes
-  const k2=bootEase((t-620)/360);   // KINGDOM'S settles in above
-  ctx.textAlign='center';
-  if(k2>0){
-    ctx.globalAlpha=k2; ctx.font='8px "Press Start 2P"';
-    bootOutlineText("KINGDOM'S", BOOT_W/2, 34+(1-k2)*-10, '#f2c14e', '#3a2a10');
-  }
-  if(k1>0){
-    const x=BOOT_W/2+(1-k1)*160;
-    ctx.globalAlpha=k1; ctx.font='16px "Press Start 2P"';
-    bootOutlineText('LAST KNIGHT', x, 56, '#f7f9fd', '#141c2e');
-  }
-  ctx.globalAlpha=1;
-  if(t>1150){
-    if(Math.floor(t/480)%2===0){
-      ctx.font='8px "Press Start 2P"';
-      bootOutlineText('PRESS \u24b6', BOOT_W/2, 148, '#ffe9c0', '#1c2e1a');
-    }
-    ctx.font='5px "Press Start 2P"'; ctx.fillStyle='#2e4a2c';
-    ctx.fillText('\u00a9 2026 kspearproductions', BOOT_W/2, 157);
-    // ── BUILD TAG ── so a stale cached copy can be told from a fresh one at a
-    // glance. Twenty-odd builds went out in one day and 'it didn't fix it' was
-    // indistinguishable from 'you are running yesterday's file'.
-    ctx.fillStyle='#4a4458'; ctx.font='5px monospace';
-    ctx.fillText('build '+BUILD_TAG, BOOT_W/2, 150);
-  }
-  ctx.textAlign='left';
-}
-function drawBootSelect(){
-  drawBootTitleScene();
-  ctx.fillStyle='rgba(8,5,16,0.72)'; ctx.fillRect(0,0,BOOT_W,BOOT_H);   // dim the scene behind the panel
-  ctx.textAlign='center';
-  ctx.fillStyle='#f2c14e'; ctx.font='9px "Press Start 2P"';
-  ctx.fillText('CHOOSE YOUR KNIGHT', BOOT_W/2, 30);
-  for(let i=0;i<SLOTS;i++){
-    const y0=BOOT_SEL_Y0+i*BOOT_SEL_H, cur=i===boot.cursor, inf=slotInfo(i+1);
-    ctx.fillStyle=cur?'rgba(60,40,90,0.9)':'rgba(24,18,40,0.9)';
-    ctx.fillRect(16,y0,BOOT_W-32,BOOT_SEL_H-6);
-    ctx.strokeStyle=cur?'#e94560':'#4a3e66'; ctx.lineWidth=2;
-    ctx.strokeRect(17,y0+1,BOOT_W-34,BOOT_SEL_H-8);
-    ctx.textAlign='left';
-    if(cur){ ctx.fillStyle='#ffe9c0'; ctx.font='8px "Press Start 2P"'; ctx.fillText('\u25b6', 22, y0+15); }
-    if(inf){
-      ctx.fillStyle=cur?'#eef0f4':'#b8aed0'; ctx.font='7px "Press Start 2P"';
-      ctx.fillText(`SLOT ${i+1}  ${inf.name.toUpperCase().slice(0,10)}`, 34, y0+11);
-      ctx.fillStyle=cur?'#8fd692':'#6a8a6e'; ctx.font='6px "Press Start 2P"';
-      ctx.fillText(`LV ${inf.level} \u00b7 ${inf.towns}/10${inf.won?' \u00b7 \ud83d\udc51':''} \u00b7 \u23f1${fmtPlay(inf.playMs)}`, 34, y0+20);
-    } else {
-      ctx.fillStyle=cur?'#c7a6ff':'#7a6a9a'; ctx.font='7px "Press Start 2P"';
-      ctx.fillText(`SLOT ${i+1}  \u2014 NEW GAME \u2014`, 34, y0+15);
-    }
-    ctx.textAlign='center';
-  }
-  ctx.fillStyle='#7a6a9a'; ctx.font='6px "Press Start 2P"';
-  ctx.fillText('\u25b2\u25bc choose \u00b7 \u24b6 confirm \u00b7 \u24b7 back', BOOT_W/2, 150);
-  ctx.textAlign='left';
-}
 function drawBoot(){
   ctx.setTransform(RENDER_SCALE,0,0,RENDER_SCALE,0,0);
-  ctx.fillStyle='#05030a'; ctx.fillRect(0,0,VW,VH);    // letterbox bed
-  const s=bootScale();
-  ctx.save();
-  ctx.translate(Math.round((VW-BOOT_W*s)/2), Math.round((VH-BOOT_H*s)/2));
-  ctx.scale(s,s);
-  ctx.beginPath(); ctx.rect(0,0,BOOT_W,BOOT_H); ctx.clip();
-  ctx.fillStyle='#0d0208'; ctx.fillRect(0,0,BOOT_W,BOOT_H);
-  if(boot.phase==='logo') drawBootLogo();
-  if(boot.phase==='splash') drawBootSplash();
-  else if(boot.phase==='title'){ drawBootTitleScene(); drawBootSword(boot.t); drawBootTitleText(boot.t); }
+  const card=boot.phase==='logo'||boot.phase==='splash';
+  if(card){ ctx.fillStyle='#0d0208'; ctx.fillRect(0,0,VW,VH); const s=bootScale();
+    ctx.save(); ctx.translate(Math.round((VW-BOOT_W*s)/2), Math.round((VH-BOOT_H*s)/2)); ctx.scale(s,s);
+    if(boot.phase==='logo') drawBootLogo(); else drawBootSplash();
+    ctx.restore(); }
+  else if(boot.phase==='title') drawBootTitle();
   else if(boot.phase==='select') drawBootSelect();
   const veil=Math.max(boot.fading!==null?1-boot.fade:0, boot.fin);
-  if(veil>0){ ctx.fillStyle='rgba(5,3,10,'+veil.toFixed(3)+')'; ctx.fillRect(0,0,BOOT_W,BOOT_H); }
-  ctx.restore();
-  drawBootScanlines();
+  if(veil>0){ ctx.fillStyle='rgba(5,3,10,'+veil.toFixed(3)+')'; ctx.fillRect(0,0,VW,VH); }
+  if(card) drawBootScanlines();
   ctx.globalAlpha=1;
 }
 // boot-only canvas taps (advance / choose a slot) — gameplay taps are untouched
