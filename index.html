@@ -44636,6 +44636,9 @@ Object.assign(RY_SK,{ pale:['#c8c4d4','#e4e0ec','#9892a8'], ivory:['#eec8a0','#f
 // cloth and hair: [colour, light, dark]
 const FK_H={ red:['#a84a24','#d4743e','#70301a'], auburn:['#7a3a22','#a45a36','#4c2214'], brown:['#5e3c22','#86592f','#3a2412'], black:['#28202a','#4c4250','#15101a'], blond:['#d8a848','#f6d884','#a07828'], white:['#ece8de','#ffffff','#b8b2a4'], grey:['#a09c98','#c8c4c0','#6e6a68'], sandy:['#b88a50','#dcb478','#84602f'] };
 const FK={
+ // in the Deep
+ zebulun:{ n:'Zebulun the pearl-diver', sk:'tan', h:'white', hs:'bald', beard:3, old:1, bare:1, eye:'#2a6a7a', c:['#3a8a98','#68bcc4','#245a66'], t:'#e0c078', sash:'#e0c078', leg:['#2c5a68','#1c3c48'], prop:'basket', bg:'sea' },
+ tirzah:{ n:'Tirzah, keeper of the records', F:1, sk:'sun', h:'black', hs:'long', gown:1, eye:'#3a4a6a', c:['#2a6a7a','#4c9cac','#184450'], t:'#e8e6e0', sash:'#d8b050', hat:'kerchief', hc:['#dfe6ea','#ffffff','#a0b0bc'], prop:'books', bg:'library' },
  // Highmeadow
  abigail:{ n:'Abigail the shepherdess', F:1, sk:'ruddy', h:'red', hs:'braid', eye:'#4a8a4a', c:['#5a8a50','#84b474','#3a6036'], t:'#e8dcc0', sh:['#f0e8d8','#ffffff','#c4b89c'], hat:'kerchief', hc:['#e8dcc0','#fff8e8','#b8a888'], prop:'lamb', bg:'meadow' },
  amos:{ n:'Amos the woodcutter', sk:'trk', h:'brown', hs:'short', beard:3, eye:'#4a3420', c:['#a83428','#d45a44','#701c18'], t:'#701c18', plaid:1, leg:['#4a4a5a','#30303e'], sus:'#5a3820', prop:'axe', big:1, bg:'meadow' },
@@ -46028,7 +46031,7 @@ function fkKeeperHere(){ if(place.kind!=='interior'||place.id==='ih_keep') retur
   const sg=strangerTalk; strangerTalk=function(){ const h=banner.innerHTML, r=sg.apply(this,arguments); if(place.kind==='interior'&&FK_INN[place.id]&&banner.innerHTML!==h&&!dialogue.open) fkFront('stranger'); return r; };
   const go=startTourney; startTourney=function(keep,mode){ const shut=!hunt.done, r=go.apply(this,arguments), k='m_'+String(keep).slice(0,2)+'_'+mode; if(shut&&place.kind==='overworld'&&FK[k]) fkFront(k); return r; }; }
 
-const BUILD_TAG = '2026-12-24-g23'; // the knight at rest across the whole screen, the sword come down for the I, and the last hall (_legacy: '2026-12-24-g22') // lists that fit the screen, a sea without a stripe, ink that reads on parchment (_legacy: '2026-12-24-g21') // inside Mistral: the hall of the shepherd-kings and five chapels of their own (_legacy: '2026-12-24-g20') // inside Sunfall: lighthouses, cathedral, houses, and four bells to ring (_legacy: '2026-12-24-g19') // Sunfall redrawn, the straight way home, and things to do on the long road (_legacy: '2026-12-24-g18') // Mistral redrawn, fold by fold; the King of the Shadows; five shepherds (_legacy: '2026-12-24-g17b') // Tabor’s ground stays on Tabor (_legacy: '2026-12-24-g17') // Mount Tabor redrawn, frozen and thawed, with ladders (_legacy: '2026-12-23-g16') // the last of them: Ashfield, Stormgate, Shadowmere and the isles (_legacy: '2026-12-23-g15') // forest, desert and mountain (_legacy: '2026-12-23-g14') // farm, forge and sea, and the Old Mule (_legacy: '2026-12-23-g13') // behind nineteen doors (_legacy: '2026-12-23-g12') // the nine inns (_legacy: '2026-12-23-g11') // the counters, the four merchants and the lists (_legacy: '2026-12-23-g10') // the folk of the Reach and the school (_legacy: '2026-12-23-g9') // the Spear of Phineas (_legacy: '2026-12-23-g8') // Old Man Mario after the friend he is based on (_legacy: '2026-12-23-g7') // the Northern Reach and the Tower School (_legacy: '2026-12-23-g6') // the King's Bridge; Ashfield's cart out of the rock (_legacy: '2026-12-22-g5') // the trade wagons and their donkeys, the corral horses, hens, ducks, goats, camels, gulls, ravens and crabs redrawn (_legacy: '2026-12-22-g4') // the ten companions, Dylan, Ethan and Ranger Cody redrawn after their newest 3D selves (_legacy: '2026-12-22-pen') // the lost sheep you bring home stay in their pens (_legacy: '2026-12-22-g3') // the shepherds and their flocks, the winter wolves, the Old Mule, and Robby, Cheyenne and Benji redrawn after their newest 3D selves (_legacy: '2026-12-22-g2') // the keeps, the chapels, the generals and the fallen knights redrawn after their newest 3D selves; King Karl’s crown and Madison’s gold bodice put right (_legacy: '2026-12-22-kn') // the knight after his 3D self: great helm, swept plume, mantle and cape edged in gold, the shield of the tree and the crown, on his back until there is a fight (_legacy: '2026-12-22-ry') // the royal household and the family after their 3D selves, one Madison in every scene (_legacy: '2026-12-22-tr') // the Trapper’s and the Charcoal-Burner’s treehouses have rooms of their own, round, the trunk up through the floor (_legacy: '2026-12-22-tt') // Thornwood rebuilt in the treetops: five giants, decks, rope bridges, ladders and the great stair to climb and walk; the chapel and four homes up there, two of them new; two lookouts with a verse apiece (_legacy: '2026-12-22-rc') // the release check, the story played from the first page to the credits: the King of the Shadows no longer freezes the game; a bumped enemy no longer bounces through walls; a save made indoors wakes where it was made; Ⓐ is a blow, not a chat, with a demon in front (_legacy: '2026-12-22-vl') // the Pretender King one armoured goldfish at Hellgate and Sunfall, Abaddon in three finished forms, their talking portraits and the wolf’s (_legacy: '2026-12-22-mg') // the surf, Block Fall, the card table and the pet tournament redrawn (_legacy: '2026-12-22-bs') // the ten guardians each in a body of its own, raising arm or blade as it winds up (_legacy: '2026-12-22-ca') // a demon for every land, by day and by night, and the townsfolk redrawn (_legacy: '2026-12-22-lf') // Lumenfire, Zak’s own table game, played in the pavilion at Stormgate against the Squire, the Knight and the Master (_legacy: '2026-12-22-sp') // Stormgate’s empty plots filled: the Garden of Ten Lamps, the Rose Cloister, the Lumenfire Pavilion, the Harbour Market, the pets’ green (_legacy: '2026-12-22-sn') // ten sanctuaries repainted: a tall east wall and a great window for each town’s teaching, the view rising to it (_legacy: '2026-12-22-kp') // Ironhold Keep repainted, hall and barracks: a three-tile wall with its window and hangings, the long table laid, the armoury, the sparring ring, a bunk for each knight (_legacy: '2026-12-22-if') // nine inns, each painted for its town, their lights hung from the beam; the Forest of Disillusionment revamped (three woods, streams crossed on logs, twelve landmarks to read, dark and arched from outside) (_legacy: '2026-12-21-tb') // Tobias’s Cottage, both floors, repainted; the lyre pose redrawn and animated; a campfire can be put out (Ⓑ at it, or the Gear tab) (_legacy: '2026-12-21-hm') // every village home painted for its town (17 rooms, floor plans unchanged); indoor tables no longer drawn as a field gate, bookshelves no longer empty (_legacy: '2026-12-21-sh') // Shadowmere: the Watchers’ Barrow on its islet (the new way into the chapel; its doors barred till cleansed), the Watcher’s Cabin redrawn, Gloomfin and Dawnfin in the mere, reeds, the fen and road lanterns outside the walls (_legacy: '2026-12-19-ly') // the lyre (Gear › Play: sit, ⬆➡⬇⬅ strum C F G Am, Ⓑ stops) and campfires (Gear › Build; Ⓐ at one to sit, rest and play) — nothing saved (_legacy: '2026-12-19-hg') // Hellgate: corner towers, buttresses, the Great Gate’s arch, the pilgrims’ ossuary (the new way into the cathedral; its doors chained till cleansed; no planks, it carries its own chains), the pilgrims’ wall, cairns on the Doomway, seams of fire in the ash (_legacy: '2026-12-19-ab') // bigger A/B/potion buttons on phones (≈64px on an iPhone mini, with a margin of touch round each); pinch and double-tap zoom blocked on the play area (_legacy: '2026-12-18-sg')  // 👑 Stormgate, the capital, finished as in the 3D game: round towers with blue cone roofs and the King's banners on the wall's corners and flanks, a great gatehouse of twin drum towers over the harbour stair and smaller ones over the north gates, pennants across the royal way; beside King Karl's keep the stair down into the royal crypt behind its iron gate — the way into the bound cathedral (its doors barred until the general is freed) — and the Guard of the Royal Crypt, who hears thunder under the floor at night (_legacy: '2026-12-18-af') · 🔥 Ashfield, the town that burned, from the 3D game: the old bell tower, a burnt shell in the west quarter you can climb by its outside stair (Isaiah 61:3 at the top); the churchyard by the chapel and a cellar door half-sunk in ash — the way into the bound chapel (its doors barred until the general is freed); once the chapel is clean the town rebuilds — a new house going up in scaffolding, a treadwheel crane, a saw-pit and timber, the rubble round the walls turned to grain and poppies, a windmill by a granary, reapers in the fields (_legacy: '2026-12-18-cp') · 🏔 Crystalpeak, the mountain hold from the 3D game: a granite spur on the plateau with the snowmelt falls pouring over a cave mouth into a plunge pool — behind the water, the way into the bound chapel (its doors barred until the general is freed); the basket lift riding the west cliff; a beacon and a spyglass on the summit lookout; a granite arcade round the hot spring; crystal lamps along the path from the stair (_legacy: '2026-12-18-dh') · 🏜 Dusthaven, the caravan town from the 3D game: two new adobe houses of two storeys south of the square (wind-catchers, a ladder, rugs airing on the roof), an arch over the south road between them and a plank bridge roof to roof, striped souk cloths over the market streets, the caravanserai's camel yard by the east wall, tall date palms and reeds round the oasis, and the old town well by the Caravan Bazaar, run dry, a rope ladder down it — the way into the bound chapel (its doors barred until the general is freed) (_legacy: '2026-12-18-tw') · 🌲 Thornwood in the trees, after the 3D game: the four avenues of old posts beside the village are giant trees now — decks with little treehouses, lanterns, rope bridges slung overhead; the great tree in the square has a deck round its trunk you can climb to (Ⓐ at its ladder; Psalm 1:3 carved there); the Old Stones stand in their ring round a sunken well in the deep wood north-west of the village — the way into the bound chapel (its doors barred until the general is freed); a lumber yard south of the gate; ferns, moss and leaf-litter on the forest floor (_legacy: '2026-12-18-sm') · ⚓ Saltmere, the port from the 3D game: ships from far lands — the carrack of Tarshish at the east pier, the junk of Sinim and the dhow of Sheba at anchor, the longship of the North Isles off the west shore — and their four merchants ashore (Hiram, Lien, Yusra and Torvald, each with a word about home and the Scriptures); a treadwheel crane with foreign cargo, a boatyard with a half-built hull on its slipway, a smokehouse and drying racks, the fishing fleet bobbing at the west pier; the sea-stair below the churchyard is the way into the bound chapel (its doors barred until the general is freed) (_legacy: '2026-12-18-ih') · ⛏ Ironhold, the mining town from the 3D game: a knoll of rock in the north-east with the old adit cut into it — now the way into the bound chapel (its doors barred until the general is freed), its rails out to an ore cart; a headframe wheel turning over the shaft; a smelter with a waterwheel on a flume from a spring in the rock; round towers with cone roofs on the corners, a portcullis gatehouse over the south stair, sharpened stakes along the south wall; the chapel moved down the east side so the mine doesn't crowd it; 🧱 the side walls stand as tall as the north wall, so the back wall no longer looks to stand in front of them; a save made where something now stands loads beside it (_legacy: '2026-12-18-wt') · 🌊 soft waterlines: every river, lake and pond in the open country meets its bank along a wandering curve — a line of foam, a band of shallows, a wet bank — not a staircase of squares (the towns keep their own quays); 🐟 River Trout in Hearthvale's mill stream and pond (worth 9g; Robby counts them) (_legacy: '2026-12-18-hv') · 🏡 Hearthvale's vale, from the 3D game: a log palisade and timbered gatehouse, a watchtower you can climb (Ⓐ at its ladder; a verse cut in the rail), a mill stream of real water down the east side into a mill pond — fish it from the banks, cross it at two footbridges — and the sawmill's wheel turning in the current; washing on the line, woodpiles, a hen house, goats on the downs; ⚰ the chapel's doors are barred until Aiden is freed — the crypt on its east side is the way in (_legacy: '2026-12-18-se') · 🌾 smooth ground: grass meets sand, ash, snow and bog along a curve with a grass lip, not 4-px steps; ✦ Abaddon's barriers drawn as one soft, breathing veil (the same tiles blocked) (_legacy: '2026-10-24-gk') · 📜 Old Man Mario, from the 3D game: his hut at the wood's edge on the east side of the Homestead, fourteen Greek lessons (the alphabet to John 1:1–5 and the Lord's Prayer), practice for gold, thirteen old leaves of Scripture to find and read word by word (Hearthvale's chapel door, Eldan, the old monk, a lectern in every cleansed sanctuary), his story told a lesson at a time and a last scene when every leaf is read; the boot logo re-encoded smaller to make room on the phone (_legacy: '2026-10-24-gp') · 🎮 controllers: ☰ System → 🎮 Controller — Xbox and GameCube layouts, two Super Nintendo layouts (A & B as printed, or the sword on B), or any button changed, two per action; the left stick moves too; a pad's buttons arrive as the keys the game already knows, so it works on every screen (_legacy: '2026-10-23-bt') · ⛵ the boat stays where you left it: the save remembers where she is tied up (or that you were aboard — she waits on the water and you stand on the nearest shore); an older save on an island with no town drifts her to the nearest shore you can walk to (_legacy: '2026-10-14-dr') · 🚪 no more stuck in Tobias's doorway: walking out before the lessons steps you back into the room before he calls you back (it used to repeat every frame while you stood on the door) (_legacy: '2026-10-13-mz') · 🧭 every chapel maze can be walked: Hellgate's first maze was cut in two on every visit (its stair out of reach), and small pockets were sealed off in Ironhold, Crystalpeak and Stormgate — the cut-off parts are joined back through the fewest walls · ⚡ Ruth's hall: your own sword no longer cuts down her people, they come back with the hall after a fall, with none left the bolts come for you so the blade can still be charged, and a second more warning before each strike (_legacy: '2026-10-09-gl2') · 📜 the library's wares can be tapped on a phone: tap to choose, tap again to buy (the rows had no tap target) (_legacy: '2026-10-09-gl') · 🛡 worn gear shows on the knight, his own sprite recoloured part by part: the helm, the shoulders and belt (breastplate), the legs and the shield (on his arm and brought round on guard); story liveries still win · 🔥 the seat by the fire: he sits in the chapel library's chair, facing you, his strength coming back over 3½ seconds, and cannot walk, swing, guard or drink until he rises on his own (_legacy: '2026-10-09-rw') · 🏹 ranged weapons in the weapon slot, unlimited shots: the Shepherd's Sling (village shops), the Hunting Bow (Thornwood), the Throwing Axes (Dusthaven, thrown hard), the Crossbow (Ashfield and Hellgate, a bolt through three); each held in his left hand at rest and as he looses; the Prophetic Bow now draws like the hunting bow, gold-tipped, its arrows gold and trailing light (_legacy: '2026-10-09-ch') · 📦 set chapel chests: no more dice — every chest holds what its chapel's table says: the Short Sword in Hearthvale's first chest, Healing Potions (and later Reuben's brews) in every chapel, a piece of armour for each tier, and more gold the deeper you go (_legacy: '2026-10-09-pr') · ⌨ a keyboard controls map (☰ System → ⌨ Keyboard Controls: every key shown, two per action, change any of them, saved per computer; a one-time hint names the potion key) · 🛡 five gear slots — weapon, shield, helm, breastplate, legs — each old suit split into its pieces and sold apart, Ⓐ to wear or take off; ✝ the Armor of God, one piece from each late chapel named for its general, all five worn: "Stand firm" · 🧪 potions and tonics (Greater Healing, the Elixir of Renewal, Might, Ironbark, Swiftfoot, Eagle-Eye) and Reuben's Murky Flask, a quick slot (☰ Items ★, or R on a keyboard); 🍶 Reuben the wandering merchant camps by a cleansed village and moves on, and the inns know where (_legacy: '2026-10-09-bf') · ⚖ every boss fought by a bot: a boss's point-blank burst now lands once (standing inside a boss took a whole bar in one frame, Abaddon too); the warded Pretender King mends half as fast and never more than a tenth past where his knights were called (_legacy: '2026-10-09-rf') · 🌱 the Root Fiend can be beaten: each root heals it far less, they come more slowly and three at most, and cutting one holds the next off (_legacy: '2026-10-08-hb') · 👑 boss health bars like the knight's: green → yellow → red, the numbers on the bar, a pale chunk after each blow, a shake (Abaddon, the Pretender ×2, the King of the Shadows) (_legacy: '2026-10-08-hp') · ❤ a clearer health bar: longer, green → yellow → red, the numbers under it, a pale chunk for what a blow took, a shake when struck, a pulse and a red screen edge when low; 🔤 the canvas labels and race captions a size up, the pixel font preloaded; Squire Matthew moves on with the story; Aldric says "my child" (_legacy: '2026-10-08-tx') · 🔤 the text pass: every overlay's text scales with the screen (and ☰ System → Text Size); 📜 the story in order: lines that came too soon or went stale now follow the story, Abaddon is not re-fought (or un-won by dying), the knighting and the wedding staged true, the wedding verse Ecclesiastes 4:12, the generals' pronouns, no shared names (_legacy: '2026-10-07-si') · 🛒🍺 the shops and inns made grand: five shop halls (general store, forge, fish market, capital market, bazaar) and a two-storey inn with each town's sign over the hearth, all painted whole; the phone copy now shortens local names, proven the same program by scope (_legacy: '2026-10-07-ks') · 🛏 the homestead indoors: the knight's suite (library, fireplace, four-poster, wardrobe glass) with a walkout balcony over the farm, made over for Madison after the wedding and her place on the balcony; the family hall, the children's floor and the barn painted whole; Madison redrawn (dirty-blonde hair, four facings); the Old Mule drawn as a mule; one Sir Aldric after the wedding (_legacy: '2026-10-07-ty') · 🏇 the Tilting Yard: Stormgate's lists on the meadow under the north wall — grandstand, tilt, pavilions, racks and banners; two new north gates down from the city; Stormgate's marshals at its rail (_legacy: '2026-10-07-tk') · ⚔ tourney clean-up: you ride the joust yourself and the calls fade up in the sky; the knight seen from behind, turned square to his man, with forehand, backhand, guard, Ground Pound and hurt frames; a VICTORY / DEFEAT card that a mashed Ⓐ can't skip (_legacy: '2026-10-07-tj') · ⚔ the knight tourneys from behind the knight: circle the champion in duels, roam the melee, his combo and Ground Pound, read the wind-up and parry; 🐎 the joust (its own contest and the Grand Tournament's first bout); no potions (_legacy: '2026-10-07-sc') · 🐎 the tourney's horse race is a steeplechase from behind your mount: your own steed in its pet looks or a tourney horse, four courses through the towns' country, timed jumps, urging on the stride, stamina and drafting against fair rivals; per-course records (_legacy: '2026-10-06-br3') · 🏁 all five regatta courses race from behind your boat: Capital's figure-eight, Mistral's switchbacks, Tabor's sweep, Sunfall's spiral; rival crews slow for tight turns, a hard turn bleeds a little speed (_legacy: '2026-10-06-br2') · 🏁 race controls: ◀ ▶ together on the left, ROW on the right (_legacy: '2026-10-06-br') · 🏁 the boat race from behind your own boat: wind, buoys, gold gates and timed oar strokes against fair rivals (Saltmere first) (_legacy: '2026-10-06-kb2') · ⚓ dock at the Saltmere pier again (a pier or bridge counts as shore from the boat); moored, she looks as she sails (_legacy: '2026-10-06-kb') · ⛵ the knight's own boat is a little royal cutter, 40 px, showing every part fitted at the boat-race dock: hull, sail and mark, figurehead, rig and keel (_legacy: '2026-10-06-kp5') · 🛡 facing left the shield comes round from behind him on guard, not across his front; the side-on shield a touch smaller (_legacy: '2026-10-06-kp4') · 🛡 a bigger, brighter shield side-on, its edge behind him facing left, back at once after a Ground Pound; the point held nearly level (_legacy: '2026-10-06-kp3') · 🛡 the side-on point rides higher; facing right the shield stays on his near arm and swings round from there (_legacy: '2026-10-06-kp2') · 🗡 the resting weapon seen as it should be side-on (carried point-forward) and from behind (the back of the blade) (_legacy: '2026-10-06-kp') · 🛡 the sword hangs in his left hand at rest, the shield comes round on guard, the arms swing as he walks; the Version B weapons (_legacy: '2026-10-06-gp') · ⚔ the weapons redrawn on whole pixels, the crescent swing, one Ground Pound for every weapon (_legacy: '2026-10-05-still') · 🧱 buildings and props drawn in their own space: the brick shimmer is gone (_legacy: '2026-10-05-cam') · 📷 whole-pixel camera, no shimmer while walking; ✒ the outline cached and thinner (_legacy: '2026-10-05-so2', '2026-10-01-so', '2026-10-01-vs', '2026-10-01-hs', '2026-10-01-hl', '2026-10-01-dg', '2026-10-01-fd', '2026-10-01-ow', '2026-10-01-hg', '2026-10-01-sh', '2026-10-01-sg', '2026-10-01-af', '2026-10-01-cp', '2026-10-01-dh', '2026-10-01-tw', '2026-10-01-sm', '2026-10-01-ih', '2026-10-01-hv', '2026-10-01-sa', '2026-10-01-sf', '2026-10-01-ti', '2026-10-01-ta', '2026-09-30-mi', '2026-09-30-mh', '2026-09-30-pl', '2026-09-30-dh', '2026-09-30-uw2', '2026-09-30-uw', '2026-09-20-h')
+const BUILD_TAG = '2026-12-24-g24'; // the Deep, painted and alive (_legacy: '2026-12-24-g23') // the knight at rest across the whole screen, the sword come down for the I, and the last hall (_legacy: '2026-12-24-g22') // lists that fit the screen, a sea without a stripe, ink that reads on parchment (_legacy: '2026-12-24-g21') // inside Mistral: the hall of the shepherd-kings and five chapels of their own (_legacy: '2026-12-24-g20') // inside Sunfall: lighthouses, cathedral, houses, and four bells to ring (_legacy: '2026-12-24-g19') // Sunfall redrawn, the straight way home, and things to do on the long road (_legacy: '2026-12-24-g18') // Mistral redrawn, fold by fold; the King of the Shadows; five shepherds (_legacy: '2026-12-24-g17b') // Tabor’s ground stays on Tabor (_legacy: '2026-12-24-g17') // Mount Tabor redrawn, frozen and thawed, with ladders (_legacy: '2026-12-23-g16') // the last of them: Ashfield, Stormgate, Shadowmere and the isles (_legacy: '2026-12-23-g15') // forest, desert and mountain (_legacy: '2026-12-23-g14') // farm, forge and sea, and the Old Mule (_legacy: '2026-12-23-g13') // behind nineteen doors (_legacy: '2026-12-23-g12') // the nine inns (_legacy: '2026-12-23-g11') // the counters, the four merchants and the lists (_legacy: '2026-12-23-g10') // the folk of the Reach and the school (_legacy: '2026-12-23-g9') // the Spear of Phineas (_legacy: '2026-12-23-g8') // Old Man Mario after the friend he is based on (_legacy: '2026-12-23-g7') // the Northern Reach and the Tower School (_legacy: '2026-12-23-g6') // the King's Bridge; Ashfield's cart out of the rock (_legacy: '2026-12-22-g5') // the trade wagons and their donkeys, the corral horses, hens, ducks, goats, camels, gulls, ravens and crabs redrawn (_legacy: '2026-12-22-g4') // the ten companions, Dylan, Ethan and Ranger Cody redrawn after their newest 3D selves (_legacy: '2026-12-22-pen') // the lost sheep you bring home stay in their pens (_legacy: '2026-12-22-g3') // the shepherds and their flocks, the winter wolves, the Old Mule, and Robby, Cheyenne and Benji redrawn after their newest 3D selves (_legacy: '2026-12-22-g2') // the keeps, the chapels, the generals and the fallen knights redrawn after their newest 3D selves; King Karl’s crown and Madison’s gold bodice put right (_legacy: '2026-12-22-kn') // the knight after his 3D self: great helm, swept plume, mantle and cape edged in gold, the shield of the tree and the crown, on his back until there is a fight (_legacy: '2026-12-22-ry') // the royal household and the family after their 3D selves, one Madison in every scene (_legacy: '2026-12-22-tr') // the Trapper’s and the Charcoal-Burner’s treehouses have rooms of their own, round, the trunk up through the floor (_legacy: '2026-12-22-tt') // Thornwood rebuilt in the treetops: five giants, decks, rope bridges, ladders and the great stair to climb and walk; the chapel and four homes up there, two of them new; two lookouts with a verse apiece (_legacy: '2026-12-22-rc') // the release check, the story played from the first page to the credits: the King of the Shadows no longer freezes the game; a bumped enemy no longer bounces through walls; a save made indoors wakes where it was made; Ⓐ is a blow, not a chat, with a demon in front (_legacy: '2026-12-22-vl') // the Pretender King one armoured goldfish at Hellgate and Sunfall, Abaddon in three finished forms, their talking portraits and the wolf’s (_legacy: '2026-12-22-mg') // the surf, Block Fall, the card table and the pet tournament redrawn (_legacy: '2026-12-22-bs') // the ten guardians each in a body of its own, raising arm or blade as it winds up (_legacy: '2026-12-22-ca') // a demon for every land, by day and by night, and the townsfolk redrawn (_legacy: '2026-12-22-lf') // Lumenfire, Zak’s own table game, played in the pavilion at Stormgate against the Squire, the Knight and the Master (_legacy: '2026-12-22-sp') // Stormgate’s empty plots filled: the Garden of Ten Lamps, the Rose Cloister, the Lumenfire Pavilion, the Harbour Market, the pets’ green (_legacy: '2026-12-22-sn') // ten sanctuaries repainted: a tall east wall and a great window for each town’s teaching, the view rising to it (_legacy: '2026-12-22-kp') // Ironhold Keep repainted, hall and barracks: a three-tile wall with its window and hangings, the long table laid, the armoury, the sparring ring, a bunk for each knight (_legacy: '2026-12-22-if') // nine inns, each painted for its town, their lights hung from the beam; the Forest of Disillusionment revamped (three woods, streams crossed on logs, twelve landmarks to read, dark and arched from outside) (_legacy: '2026-12-21-tb') // Tobias’s Cottage, both floors, repainted; the lyre pose redrawn and animated; a campfire can be put out (Ⓑ at it, or the Gear tab) (_legacy: '2026-12-21-hm') // every village home painted for its town (17 rooms, floor plans unchanged); indoor tables no longer drawn as a field gate, bookshelves no longer empty (_legacy: '2026-12-21-sh') // Shadowmere: the Watchers’ Barrow on its islet (the new way into the chapel; its doors barred till cleansed), the Watcher’s Cabin redrawn, Gloomfin and Dawnfin in the mere, reeds, the fen and road lanterns outside the walls (_legacy: '2026-12-19-ly') // the lyre (Gear › Play: sit, ⬆➡⬇⬅ strum C F G Am, Ⓑ stops) and campfires (Gear › Build; Ⓐ at one to sit, rest and play) — nothing saved (_legacy: '2026-12-19-hg') // Hellgate: corner towers, buttresses, the Great Gate’s arch, the pilgrims’ ossuary (the new way into the cathedral; its doors chained till cleansed; no planks, it carries its own chains), the pilgrims’ wall, cairns on the Doomway, seams of fire in the ash (_legacy: '2026-12-19-ab') // bigger A/B/potion buttons on phones (≈64px on an iPhone mini, with a margin of touch round each); pinch and double-tap zoom blocked on the play area (_legacy: '2026-12-18-sg')  // 👑 Stormgate, the capital, finished as in the 3D game: round towers with blue cone roofs and the King's banners on the wall's corners and flanks, a great gatehouse of twin drum towers over the harbour stair and smaller ones over the north gates, pennants across the royal way; beside King Karl's keep the stair down into the royal crypt behind its iron gate — the way into the bound cathedral (its doors barred until the general is freed) — and the Guard of the Royal Crypt, who hears thunder under the floor at night (_legacy: '2026-12-18-af') · 🔥 Ashfield, the town that burned, from the 3D game: the old bell tower, a burnt shell in the west quarter you can climb by its outside stair (Isaiah 61:3 at the top); the churchyard by the chapel and a cellar door half-sunk in ash — the way into the bound chapel (its doors barred until the general is freed); once the chapel is clean the town rebuilds — a new house going up in scaffolding, a treadwheel crane, a saw-pit and timber, the rubble round the walls turned to grain and poppies, a windmill by a granary, reapers in the fields (_legacy: '2026-12-18-cp') · 🏔 Crystalpeak, the mountain hold from the 3D game: a granite spur on the plateau with the snowmelt falls pouring over a cave mouth into a plunge pool — behind the water, the way into the bound chapel (its doors barred until the general is freed); the basket lift riding the west cliff; a beacon and a spyglass on the summit lookout; a granite arcade round the hot spring; crystal lamps along the path from the stair (_legacy: '2026-12-18-dh') · 🏜 Dusthaven, the caravan town from the 3D game: two new adobe houses of two storeys south of the square (wind-catchers, a ladder, rugs airing on the roof), an arch over the south road between them and a plank bridge roof to roof, striped souk cloths over the market streets, the caravanserai's camel yard by the east wall, tall date palms and reeds round the oasis, and the old town well by the Caravan Bazaar, run dry, a rope ladder down it — the way into the bound chapel (its doors barred until the general is freed) (_legacy: '2026-12-18-tw') · 🌲 Thornwood in the trees, after the 3D game: the four avenues of old posts beside the village are giant trees now — decks with little treehouses, lanterns, rope bridges slung overhead; the great tree in the square has a deck round its trunk you can climb to (Ⓐ at its ladder; Psalm 1:3 carved there); the Old Stones stand in their ring round a sunken well in the deep wood north-west of the village — the way into the bound chapel (its doors barred until the general is freed); a lumber yard south of the gate; ferns, moss and leaf-litter on the forest floor (_legacy: '2026-12-18-sm') · ⚓ Saltmere, the port from the 3D game: ships from far lands — the carrack of Tarshish at the east pier, the junk of Sinim and the dhow of Sheba at anchor, the longship of the North Isles off the west shore — and their four merchants ashore (Hiram, Lien, Yusra and Torvald, each with a word about home and the Scriptures); a treadwheel crane with foreign cargo, a boatyard with a half-built hull on its slipway, a smokehouse and drying racks, the fishing fleet bobbing at the west pier; the sea-stair below the churchyard is the way into the bound chapel (its doors barred until the general is freed) (_legacy: '2026-12-18-ih') · ⛏ Ironhold, the mining town from the 3D game: a knoll of rock in the north-east with the old adit cut into it — now the way into the bound chapel (its doors barred until the general is freed), its rails out to an ore cart; a headframe wheel turning over the shaft; a smelter with a waterwheel on a flume from a spring in the rock; round towers with cone roofs on the corners, a portcullis gatehouse over the south stair, sharpened stakes along the south wall; the chapel moved down the east side so the mine doesn't crowd it; 🧱 the side walls stand as tall as the north wall, so the back wall no longer looks to stand in front of them; a save made where something now stands loads beside it (_legacy: '2026-12-18-wt') · 🌊 soft waterlines: every river, lake and pond in the open country meets its bank along a wandering curve — a line of foam, a band of shallows, a wet bank — not a staircase of squares (the towns keep their own quays); 🐟 River Trout in Hearthvale's mill stream and pond (worth 9g; Robby counts them) (_legacy: '2026-12-18-hv') · 🏡 Hearthvale's vale, from the 3D game: a log palisade and timbered gatehouse, a watchtower you can climb (Ⓐ at its ladder; a verse cut in the rail), a mill stream of real water down the east side into a mill pond — fish it from the banks, cross it at two footbridges — and the sawmill's wheel turning in the current; washing on the line, woodpiles, a hen house, goats on the downs; ⚰ the chapel's doors are barred until Aiden is freed — the crypt on its east side is the way in (_legacy: '2026-12-18-se') · 🌾 smooth ground: grass meets sand, ash, snow and bog along a curve with a grass lip, not 4-px steps; ✦ Abaddon's barriers drawn as one soft, breathing veil (the same tiles blocked) (_legacy: '2026-10-24-gk') · 📜 Old Man Mario, from the 3D game: his hut at the wood's edge on the east side of the Homestead, fourteen Greek lessons (the alphabet to John 1:1–5 and the Lord's Prayer), practice for gold, thirteen old leaves of Scripture to find and read word by word (Hearthvale's chapel door, Eldan, the old monk, a lectern in every cleansed sanctuary), his story told a lesson at a time and a last scene when every leaf is read; the boot logo re-encoded smaller to make room on the phone (_legacy: '2026-10-24-gp') · 🎮 controllers: ☰ System → 🎮 Controller — Xbox and GameCube layouts, two Super Nintendo layouts (A & B as printed, or the sword on B), or any button changed, two per action; the left stick moves too; a pad's buttons arrive as the keys the game already knows, so it works on every screen (_legacy: '2026-10-23-bt') · ⛵ the boat stays where you left it: the save remembers where she is tied up (or that you were aboard — she waits on the water and you stand on the nearest shore); an older save on an island with no town drifts her to the nearest shore you can walk to (_legacy: '2026-10-14-dr') · 🚪 no more stuck in Tobias's doorway: walking out before the lessons steps you back into the room before he calls you back (it used to repeat every frame while you stood on the door) (_legacy: '2026-10-13-mz') · 🧭 every chapel maze can be walked: Hellgate's first maze was cut in two on every visit (its stair out of reach), and small pockets were sealed off in Ironhold, Crystalpeak and Stormgate — the cut-off parts are joined back through the fewest walls · ⚡ Ruth's hall: your own sword no longer cuts down her people, they come back with the hall after a fall, with none left the bolts come for you so the blade can still be charged, and a second more warning before each strike (_legacy: '2026-10-09-gl2') · 📜 the library's wares can be tapped on a phone: tap to choose, tap again to buy (the rows had no tap target) (_legacy: '2026-10-09-gl') · 🛡 worn gear shows on the knight, his own sprite recoloured part by part: the helm, the shoulders and belt (breastplate), the legs and the shield (on his arm and brought round on guard); story liveries still win · 🔥 the seat by the fire: he sits in the chapel library's chair, facing you, his strength coming back over 3½ seconds, and cannot walk, swing, guard or drink until he rises on his own (_legacy: '2026-10-09-rw') · 🏹 ranged weapons in the weapon slot, unlimited shots: the Shepherd's Sling (village shops), the Hunting Bow (Thornwood), the Throwing Axes (Dusthaven, thrown hard), the Crossbow (Ashfield and Hellgate, a bolt through three); each held in his left hand at rest and as he looses; the Prophetic Bow now draws like the hunting bow, gold-tipped, its arrows gold and trailing light (_legacy: '2026-10-09-ch') · 📦 set chapel chests: no more dice — every chest holds what its chapel's table says: the Short Sword in Hearthvale's first chest, Healing Potions (and later Reuben's brews) in every chapel, a piece of armour for each tier, and more gold the deeper you go (_legacy: '2026-10-09-pr') · ⌨ a keyboard controls map (☰ System → ⌨ Keyboard Controls: every key shown, two per action, change any of them, saved per computer; a one-time hint names the potion key) · 🛡 five gear slots — weapon, shield, helm, breastplate, legs — each old suit split into its pieces and sold apart, Ⓐ to wear or take off; ✝ the Armor of God, one piece from each late chapel named for its general, all five worn: "Stand firm" · 🧪 potions and tonics (Greater Healing, the Elixir of Renewal, Might, Ironbark, Swiftfoot, Eagle-Eye) and Reuben's Murky Flask, a quick slot (☰ Items ★, or R on a keyboard); 🍶 Reuben the wandering merchant camps by a cleansed village and moves on, and the inns know where (_legacy: '2026-10-09-bf') · ⚖ every boss fought by a bot: a boss's point-blank burst now lands once (standing inside a boss took a whole bar in one frame, Abaddon too); the warded Pretender King mends half as fast and never more than a tenth past where his knights were called (_legacy: '2026-10-09-rf') · 🌱 the Root Fiend can be beaten: each root heals it far less, they come more slowly and three at most, and cutting one holds the next off (_legacy: '2026-10-08-hb') · 👑 boss health bars like the knight's: green → yellow → red, the numbers on the bar, a pale chunk after each blow, a shake (Abaddon, the Pretender ×2, the King of the Shadows) (_legacy: '2026-10-08-hp') · ❤ a clearer health bar: longer, green → yellow → red, the numbers under it, a pale chunk for what a blow took, a shake when struck, a pulse and a red screen edge when low; 🔤 the canvas labels and race captions a size up, the pixel font preloaded; Squire Matthew moves on with the story; Aldric says "my child" (_legacy: '2026-10-08-tx') · 🔤 the text pass: every overlay's text scales with the screen (and ☰ System → Text Size); 📜 the story in order: lines that came too soon or went stale now follow the story, Abaddon is not re-fought (or un-won by dying), the knighting and the wedding staged true, the wedding verse Ecclesiastes 4:12, the generals' pronouns, no shared names (_legacy: '2026-10-07-si') · 🛒🍺 the shops and inns made grand: five shop halls (general store, forge, fish market, capital market, bazaar) and a two-storey inn with each town's sign over the hearth, all painted whole; the phone copy now shortens local names, proven the same program by scope (_legacy: '2026-10-07-ks') · 🛏 the homestead indoors: the knight's suite (library, fireplace, four-poster, wardrobe glass) with a walkout balcony over the farm, made over for Madison after the wedding and her place on the balcony; the family hall, the children's floor and the barn painted whole; Madison redrawn (dirty-blonde hair, four facings); the Old Mule drawn as a mule; one Sir Aldric after the wedding (_legacy: '2026-10-07-ty') · 🏇 the Tilting Yard: Stormgate's lists on the meadow under the north wall — grandstand, tilt, pavilions, racks and banners; two new north gates down from the city; Stormgate's marshals at its rail (_legacy: '2026-10-07-tk') · ⚔ tourney clean-up: you ride the joust yourself and the calls fade up in the sky; the knight seen from behind, turned square to his man, with forehand, backhand, guard, Ground Pound and hurt frames; a VICTORY / DEFEAT card that a mashed Ⓐ can't skip (_legacy: '2026-10-07-tj') · ⚔ the knight tourneys from behind the knight: circle the champion in duels, roam the melee, his combo and Ground Pound, read the wind-up and parry; 🐎 the joust (its own contest and the Grand Tournament's first bout); no potions (_legacy: '2026-10-07-sc') · 🐎 the tourney's horse race is a steeplechase from behind your mount: your own steed in its pet looks or a tourney horse, four courses through the towns' country, timed jumps, urging on the stride, stamina and drafting against fair rivals; per-course records (_legacy: '2026-10-06-br3') · 🏁 all five regatta courses race from behind your boat: Capital's figure-eight, Mistral's switchbacks, Tabor's sweep, Sunfall's spiral; rival crews slow for tight turns, a hard turn bleeds a little speed (_legacy: '2026-10-06-br2') · 🏁 race controls: ◀ ▶ together on the left, ROW on the right (_legacy: '2026-10-06-br') · 🏁 the boat race from behind your own boat: wind, buoys, gold gates and timed oar strokes against fair rivals (Saltmere first) (_legacy: '2026-10-06-kb2') · ⚓ dock at the Saltmere pier again (a pier or bridge counts as shore from the boat); moored, she looks as she sails (_legacy: '2026-10-06-kb') · ⛵ the knight's own boat is a little royal cutter, 40 px, showing every part fitted at the boat-race dock: hull, sail and mark, figurehead, rig and keel (_legacy: '2026-10-06-kp5') · 🛡 facing left the shield comes round from behind him on guard, not across his front; the side-on shield a touch smaller (_legacy: '2026-10-06-kp4') · 🛡 a bigger, brighter shield side-on, its edge behind him facing left, back at once after a Ground Pound; the point held nearly level (_legacy: '2026-10-06-kp3') · 🛡 the side-on point rides higher; facing right the shield stays on his near arm and swings round from there (_legacy: '2026-10-06-kp2') · 🗡 the resting weapon seen as it should be side-on (carried point-forward) and from behind (the back of the blade) (_legacy: '2026-10-06-kp') · 🛡 the sword hangs in his left hand at rest, the shield comes round on guard, the arms swing as he walks; the Version B weapons (_legacy: '2026-10-06-gp') · ⚔ the weapons redrawn on whole pixels, the crescent swing, one Ground Pound for every weapon (_legacy: '2026-10-05-still') · 🧱 buildings and props drawn in their own space: the brick shimmer is gone (_legacy: '2026-10-05-cam') · 📷 whole-pixel camera, no shimmer while walking; ✒ the outline cached and thinner (_legacy: '2026-10-05-so2', '2026-10-01-so', '2026-10-01-vs', '2026-10-01-hs', '2026-10-01-hl', '2026-10-01-dg', '2026-10-01-fd', '2026-10-01-ow', '2026-10-01-hg', '2026-10-01-sh', '2026-10-01-sg', '2026-10-01-af', '2026-10-01-cp', '2026-10-01-dh', '2026-10-01-tw', '2026-10-01-sm', '2026-10-01-ih', '2026-10-01-hv', '2026-10-01-sa', '2026-10-01-sf', '2026-10-01-ti', '2026-10-01-ta', '2026-09-30-mi', '2026-09-30-mh', '2026-09-30-pl', '2026-09-30-dh', '2026-09-30-uw2', '2026-09-30-uw', '2026-09-20-h')
 
 // ── tiny Web Audio kit (game has no audio system yet; kept self-contained) ──
 let bootAC=null;
@@ -46513,275 +46516,12 @@ function uwDrawDiveMarker(x,y){
   px(x+7,y+13-((bp+4)%8),1,1,'#cfe6f2');
 }
 
-// ── floor tiles ──
-function uwFloor(x,y,tx,ty){
-  const h=_uwH(tx,ty);
-  px(x,y,TILE,TILE,'#a2a88c');                                   // pale sea-sand
-  px(x+(h%9),y+3+(h>>4)%3,6,1,'#b4ba9c');                       // ripples
-  px(x+((h>>8)%8),y+10+(h>>12)%3,7,1,'#b4ba9c');
-  px(x+((h>>6)%12),y+7,4,1,'#8c927a');
-  if((h&31)===5){ px(x+4,y+12,2,1,'#e8e0d0'); px(x+5,y+11,1,1,'#f4ece0'); }   // a shell
-  if((h&63)===9){ px(x+10,y+5,2,2,'#c8687a'); px(x+10,y+5,1,1,'#e8909e'); } // a starfish
-}
-function uwFlag(x,y,tx,ty){                                     // drowned flagstones
-  const h=_uwH(tx,ty);
-  px(x,y,TILE,TILE,'#7e8a86');
-  px(x,y+7,TILE,1,'#5e6a68'); px(x+(ty&1?4:10),y,1,7,'#5e6a68'); px(x+(ty&1?11:3),y+8,1,8,'#5e6a68');
-  px(x+1,y+1,6,1,'#95a19c'); px(x+1,y+9,8,1,'#95a19c');
-  if(h%5===0){ px(x+2+(h>>5)%9,y+3,3,2,'#5f8a5a'); px(x+3+(h>>5)%9,y+2,1,1,'#78a870'); } // algae
-  if(h%11===0){ px(x+9,y+11,4,1,'#6a7672'); px(x+10,y+12,2,1,'#6a7672'); }      // crack
-}
-
-// ── the tile switch for the underwater grid ──
-function uwDrawTile(t,x,y,tx,ty){
-  const h=_uwH(tx,ty), now=Date.now();
-  switch(t){
-    case UW_T.SAND: uwFloor(x,y,tx,ty); break;
-    case UW_T.GRASS: {                                          // seagrass: sways, walkable
-      uwFloor(x,y,tx,ty);
-      const s=Math.round(Math.sin(now/700+tx*0.9+ty*0.4));
-      for(let i=0;i<4;i++){ const bx=x+2+i*4+((h>>i)&1), ht=6+((h>>(i*3))%5);
-        px(bx,y+15-ht,1,ht,'#3f8a5a'); px(bx+s,y+15-ht-2,1,3,'#5cae70'); }
-      break; }
-    case UW_T.CORAL: {                                          // coral head: solid, colour by hash
-      uwFloor(x,y,tx,ty);
-      const C=[['#d8586a','#f08a96','#9a3446'],['#e8905a','#f8b888','#a85a2e'],
-               ['#9a6ac8','#c49ae8','#5e3a88'],['#e8c85a','#f8e498','#a8882e']][h%4];
-      if((h>>3)&1){ // branching
-        px(x+4,y+13,8,2,C[2]); px(x+7,y+4,2,10,C[2]);
-        px(x+2,y+3,3,9,C[0]); px(x+11,y+2,3,10,C[0]); px(x+6,y+2,4,3,C[0]);
-        px(x+4,y+8,3,2,C[0]); px(x+9,y+7,2,2,C[0]);
-        px(x+2,y+2,3,1,C[1]); px(x+11,y+1,3,1,C[1]); px(x+6,y+1,4,1,C[1]);
-        px(x+3,y+5,1,3,C[1]); px(x+12,y+4,1,3,C[1]);
-      } else {      // brain / mound
-        px(x+1,y+5,14,10,C[2]); px(x+2,y+3,12,11,C[0]); px(x+4,y+2,8,2,C[0]);
-        px(x+3,y+6,10,1,C[1]); px(x+4,y+9,8,1,C[1]); px(x+5,y+4,6,1,C[1]); px(x+4,y+12,8,1,C[1]);
-        px(x+3,y+14,10,1,'#6a6450');
-      }
-      break; }
-    case UW_T.ROCK: {
-      uwFloor(x,y,tx,ty);
-      px(x+1,y+4,14,11,'#4e5a60'); px(x+2,y+3,12,2,'#5e6a70'); px(x+2,y+4,6,2,'#74828a');
-      px(x+1,y+14,14,1,'#343e44'); if(h&1) px(x+9,y+8,3,2,'#3e8a5a');
-      break; }
-    case UW_T.KELP: {                                           // tall kelp: a soft wall
-      px(x,y,TILE,TILE,'#2e5a52');
-      const s=Math.round(Math.sin(now/900+tx)*1.5);
-      for(let i=0;i<3;i++){ const bx=x+2+i*5+((h>>i)&1);
-        px(bx+s,y,2,TILE,'#3e7a4a'); px(bx+s+1,y+(i*5+h)%12,3,3,'#5a9a52'); px(bx+s-2,y+(i*7+h*3)%12,3,2,'#4e8a4a'); }
-      break; }
-    case UW_T.FLAG: uwFlag(x,y,tx,ty); break;
-    case UW_T.WALL: {                                           // drowned masonry
-      px(x,y,TILE,TILE,'#5a6664');
-      for(let r=0;r<4;r++){ const o=(r&1)?4:0; px(x,y+r*4,TILE,1,'#434e4c');
-        px(x+o,y+r*4,1,4,'#434e4c'); px(x+o+8,y+r*4,1,4,'#434e4c'); px(x+o+1,y+r*4+1,6,1,'#6e7a78'); }
-      if(h%3===0){ px(x+2,y+12,5,4,'#4e7a52'); px(x+3,y+11,2,1,'#6a9a62'); }
-      break; }
-    case UW_T.COLUMN: {                                         // a standing column, one tile
-      uwFlag(x,y,tx,ty);
-      px(x+3,y+13,10,2,'#5e6a68'); px(x+5,y+1,6,13,'#9aa6a2'); px(x+5,y+1,2,13,'#b8c4c0');
-      px(x+10,y+1,1,13,'#6e7a78'); px(x+4,y,8,2,'#aab6b2'); px(x+8,y+4,1,8,'#8a9692');
-      if(h&1){ px(x+5,y+9,6,3,'#4e7a52'); px(x+6,y+8,2,1,'#6a9a62'); }
-      break; }
-    case UW_T.CURRENT: {                                        // rising current: the way up
-      uwFloor(x,y,tx,ty);
-      px(x+2,y+2,12,12,'rgba(200,236,248,0.22)'); px(x+4,y+1,8,14,'rgba(200,236,248,0.18)');
-      for(let i=0;i<5;i++){ const yy=(15-((Math.floor(now/90)+i*5+(h&7))%16));
-        px(x+3+((i*5+h)%10),y+yy,(i&1)?2:1,(i&1)?2:1,'#eef8fc'); }
-      px(x+1,y+1,14,1,'rgba(238,248,252,0.5)'); px(x+1,y+14,14,1,'rgba(238,248,252,0.5)'); px(x+1,y+1,1,14,'rgba(238,248,252,0.5)'); px(x+14,y+1,1,14,'rgba(238,248,252,0.5)');
-      px(x+7,y+6,2,4,'rgba(255,255,255,0.35)');
-      break; }
-    case UW_T.LAMP: {                                           // sea-lamp on a post: lit via uwLampLit
-      uwFlag(x,y,tx,ty);
-      const lit = typeof uwLampLit==='function' && uwLampLit(tx,ty);
-      px(x+7,y+6,2,9,'#5e6a68'); px(x+5,y+14,6,1,'#434e4c');
-      px(x+4,y+1,8,6,'#434e4c'); px(x+5,y+2,6,4, lit?'#fff2a8':'#2e3a3e');
-      if(lit) px(x+6,y+3,4,2,'#fffbe0');
-      px(x+4,y+1,8,1,'#6e7a78');
-      break; }
-    case UW_T.CHEST: {
-      uwFloor(x,y,tx,ty);
-      px(x+2,y+6,12,8,'#5a3e26'); px(x+2,y+6,12,3,'#7a5a36'); px(x+2,y+9,12,1,'#3a2816');
-      px(x+7,y+8,2,3,'#c9a94a'); px(x+2,y+6,1,8,'#8a6a3a'); px(x+13,y+6,1,8,'#8a6a3a');
-      px(x+3,y+13,4,2,'#3e7a5a'); px(x+10,y+5,2,1,'#e8e0d0');                 // weed + a pearl
-      break; }
-    case UW_T.DOOR: {                                           // temple doors: sealed bronze
-      px(x,y,TILE,TILE,'#5a6664');
-      px(x+2,y+1,12,15,'#6a5a2e'); px(x+3,y+2,5,14,'#8a7438'); px(x+8,y+2,5,14,'#7e6a32');
-      px(x+7,y+2,1,14,'#4a3e1e'); px(x+5,y+8,1,2,'#c9a94a'); px(x+10,y+8,1,2,'#c9a94a');
-      px(x+3,y+2,10,1,'#a8904a'); px(x+4,y+11,8,1,'#3e7a5a');
-      break; }
-    case UW_T.TRENCH: {                                         // the deep: frames the map, solid
-      px(x,y,TILE,TILE,'#0e2230');
-      if((h&15)===2) px(x+(h>>4)%14,y+(h>>8)%14,1,1,'#2a5a70');           // drifting motes
-      break; }
-    case UW_T.DOME: {                                           // an air dome's glass wall
-      uwFloor(x,y,tx,ty);
-      px(x,y,TILE,TILE,'rgba(210,240,250,0.30)');
-      px(x+2,y+2,3,1,'rgba(255,255,255,0.7)'); px(x+2,y+3,1,2,'rgba(255,255,255,0.6)');
-      break; }
-    case UW_T.TABLET: {                                         // carved verse stone
-      uwFlag(x,y,tx,ty);
-      px(x+3,y+2,10,12,'#8a9692'); px(x+3,y+2,10,1,'#aab6b2'); px(x+4,y+1,8,1,'#aab6b2');
-      for(let r=0;r<4;r++) px(x+5,y+4+r*2,6-(r&1)*2,1,'#5e6a68');
-      px(x+2,y+14,12,1,'#434e4c');
-      break; }
-    default: if(!uwDrawTempleTile(t,x,y,tx,ty)) uwFloor(x,y,tx,ty);
-  }
-}
-
-// ── the WATER ITSELF: drawn over the whole view after tiles and sprites.
-//    A blue-green tint, sun-shafts from the surface, drifting caustics.
-function uwDrawWaterOverlay(vw,vh,camX,camY,zone,lights){
-  const now=Date.now();
-  ctx.fillStyle = zone==='ruins' ? 'rgba(16,44,92,0.42)' : zone==='temple' ? 'rgba(24,64,96,0.20)' : 'rgba(22,112,146,0.32)';
-  ctx.fillRect(0,0,vw,vh);
-  const dg=ctx.createLinearGradient(0,0,0,vh);            // lighter toward the surface
-  dg.addColorStop(0,'rgba(190,245,255,0.10)'); dg.addColorStop(1,'rgba(0,18,48,0.22)');
-  ctx.fillStyle=dg; ctx.fillRect(0,0,vw,vh);
-  // sun-shafts: slow, leaning, garden brighter than ruins
-  const a = zone==='ruins' ? 0.05 : zone==='temple' ? 0.06 : 0.09;
-  for(let i=0;i<4;i++){
-    const sx=((i*97 - camX*0.3 + Math.sin(now/4000+i)*12) % (vw+60)+vw+60)%(vw+60)-30;
-    ctx.fillStyle='rgba(220,250,255,'+a+')';
-    ctx.beginPath(); ctx.moveTo(sx,0); ctx.lineTo(sx+14,0); ctx.lineTo(sx+44,vh); ctx.lineTo(sx+24,vh); ctx.closePath(); ctx.fill();
-  }
-  // caustic flecks, anchored to the world so they don't swim with the camera
-  ctx.fillStyle='rgba(230,252,255,0.16)';
-  const ox=Math.floor(camX/TILE), oy=Math.floor(camY/TILE);
-  for(let ty=oy;ty<oy+vh/TILE+2;ty++) for(let tx=ox;tx<ox+vw/TILE+2;tx++){
-    const h=_uwH(tx,ty); if(h%3) continue;
-    const ph=Math.sin(now/800+(h&63));
-    ctx.fillRect(tx*TILE-camX+(h>>6)%12, ty*TILE-camY+(h>>10)%12, 3+Math.round(ph), 1);
-  }
-  // lit sea-lamps shine THROUGH the water: drawn after the tint so it can't bury them
-  for(const [lx,ly] of (lights||[])){
-    const pulse=0.55+0.1*Math.sin(now/300+lx);
-    const rg=ctx.createRadialGradient(lx,ly,1,lx,ly,26);
-    rg.addColorStop(0,'rgba(255,240,160,'+pulse.toFixed(3)+')'); rg.addColorStop(1,'rgba(255,240,160,0)');
-    ctx.fillStyle=rg; ctx.fillRect(lx-26,ly-26,52,52);
-    ctx.fillStyle='#fffbe0'; ctx.fillRect(lx-2,ly-1,4,2);
-  }
-  // drifting motes
-  ctx.fillStyle='rgba(240,255,255,0.35)';
-  for(let i=0;i<14;i++){ const mx=((i*53+now/60*((i%3)+1))%(vw+20))-10, my=((i*71 - now/90*((i%2)+1))%vh+vh)%vh;
-    ctx.fillRect(mx|0,my|0,1,1); }
-}
-
 // ── bubbles off the rider: a short trail rising from the knight's helm ──
 function uwDrawRiderBubbles(sx,sy){
   const now=Date.now();
   for(let i=0;i<3;i++){ const ph=((now/140)+i*5)%15;
     const bx=sx+7+Math.round(Math.sin(now/200+i*2)*1.5), by=sy-10-ph;
     px(bx,by,(i===1)?2:1,(i===1)?2:1,'rgba(238,248,252,'+(0.9-ph/18).toFixed(2)+')'); }
-}
-
-// ── the FISH: little peaceful schools (ambient, not creatures you fight) ──
-function uwDrawFish(x,y,kind,dir,f){
-  const P=[['#f0a040','#fff0c8','#a86020'],['#58a8e8','#d8f0ff','#2a6aa8'],['#e8e070','#ffffff','#a89a30']][kind%3];
-  const m=dir<0;
-  const q=(xx,yy,w,h,c)=>px(m? x+7-xx-w : x+xx, y+yy, w, h, c);
-  q(1,1,4,3,P[0]); q(2,1,2,1,P[1]); q(5,1+(f&1),2,2,P[2]); q(0,2,1,1,P[2]); q(1,2,1,1,'#1a1a1a');
-}
-
-// ════════════════════════════════════════════════════════════════
-//  UNDERWATER — PEOPLE (mockup stage)
-//  Zebulun the pearl-diver (Gen 49:13 — "Zebulun shall dwell at the
-//  haven of the sea") lives in an air dome in the Reef Garden.
-//  Tirzah keeps the drowned temple's records in a dome by the ruins.
-// ════════════════════════════════════════════════════════════════
-function uwDrawZebulun(sx,sy){
-  const t=Date.now(), bob=Math.sin(t/800)>0.5?1:0, oy=sy+bob;
-  const SK='#c8925f', SK_D='#9a6b42', BEARD='#e8e4d8', BEARD_D='#b8b4a8';
-  const TUN='#3a7a8a', TUN_L='#58a0ae', TUN_D='#285a66', ROPE='#c8b078', NET='#8a7a50';
-  ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(sx+8,sy+15,5,2,0,0,7); ctx.fill();
-  // legs, bare feet
-  px(sx+5,oy+12,2,3,SK_D); px(sx+9,oy+12,2,3,SK_D);
-  // short sea-tunic, rope belt with a pearl pouch
-  px(sx+4,oy+7,8,6,TUN); px(sx+4,oy+7,2,6,TUN_L); px(sx+11,oy+7,1,6,TUN_D);
-  px(sx+4,oy+10,8,1,ROPE); px(sx+10,oy+10,3,3,'#8a6a3a'); px(sx+11,oy+11,1,1,'#f4f0e8');
-  // bare arms; one holds a net over the shoulder
-  px(sx+3,oy+7,1,4,SK); px(sx+12,oy+7,1,4,SK_D);
-  px(sx+12,oy+3,2,5,NET); px(sx+13,oy+4,1,1,ROPE); px(sx+12,oy+6,1,1,ROPE);
-  // head: weathered, bald crown, white beard
-  px(sx+5,oy+1,6,6,SK); px(sx+5,oy+1,2,6,'#e0b184'); px(sx+10,oy+2,1,5,SK_D);
-  px(sx+6,oy+3,1,1,'#2a2036'); px(sx+9,oy+3,1,1,'#2a2036');
-  px(sx+5,oy+5,6,3,BEARD); px(sx+5,oy+5,1,3,BEARD_D); px(sx+7,oy+8,2,1,BEARD);
-  px(sx+4,oy+2,1,2,BEARD); px(sx+11,oy+2,1,2,BEARD);          // white tufts at the ears
-}
-function uwDrawTirzah(sx,sy){
-  const t=Date.now(), bob=Math.sin(t/950)>0.6?1:0, oy=sy+bob;
-  const ROBE='#3a5a7a', ROBE_L='#5a7ea0', ROBE_D='#26405a', VEIL='#c8d4dc', VEIL_D='#98a8b4';
-  const SK='#e0b080', SCROLL='#e8dcb8', CASE='#8a6a3a';
-  ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(sx+8,sy+15,5,2,0,0,7); ctx.fill();
-  // long robe to the floor
-  px(sx+4,oy+11,8,4,ROBE_D); px(sx+5,oy+6,6,6,ROBE); px(sx+5,oy+6,2,6,ROBE_L); px(sx+10,oy+6,1,6,ROBE_D);
-  px(sx+4,oy+13,1,2,ROBE_L);
-  // a scroll held open before her
-  px(sx+4,oy+8,8,3,SCROLL); px(sx+4,oy+8,1,3,CASE); px(sx+11,oy+8,1,3,CASE);
-  px(sx+6,oy+9,4,1,'#8a7a5a');
-  // the veil, pale as sea-foam, and her face
-  px(sx+5,oy+1,6,6,VEIL); px(sx+4,oy+2,1,6,VEIL_D); px(sx+11,oy+2,1,6,VEIL_D); px(sx+5,oy+1,6,1,'#e8f0f4');
-  px(sx+6,oy+3,4,3,SK); px(sx+6,oy+4,1,1,'#2a2036'); px(sx+9,oy+4,1,1,'#2a2036');
-  // a small gold clasp: the temple's sign
-  px(sx+7,oy+7,2,1,'#c9a94a');
-}
-// ── portraits (64×76, drawn through q like RG_ART) ──
-function uwPortraitBackdrop(q, a, b, c){
-  q(0,0,64,76,a); q(0,0,64,30,b);
-  for(let i=0;i<5;i++) q(4+i*13, 6+(i%2)*8, 2, 2, '#9fd0e8');     // bubbles drifting up
-  for(let i=0;i<4;i++) q(10+i*15, 16+(i%2)*6, 1, 1, '#e0f2fa');
-  q(0,72,64,4,c); q(0,0,2,76,c); q(62,0,2,76,c);
-}
-function uwPortraitZebulun(q){
-  uwPortraitBackdrop(q, '#16384a', '#1f4a5e', '#0a1c26');
-  // shoulders: sea-tunic, rope over one shoulder, net slung behind
-  q(0,56,64,20,'#3a7a8a'); q(0,56,64,3,'#58a0ae'); q(0,56,14,20,'#58a0ae'); q(50,56,14,20,'#285a66');
-  for(let i=0;i<5;i++) q(46+((i*3)%10), 50+i*4, 10, 1, '#8a7a50');           // the net
-  for(let i=0;i<3;i++) q(48+i*4, 48, 1, 20, '#8a7a50');
-  q(8,58,40,3,'#c8b078'); q(8,58,40,1,'#e0cc98');                             // rope across the chest
-  q(22,64,8,8,'#8a6a3a'); q(24,66,4,4,'#f4f0e8'); q(25,66,2,1,'#ffffff');     // pouch and a pearl
-  q(22,48,20,10,'#9a6b42');                                                  // neck, sun-dark
-  // head: weathered tan, bald crown
-  q(14,10,36,40,'#c8925f'); q(14,10,9,40,'#e0b184'); q(43,10,7,40,'#9a6b42');
-  q(18,8,28,4,'#d8a26e'); q(20,9,10,1,'#f0c8a0');                            // the shine on his crown
-  q(10,24,4,10,'#9a6b42'); q(50,24,4,10,'#9a6b42');                          // ears
-  q(8,18,6,10,'#e8e4d8'); q(50,18,6,10,'#b8b4a8');                           // white tufts
-  // eyes: crinkled, kind, the sea's colour
-  q(18,24,10,2,'#e8e4d8'); q(36,24,10,2,'#e8e4d8');                          // white brows
-  q(19,27,8,4,'#fbf6ea'); q(37,27,8,4,'#fbf6ea');
-  q(22,27,4,4,'#2a6a7a'); q(40,27,4,4,'#2a6a7a'); q(23,28,1,1,'#b8f0f0'); q(41,28,1,1,'#b8f0f0');
-  q(16,31,5,1,'#9a6b42'); q(43,31,5,1,'#9a6b42');                            // crow's feet
-  q(30,30,5,9,'#b07e56'); q(30,30,2,9,'#e0b184');                            // nose
-  // the white beard, short and full
-  q(15,38,34,4,'#e8e4d8'); q(13,42,38,14,'#e8e4d8'); q(13,42,9,14,'#f4f2ea'); q(42,42,9,14,'#b8b4a8');
-  for(let i=0;i<6;i++) q(17+i*5,46,1,9,'#b8b4a8');
-  q(18,55,28,4,'#e8e4d8'); q(24,58,16,3,'#b8b4a8');
-  q(20,38,24,4,'#f4f2ea'); q(20,41,24,1,'#b8b4a8');                          // moustache
-  q(27,43,10,2,'#8a4a3a'); q(26,42,2,1,'#8a4a3a'); q(36,42,2,1,'#8a4a3a');   // a small upturned smile
-}
-function uwPortraitTirzah(q){
-  uwPortraitBackdrop(q, '#1a2a44', '#243a5a', '#0c1424');
-  // robe and the temple clasp
-  q(0,58,64,18,'#3a5a7a'); q(0,58,64,3,'#5a7ea0'); q(0,58,14,18,'#5a7ea0'); q(50,58,14,18,'#26405a');
-  q(28,60,8,5,'#c9a94a'); q(28,60,8,2,'#f0d98a'); q(31,62,2,3,'#8a6a20');
-  // the scroll she keeps, lifted at the bottom edge
-  q(6,66,24,10,'#e8dcb8'); q(6,66,3,10,'#8a6a3a'); q(27,66,3,10,'#8a6a3a');
-  for(let i=0;i<3;i++) q(11,68+i*2,14,1,'#8a7a5a');
-  // the veil: pale sea-foam, framing the face
-  q(8,4,48,18,'#c8d4dc'); q(8,4,48,3,'#e8f0f4'); q(8,4,12,18,'#e8f0f4'); q(44,4,12,18,'#98a8b4');
-  q(6,18,8,42,'#c8d4dc'); q(50,18,8,42,'#98a8b4'); q(6,18,3,42,'#e8f0f4');
-  q(14,56,36,4,'#98a8b4');
-  // face: mid skin, grave and calm
-  q(16,16,32,40,'#e0b080'); q(16,16,8,40,'#f2c99b'); q(42,16,6,40,'#b8875c');
-  q(16,16,32,4,'#c8a07c');                                                   // the veil's shadow
-  q(20,26,9,2,'#6b5340'); q(35,26,9,2,'#6b5340');                            // brows
-  q(20,29,9,5,'#fbf6ea'); q(35,29,9,5,'#fbf6ea');
-  q(23,29,4,5,'#3a4a6a'); q(38,29,4,5,'#3a4a6a'); q(24,30,1,1,'#c8d8f0'); q(39,30,1,1,'#c8d8f0');
-  q(20,29,9,1,'#b8875c'); q(35,29,9,1,'#b8875c');                            // lids
-  q(30,33,4,9,'#c8966a'); q(30,33,2,9,'#f2c99b'); q(28,41,8,2,'#b8875c');   // nose
-  q(25,46,14,3,'#a86a5a'); q(27,46,10,1,'#c88878');                          // a closed, patient mouth
-  q(20,52,24,4,'#c8966a');                                                   // chin shadow
 }
 
 // ════════════════════════════════════════════════════════════════
@@ -46873,153 +46613,6 @@ function uwDrawDecor(d,x,y){
 Object.assign(UW_T, { PILLAR_TOP:15, PILLAR:16, LAVER:17, CEDAR:18, GOLDFLOOR:19, LAMPSTAND:20, INNERDOOR:21 });
 const UW_BRONZE={ B:'#a8743a', L:'#d0a060', D:'#6e4620', V:'#5a9a80', VL:'#7ab8a0' };
 const UW_GOLD  ={ G:'#c8a448', L:'#f0d890', D:'#8a6a24', T:'#9a8a50' };   // T = tarnish
-function uwGoldFloor(x,y,tx,ty){                       // "the floor of the house he overlaid with gold" (6:30)
-  const h=_uwH(tx,ty);
-  px(x,y,TILE,TILE,'#a8904c'); px(x,y,TILE,1,'#c0a860'); px(x,y+8,TILE,1,'#8a7438');
-  px(x+(ty&1?5:11),y,1,8,'#8a7438'); px(x+(ty&1?12:3),y+9,1,7,'#8a7438');
-  if(h%4===0) px(x+2+(h>>4)%9,y+11,4,2,'#b8a878');     // a drift of sand
-  if(h%7===0) px(x+3+(h>>6)%8,y+3,2,2,'#6a8a5a');      // weed in a seam
-}
-function uwDrawTempleTile(t,x,y,tx,ty){
-  const h=_uwH(tx,ty), now=Date.now(), B=UW_BRONZE, Gd=UW_GOLD;
-  switch(t){
-    case UW_T.GOLDFLOOR: uwGoldFloor(x,y,tx,ty); return true;
-    case UW_T.CEDAR: {                                  // cedar, overlaid with gold, carved with palms and open flowers (6:29)
-      px(x,y,TILE,TILE,'#8a7440'); px(x,y,TILE,2,'#a8904c'); px(x,y+14,TILE,2,'#5e4e2a');
-      px(x,y+2,1,12,'#6e5c30'); px(x+15,y+2,1,12,'#6e5c30');
-      if(tx%2===0){                                    // a palm: trunk and fronds
-        px(x+7,y+6,2,8,Gd.D); px(x+4,y+4,8,1,Gd.L); px(x+3,y+5,3,1,Gd.L); px(x+10,y+5,3,1,Gd.L); px(x+6,y+3,4,1,Gd.L);
-      } else {                                         // an open flower
-        px(x+6,y+5,4,4,Gd.L); px(x+5,y+6,6,2,Gd.L); px(x+7,y+4,2,6,Gd.L); px(x+7,y+6,2,2,Gd.D);
-      }
-      if(h%5===0) px(x+1+(h>>4)%10,y+11,4,3,'#4e7a52');  // the sea has had it for a long time
-      return true; }
-    case UW_T.PILLAR_TOP: {                             // the chapiter: lily-work, network, pomegranates (7:16-22)
-      uwFlag(x,y,tx,ty);
-      px(x+2,y+9,12,7,B.B); px(x+2,y+9,3,7,B.L); px(x+12,y+9,2,7,B.D);          // the bowl
-      for(let i=0;i<4;i++) for(let j=0;j<2;j++) px(x+3+i*3,y+10+j*3,1,1,B.D);     // network
-      for(let i=0;i<5;i++) px(x+2+i*2.5|0,y+15,2,2,'#a84a3a');                     // a row of pomegranates
-      px(x+1,y+4,14,5,B.B); px(x+2,y+2,3,3,B.L); px(x+7,y+1,2,4,B.L); px(x+11,y+2,3,3,B.L); // lily petals
-      px(x+1,y+8,14,1,B.D); if(h&1) px(x+3,y+5,3,2,B.V);
-      return true; }
-    case UW_T.PILLAR: {                                 // the shaft of Jachin / Boaz: bronze, green with age
-      uwFlag(x,y,tx,ty);
-      px(x+4,y,8,15,B.B); px(x+4,y,2,15,B.L); px(x+10,y,2,15,B.D);
-      px(x+3,y+14,10,2,B.D);
-      px(x+6,y+3+(h%6),2,3,B.V); px(x+9,y+9-(h%4),1,2,B.VL);
-      return true; }
-    case UW_T.LAVER: {                                  // a laver on its wheeled base (7:27-38)
-      uwFloor(x,y,tx,ty);
-      px(x+2,y+13,3,3,B.D); px(x+11,y+13,3,3,B.D); px(x+3,y+14,1,1,B.L); px(x+12,y+14,1,1,B.L);   // wheels
-      px(x+3,y+7,10,6,B.B); px(x+3,y+7,10,1,B.L); px(x+3,y+12,10,1,B.D);                         // the base
-      px(x+5,y+9,2,2,B.D); px(x+9,y+9,2,2,B.D);                                                  // lions and oxen, worn smooth
-      px(x+2,y+3,12,4,B.B); px(x+3,y+2,10,2,B.L); px(x+4,y+3,8,2,'#3f7ec0');                     // the basin, brimming
-      if(h&1) px(x+11,y+5,2,2,B.V);
-      return true; }
-    case UW_T.LAMPSTAND: {                              // a golden lampstand (7:49): lit via uwLampLit
-      uwGoldFloor(x,y,tx,ty);
-      const lit = typeof uwLampLit==='function' && uwLampLit(tx,ty);
-      const OL='#3e2e0c';
-      px(x+3,y+13,10,3,OL); px(x+6,y+4,4,10,OL); px(x+2,y+1,12,5,OL);                          // outline first
-      px(x+4,y+14,8,1,Gd.D); px(x+5,y+13,6,1,Gd.G); px(x+7,y+5,2,8,Gd.G); px(x+7,y+5,1,8,Gd.L);
-      px(x+6,y+8,4,1,Gd.L); px(x+6,y+11,4,1,Gd.L);                                             // knops
-      px(x+4,y+3,8,2,Gd.G); px(x+4,y+3,8,1,Gd.L); px(x+3,y+2,2,2,Gd.G); px(x+11,y+2,2,2,Gd.G); // the cup and its flowers
-      if(lit){ px(x+7,y,2,3,'#fff2a8'); px(x+7,y+1,2,1,'#ffffff'); }
-      else px(x+7,y+2,2,1,'#3a3a2a');
-      return true; }
-    case UW_T.INNERDOOR: {                              // olive-wood doors, gold over cherubim, palms, flowers (6:31-32)
-      px(x,y,TILE,TILE,'#8a7440');
-      px(x+1,y+1,14,15,Gd.G); px(x+1,y+1,14,1,Gd.L); px(x+7,y+1,2,15,Gd.D);
-      px(x+3,y+4,3,5,Gd.L); px(x+2,y+5,1,3,Gd.L);                                              // a cherub's wing, left leaf
-      px(x+10,y+4,3,5,Gd.L); px(x+13,y+5,1,3,Gd.L);                                            // and right
-      px(x+3,y+11,3,3,Gd.D); px(x+10,y+11,3,3,Gd.D);                                           // flowers
-      return true; }
-  }
-  return false;
-}
-// ── the large pieces, drawn as objects (x,y = top-left of their footprint) ──
-function uwDrawMoltenSea(x,y){                          // 3×3 tiles: the Sea on twelve oxen (7:23-26)
-  const B=UW_BRONZE, OX='#8a5a2e', OXL='#b07a44', HORN='#e0d0a0';
-  ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x+24,y+45,22,3,0,0,7); ctx.fill();
-  // the oxen: three look out toward you, one of each side-group shows its flank
-  const ox=(ax,ay)=>{ px(ax,ay+3,8,8,OX); px(ax,ay+3,2,8,OXL); px(ax+1,ay,6,5,OX); px(ax+1,ay,6,1,OXL);
-    px(ax,ay,1,2,HORN); px(ax+7,ay,1,2,HORN); px(ax+2,ay+2,1,1,'#1a1208'); px(ax+5,ay+2,1,1,'#1a1208');
-    px(ax+1,ay+11,2,3,OX); px(ax+5,ay+11,2,3,OX); };
-  ox(x+2,y+32); ox(x+14,y+33); ox(x+26,y+33); ox(x+38,y+32);
-  // the bowl, tapering to the oxen's backs, with two rows of knops beneath the brim (7:24)
-  for(let r=0;r<18;r++){ const w=Math.round(44-r*0.7), lx=x+24-(w>>1);
-    px(lx,y+14+r,w,1, r<3?B.L:B.B); px(lx,y+14+r,3,1,B.L); px(lx+w-3,y+14+r,3,1,B.D); }
-  for(let i=0;i<10;i++){ px(x+5+i*4,y+18,2,2,B.D); px(x+7+i*4,y+21,2,2,B.D); }
-  px(x+9,y+24,5,3,B.V); px(x+30,y+26,4,2,B.V);
-  // the brim, "wrought like the brim of a cup, with flowers of lilies"
-  for(let r=0;r<12;r++){ const a=Math.sqrt(1-Math.pow((r-6)/6,2)), w=Math.round(46*a), lx=x+24-(w>>1);
-    px(lx,y+4+r,w,1,B.B); }
-  for(let r=0;r<8;r++){ const a=Math.sqrt(1-Math.pow((r-4)/4,2)), w=Math.round(38*a), lx=x+24-(w>>1);
-    px(lx,y+6+r,w,1,'#2f6aa8'); }
-  px(x+14,y+7,12,1,'#6aa6e0'); px(x+26,y+9,6,1,'#6aa6e0');
-  for(let i=0;i<9;i++) px(x+3+i*5,y+15-(i%2),3,2,B.L);                                     // the lily scallops
-}
-function uwDrawAltar(x,y){                              // 2×2 tiles: the altar of brass (2 Chr 4:1)
-  const B=UW_BRONZE;
-  ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x+16,y+30,15,3,0,0,7); ctx.fill();
-  px(x+2,y+10,28,20,B.B); px(x+2,y+10,4,20,B.L); px(x+26,y+10,4,20,B.D); px(x+2,y+28,28,2,B.D);
-  px(x+2,y+4,28,8,B.D); px(x+4,y+5,24,6,'#3a2a1a');                                       // the hearth, long cold
-  for(let i=0;i<6;i++) px(x+5+i*4,y+5,1,6,B.B);                                             // the grate
-  px(x+1,y+2,4,4,B.L); px(x+27,y+2,4,4,B.L); px(x+1,y+10,3,3,B.L); px(x+28,y+10,3,3,B.L); // horns
-  px(x+8,y+16,16,1,B.D); px(x+8,y+22,16,1,B.D); px(x+11,y+18,4,3,B.V); px(x+20,y+24,5,2,B.V);
-}
-function uwDrawCherub(x,y){                             // 3×5 tiles: one cherub, wings spanning north–south (6:23-28)
-  const G=UW_GOLD, OL='#4a3810';
-  // two great wings: one sweeps to the north end of the span, one to the south,
-  // broad at the shoulder and tapering to the tip that touches wall or partner
-  const wing=(y0,y1,up)=>{ const n=y1-y0;
-    for(let i=0;i<n;i++){ const t=up? (n-1-i)/n : i/n;                 // 0 at the shoulder, 1 at the tip
-      const w=Math.round(26-18*t), lx=x+4;
-      px(lx-1,y0+i,w+2,1,OL); px(lx,y0+i,w,1, (i%4===0)?G.D:G.G); px(lx,y0+i,Math.max(2,w>>2),1,G.L); } };
-  wing(y+1,y+34,true); wing(y+46,y+79,false);
-  // the body, in profile facing the room (east), robed and bowed
-  px(x+17,y+24,17,40,OL);
-  px(x+18,y+34,15,29,G.G); px(x+18,y+34,4,29,G.L); px(x+30,y+34,3,29,G.D);          // robe
-  for(let i=0;i<3;i++) px(x+22+i*4,y+40,1,20,G.D);                                  // folds
-  px(x+19,y+25,11,10,G.G); px(x+19,y+25,4,10,G.L); px(x+28,y+28,2,5,G.D);         // head, bowed
-  px(x+26,y+29,2,1,OL);
-  px(x+24,y+37,10,4,G.L); px(x+32,y+39,2,3,G.G);                                   // arms folded forward
-  px(x+17,y+62,17,2,OL);
-}
-// ── the cherubim seen FRONT-ON (the house turned north, per Zak): 5×3 tiles
-//    each, standing against the north wall and facing you, wings stretched
-//    straight out; one wing touches the wall, the other touches the other
-//    cherub's wing in the middle of the house (6:27).
-function uwDrawCherubFront(x,y){
-  const G=UW_GOLD, OL='#4a3810', cx=x+40;
-  ctx.fillStyle='rgba(0,0,0,.20)'; ctx.beginPath(); ctx.ellipse(cx,y+46,12,2.5,0,0,7); ctx.fill();
-  // the wings: broad at the shoulder, tapering to the tips at either edge of the span
-  const wing=(dir)=>{ for(let i=0;i<38;i++){ const t=i/38, h=Math.round(16-11*t), top=y+9+Math.round(t*4);
-      const wx = dir<0 ? cx-7-i : cx+6+i;
-      px(wx,top-1,1,h+2,OL); px(wx,top,1,h, (i%5===0)?G.D:G.G); px(wx,top,1,Math.max(2,h>>2),G.L); } };
-  wing(-1); wing(1);
-  px(x,y+13,1,6,OL); px(x+79,y+13,1,6,OL);                                    // the tips, touching
-  // the body: robed, standing, arms folded; a plain gold head, bowed toward the room
-  px(cx-9,y+8,18,39,OL);
-  px(cx-8,y+19,16,27,G.G); px(cx-8,y+19,4,27,G.L); px(cx+5,y+19,3,27,G.D);
-  for(let i=0;i<3;i++) px(cx-4+i*4,y+30,1,15,G.D);                             // folds
-  px(cx-6,y+22,12,4,G.L); px(cx-6,y+25,12,1,G.D);                              // arms folded
-  px(cx-5,y+9,10,10,G.G); px(cx-5,y+9,3,10,G.L); px(cx+3,y+11,2,6,G.D);         // head
-  px(cx-4,y+17,8,2,G.D);                                                        // bowed
-}
-// ── THE HUMBLE CHEST (Zak): a plain wooden box between the cherubim, tied
-//    with cord, no gold on it at all. Drawn as an object centred on the
-//    room's middle line (the seam between two tiles); its footprint is the
-//    two tiles it straddles. Holds the Wooden Cross.
-function uwDrawHumbleChest(x,y,open){               // x,y = top-left of the 2×1 footprint
-  const cx=x+16, W='#7a5a3a', WL='#9a7650', WD='#4e3822', CORD='#c8b890';
-  ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(cx,y+15,8,2,0,0,7); ctx.fill();
-  px(cx-7,y+6,14,9,W); px(cx-7,y+6,14,1,WL); px(cx-7,y+14,14,1,WD);
-  px(cx-7,y+6,1,9,WD); px(cx+6,y+6,1,9,WD); px(cx-3,y+7,1,7,WD); px(cx+2,y+7,1,7,WD);   // plank seams
-  if(open){ px(cx-7,y+2,14,4,WD); px(cx-6,y+3,12,2,'#2a1c10'); }
-  else { px(cx-7,y+4,14,3,WL); px(cx-7,y+4,14,1,'#b08a60');                            // the lid
-         px(cx-1,y+4,2,11,CORD); px(cx-7,y+10,14,1,CORD); px(cx,y+9,1,2,'#e8dcb8'); }    // cord and knot
-}
 // ── THE WOODEN CROSS: a homestead decoration (1 tile), plain timber on a
 //    cairn of stones. Deliberately humbler than the Champion's Cross.
 UW_DECOR_ITEMS.woodenCross = { name:'Wooden Cross', emoji:'✝️', kind:'uwWoodenCross', w:1 };
@@ -47029,62 +46622,6 @@ function uwDrawWoodenCross(x,y){
   px(x+7,y,2,13,'#7a5230'); px(x+7,y,1,13,'#9a6e44');                                  // upright
   px(x+3,y+3,10,2,'#7a5230'); px(x+3,y+3,10,1,'#9a6e44');                              // crossbeam
   px(x+8,y+5,1,1,'#4e3420'); px(x+7,y+8,1,2,'#5e4028');                                // grain
-}
-
-// ════════════════════════════════════════════════════════════════
-//  THE HOUSE, SEEN FROM THE COURTS (Zak: a building you walk into)
-//  Compact like the game's chapels: 14×10 tiles outside, bigger within.
-//  Hewn stone (6:7), a tall porch front, the side chambers as lower wings
-//  with narrow windows (6:4), cedar beams under a flat roof. Standing, but
-//  drowned: coral and weed creep over the ledges. The doorway is the two
-//  tiles at the bottom-centre of the footprint.
-// ════════════════════════════════════════════════════════════════
-function uwDrawTempleExterior(ox,oy){
-  const W=14*TILE, H=10*TILE, OL='#1a141c';
-  const ST='#c8bea0', STL='#ddd4b8', STD='#9a9078', STS='#7e7662';   // limestone: face, lit, shade, side
-  const CED='#6e4a2c', CEDD='#4e3420', GOLD='#c8a448', GOLDL='#f0d890';
-  const WEED='#4e7a52', WEEDL='#6a9a62', COR='#d8586a', CORL='#f08a96';
-  const h=(a,b)=>((a*374761393+b*668265263)>>>0);
-  // the shadow it casts on the sea floor
-  ctx.fillStyle='rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(ox+W/2+6, oy+H-2, W/2, TILE*0.55, 0,0,7); ctx.fill();
-  const ashlar=(x,y,w,hh)=>{ for(let r=0;r*6<hh;r++){ const yy=y+r*6; if(yy>=y+hh) break; px(x,yy,w,1,STD);
-      for(let c=((r&1)?4:0);c<w;c+=12) px(x+c,yy+1,1,Math.min(5,y+hh-yy-1),STD); } };
-  const block=(x,y,w,hh,roofH)=>{                       // one massing: flat cedar-edged roof over a stone face
-    px(x-1,y-1,w+2,hh+2,OL);
-    px(x,y,w,roofH,'#8a8070'); px(x,y,w,2,'#a89e88');           // the flat roof (stone over cedar)
-    px(x,y+roofH-3,w,3,CED); px(x,y+roofH-3,w,1,CEDD);           // the cedar beam-ends under its lip
-    for(let i=4;i<w-2;i+=6) px(x+i,y+roofH-2,2,2,CEDD);
-    px(x,y+roofH,w,hh-roofH,ST); px(x,y+roofH,2,hh-roofH,STL); px(x+w-2,y+roofH,2,hh-roofH,STD);
-    ashlar(x+2,y+roofH+2,w-4,hh-roofH-2);
-    px(x+w+1,y+roofH+2,3,hh-roofH-1,STS);                        // the side in shadow (the game's faked depth)
-  };
-  // the two side wings: the storied chambers, lower, with narrow windows
-  const wingY=oy+Math.round(H*0.38), wingH=H-Math.round(H*0.38);
-  block(ox,wingY,4*TILE,wingH,10); block(ox+10*TILE,wingY,4*TILE,wingH,10);
-  for(const wx of [ox, ox+10*TILE]) for(let s=0;s<3;s++) for(let k=0;k<3;k++){       // three storeys of narrow lights
-    const x=wx+8+k*18, y=wingY+16+s*24; px(x,y,3,9,'#2a2a34'); px(x,y,3,1,STD); px(x-1,y+9,5,1,STL); }
-  // the house itself, taller, behind the porch
-  const houseY=oy+Math.round(H*0.16);
-  block(ox+4*TILE,houseY,6*TILE,H-Math.round(H*0.16),12);
-  for(let k=0;k<5;k++){ const x=ox+4*TILE+8+k*18; px(x,houseY+18,3,12,'#2a2a34'); px(x-1,houseY+30,5,1,STL); }   // high windows
-  // the porch: the tallest front, centred, with the doorway
-  const pX=ox+5*TILE, pW=4*TILE, pY=oy;
-  block(pX,pY,pW,H,14);
-  px(pX+4,pY+16,pW-8,2,GOLD); px(pX+4,pY+16,pW-8,1,GOLDL);                          // a band of gold, faded
-  for(let i=0;i<6;i++){ const fx=pX+8+i*9; px(fx,pY+22,4,4,GOLD); px(fx+1,pY+23,2,2,GOLDL); }   // open flowers carved in the band
-  // the doorway: two tiles wide at the foot of the porch, an open dark mouth under a lintel
-  const dX=ox+6*TILE, dW=2*TILE, dY=oy+H-Math.round(TILE*2.2);
-  px(dX-3,dY-5,dW+6,5,STD); px(dX-3,dY-5,dW+6,1,STL);                              // the lintel
-  px(dX,dY,dW,oy+H-dY,'#0e1a22'); px(dX+2,dY+2,dW-4,oy+H-dY-2,'#142a36');
-  px(dX+dW/2-1,dY,2,oy+H-dY,'#0a141a');                                              // the doors stand open
-  px(dX-2,dY,2,oy+H-dY,'#5e4a30'); px(dX+dW,dY,2,oy+H-dY,'#5e4a30');                 // door leaves folded back
-  // the sea has had it a long time: weed on the ledges, coral at the footings, a few cracks
-  for(let i=0;i<W;i+=3){ const k=h(ox+i,oy)%7;
-    if(k<3){ px(ox+i,wingY+10,2,2+k,WEED); px(ox+i,wingY+10,1,1,WEEDL); }
-    if(k===4 && (ox+i<pX-4 || ox+i>pX+pW+4)) { px(ox+i,oy+H-5,3,4,COR); px(ox+i,oy+H-5,3,1,CORL); } }
-  for(let i=0;i<pW;i+=4){ const k=h(pX+i,1)%5; if(k<2) px(pX+i,pY+14,2,3+k,WEED); }
-  px(ox+4*TILE+30,houseY+40,1,9,STS); px(ox+4*TILE+31,houseY+48,1,6,STS);           // cracks
-  px(ox+11*TILE+12,wingY+40,1,8,STS); px(ox+11*TILE+13,wingY+47,1,5,STS);
 }
 
 // ════════════════════════════════════════════════════════════════
@@ -47108,7 +46645,7 @@ const UW_ARRIVE = [14, 37];              // where you stand when you come in
 const UW_PRAYER = {"L2": [10, 22], "L4": [19, 30], "L5": [10, 14], "L9": [19, 18]};
 const UW_LAMPSTANDS = [[10, 14], [10, 18], [10, 22], [10, 26], [10, 30], [19, 14], [19, 18], [19, 22], [19, 26], [19, 30]];
 const UW_INNER_DOOR = [[14, 12], [15, 12]];
-const UW_OBJFN = { uwDrawAltar:(x,y)=>uwDrawAltar(x,y), uwDrawMoltenSea:(x,y)=>uwDrawMoltenSea(x,y), uwDrawCherubFront:(x,y)=>uwDrawCherubFront(x,y), uwDrawTempleExterior:(x,y)=>uwDrawTempleExterior(x,y) };
+
 
 // ════════════════════════════════════════════════════════════════
 //  UNDERWATER — STATE
@@ -47119,7 +46656,7 @@ const UW_OBJFN = { uwDrawAltar:(x,y)=>uwDrawAltar(x,y), uwDrawMoltenSea:(x,y)=>u
 // ════════════════════════════════════════════════════════════════
 function uwFresh(){ return { v:1, from:null, at:null, visited:{}, chests:{}, tablets:{}, read:{},
   lamps:[], opened:false, livery:false, barding:false, quiz:false, pearls:0, sold:0,
-  met:{}, eldan:{ fish:false, kind:false } }; }
+  met:{}, eldan:{ fish:false, kind:false }, fun:{} }; }
 let uwSaved = uwFresh();
 const uw = { room:'courts', grid:null, W:0, H:0, solid:null, quiz:null, btn:null, lastKey:{}, t:0, hint:0 };
 // the live room's tables (rows, objects, people, tablets, chests)
@@ -47159,7 +46696,7 @@ const UW_QUIZ = [
 
 // ── the grid: the live room's rows -> tile codes; opened doors and taken tablets applied ──
 function uwBuildGrid(room){
-  if(room) uw.room=room;
+  if(room){ uw.room=room; dpEnter(); }
   const R=uwR(), g=R.rows.map(r=>[...r].map(ch=>UW_CHAR[ch]));
   if(uw.room==='temple' && uwSaved.opened) for(const [x,y] of UW_INNER_DOOR) g[y][x]=UW_T.GOLDFLOOR;
   for(const id in R.tablets) if(/^rec/.test(id) && uwSaved.tablets[id]){ const [x,y]=R.tablets[id]; g[y][x]=(UW_ZONE(x,y)==='temple')?UW_T.GOLDFLOOR:UW_T.SAND; }
@@ -47292,6 +46829,7 @@ function uwFrame(dt){
     if(dx&&dy){ const k=0.70710678; dx*=k; dy*=k; }
     if(dy<0) player.dir='up'; else if(dy>0) player.dir='down'; else if(dx<0) player.dir='left'; else if(dx>0) player.dir='right';
   }
+  if(!frozen&&dpRide(dt,dx,dy)){ dx=dy=0; uwThresholds(); }                 // carried by a vent
   player.moving=!!(dx||dy);
   if(player.moving){
     const spd=SPEED*1.4*(dt/16);                 // the Sea Dragon's swim: its overworld mounted pace
@@ -47300,8 +46838,9 @@ function uwFrame(dt){
     if(uwWalkable(Math.floor((nx+TILE/2)/TILE), cy)) player.x=nx;
     if(uwWalkable(Math.floor((player.x+TILE/2)/TILE), Math.floor((ny+TILE/2)/TILE))) player.y=ny;
     player.ftick=(player.ftick||0)+1; if(player.ftick%8===0) player.frame=((player.frame||0)+1)%4;
-    uwThresholds();
+    uwThresholds(); dpVent();
   }
+  dpTick(frozen?0:dt,dx,dy); if(frozen) DP.t+=dt;
   draw();                                        // the draw() hook routes to uwDraw()
 }
 // ── walking in and out of the house: the doorway in the courts, the threshold inside ──
@@ -47324,7 +46863,7 @@ function uwSyncButton(){
     const host=(mb && mb.parentNode) || document.getElementById('stage');   // a sibling of the mount button, on the stage
     if(host && document.createElement){
       const b=document.createElement('div'); b.setAttribute('id','uwSurfaceBtn'); b.textContent='⬆';
-      b.style.cssText='position:absolute;top:7px;right:110px;z-index:11;background:rgba(20,60,80,.88);border:1px solid #7fd0e8;color:#fff;font-size:calc(13px*var(--tx,1));width:30px;height:26px;border-radius:5px;display:none;align-items:center;justify-content:center;';
+      b.style.cssText='position:absolute;top:40px;right:8px;z-index:11;background:rgba(20,60,80,.88);border:1px solid #7fd0e8;color:#fff;font-size:calc(13px*var(--tx,1));width:30px;height:26px;border-radius:5px;display:none;align-items:center;justify-content:center;';
       const go=e=>{ if(e&&e.preventDefault) e.preventDefault(); uwSurfaceAsked(); };
       if(b.addEventListener){ b.addEventListener('touchstart',go,{passive:false}); b.addEventListener('mousedown',go); }
       host.appendChild(b); uw.btn=b;
@@ -47373,6 +46912,7 @@ function uwObjAction(k){
   if(k==='sea') say(['The Molten Sea: ten cubits brim to brim, standing upon twelve oxen, three looking to each quarter (1 Kings 7:23-25).','It was made for the priests to wash in. Now the whole sea washes over it.']);
   else if(k==='altar') say(['The altar of brass, long cold (2 Chronicles 4:1). No fire has burned here in an age.','Its horns still point to the four winds.']);
   else if(k==='humble') uwOpenChest('humble');
+  else if(k==='wreck') uwWreckAction();
   else if(k==='temple') say(['The house of the LORD, standing in the deep. Hewn stone, every block made ready before it was brought (1 Kings 6:7).','The way in is the doorway between the pillars.']);
   else say(['Two cherubim of olive wood overlaid with gold, ten cubits high. The wing of the one touches the one wall, the wing of the other the other wall, and their wings touch one another in the midst of the house (1 Kings 6:23-27).']);
 }
@@ -47381,9 +46921,10 @@ function uwPillar(fx){
   else say(['Boaz — “in it is strength.” The left pillar of the porch, brass, with lily-work and rows of pomegranates (1 Kings 7:21).']);
 }
 function uwOpenChest(k){
-  if(uwSaved.chests[k]){ showBanner('The chest hangs open. Nothing more here.', 1100); return; }
+  if(uwSaved.chests[k]){ showBanner(/^pearl/.test(k)?'The clam lies open. Its pearls are gone.':'The chest hangs open. Nothing more here.', 1100); return; }
   if(k==='humble' && !uwSaved.opened) return;
   const L=UW_CHEST_LOOT[k]; if(!L) return;
+  if(dpClamShut(k)){ showBanner('🦪 Shut tight. Keep still a moment, and it will open.',1500); return; }
   uwSaved.chests[k]=true;
   if(L.decor){ const it=DECOR_ITEMS[L.decor];
     homesteadDecor.inv[L.decor]=(homesteadDecor.inv[L.decor]||0)+1;
@@ -47434,7 +46975,9 @@ function uwTalkZebulun(){
     sayAs(N,['Ho! A knight, riding a dragon of the deep! Come in out of the water — well, out of MOST of it.',
       'I am Zebulun. My fathers’ blessing was that we would “dwell at the haven of the sea” (Genesis 49:13). I took it further than they meant.',
       'These are the courts of a house built long ago for the LORD’s name. The sea took the city; it never took the house.',
-      'I dive for pearls in the old chests. Bring me any you find — '+UW_PEARL_PRICE+' gold apiece, and a blessing thrown in free.']); return; }
+      'I dive for pearls. The great clams hold the best of them, and they do not like to be rushed. Bring me any you find — '+UW_PEARL_PRICE+' gold apiece, and a blessing thrown in free.']); return; }
+  if(DP.follow>0&&!(uwSaved.fun&&uwSaved.fun.shoal)){ if(!uwSaved.fun) uwSaved.fun={}; uwSaved.fun.shoal=true; uwSaved.pearls+=2; saveGame();
+    sayAs(N,['Ha! Would you look at that! The whole reef has come to my door!','You rang the old ship’s bell. My father used to say no one would ever get down to it again.','Here, two of my own. I have not laughed like that in an age.','🦪 +2 pearls']); return; }
   if(uwSaved.pearls>0){ const n=uwSaved.pearls, g=n*UW_PEARL_PRICE;
     uwSaved.pearls=0; uwSaved.sold+=n; gold+=g; saveGame();
     sayAs(N,['He weighs each pearl in his palm and holds it up to the lamplight.',
@@ -47528,36 +47071,6 @@ function uwEldanCheck(onLoad){
 }
 
 // ── drawing (the draw() hook) ──
-function uwDraw(){
-  if(!uw.grid) uwBuildGrid();
-  const vw=VIEW_TW*TILE, vh=VIEW_TH*TILE;
-  let camX=player.x-vw/2+TILE/2, camY=player.y-vh/2+TILE/2;
-  const mx=uw.W*TILE-vw, my=uw.H*TILE-vh;
-  camX = mx<0 ? mx/2 : Math.max(0,Math.min(camX,mx)); camY = my<0 ? my/2 : Math.max(0,Math.min(camY,my));
-  camX=Math.round(camX); camY=Math.round(camY);
-  ctx.fillStyle='#0e2230'; ctx.fillRect(0,0,VW,VH);
-  const x0=Math.max(0,Math.floor(camX/TILE)), y0=Math.max(0,Math.floor(camY/TILE));
-  const x1=Math.min(uw.W-1,Math.ceil((camX+vw)/TILE)), y1=Math.min(uw.H-1,Math.ceil((camY+vh)/TILE));
-  for(let ty=y0;ty<=y1;ty++) for(let tx=x0;tx<=x1;tx++) uwDrawTile(uw.grid[ty][tx], tx*TILE-camX, ty*TILE-camY, tx, ty);
-  // objects, people and the knight, sorted by their feet
-  const objs=[];
-  const R=uwR();
-  for(const k in R.obj){ const [fn,x,y,w,h]=R.obj[k];
-    if(x+w<x0-1||x>x1+1||y+h<y0-1||y>y1+1) continue;
-    objs.push({ sy:y+h, f:()=> k==='humble' ? uwDrawHumbleChest(x*TILE-camX,y*TILE-camY,!!uwSaved.chests.humble) : UW_OBJFN[fn](x*TILE-camX,y*TILE-camY) }); }
-  for(const k in R.npc){ const [x,y]=R.npc[k]; objs.push({ sy:y+1, f:()=> (k==='zebulun'?uwDrawZebulun:uwDrawTirzah)(x*TILE-camX,y*TILE-camY) }); }
-  objs.push({ sy:(player.y+TILE)/TILE+0.01, f:()=>{ const sx=Math.round(player.x-camX), sy=Math.round(player.y-camY);
-    drawSteedMounted(sx, sy, player.pet.id, player.dir||'down', player.moving ? ((Date.now()>>7)&1) : 1); /* the overworld's own frame rule */ uwDrawRiderBubbles(sx,sy); } });
-  objs.sort((a,b)=>a.sy-b.sy).forEach(o=>o.f());
-  // the water: tinted per zone (courts / the house within / the ruined chambers)
-  const lights=[];
-  if(uw.room==='temple') for(const [x,y] of UW_LAMPSTANDS) if(uwLampLit(x,y)) lights.push([x*TILE-camX+8, y*TILE-camY+1]);
-  const zone=(x0p,y0p,x1p,y1p,z)=>{ const L=Math.max(0,x0p*TILE-camX), T=Math.max(0,y0p*TILE-camY), R=Math.min(vw,x1p*TILE-camX), B=Math.min(vh,y1p*TILE-camY);
-    if(R<=L||B<=T) return; ctx.save(); ctx.beginPath(); ctx.rect(L,T,R-L,B-T); ctx.clip(); uwDrawWaterOverlay(vw,vh,camX,camY,z, z==='temple'?lights:[]); ctx.restore(); };
-  if(uw.room==='courts') zone(0,0,uw.W,uw.H,'garden');
-  else { zone(0,0,10,uw.H,'ruins'); zone(20,0,uw.W,uw.H,'ruins'); zone(10,0,20,2,'ruins'); zone(10,40,20,uw.H,'ruins'); zone(10,2,20,40,'temple'); }
-  drawCross();
-}
 // the dive markers on the overworld: drawn over the deep-water tile, never stamped
 // into WORLD, so the world fingerprint is untouched (drawTile hook)
 function uwMarkerAt(tx,ty){ return UW_ON && place.kind==='overworld' && UW_SPOTS.some(s=>s.x===tx&&s.y===ty); }
@@ -47598,9 +47111,10 @@ function uwQuestRows(active, done){
   else done.push(['The Drowned House','The house is filled with light. ✓','#2f5434']);
   if(!uwSaved.quiz) active.push(['The Keeper’s Records','Record tablets found: <b>'+rec+'</b> of 3'+(rec>=3?' — return to Tirzah. ✓':'.'),rec>=3?'#7a5c28':'#2f5434']);
   else done.push(['The Keeper’s Records','Tirzah’s questions answered. ✓','#2f5434']);
+  { const f=uwSaved.fun||{}, w=[f.bell,f.whale].filter(Boolean).length; if(w<2) active.push(['Wonders of the Reef',(f.bell?'':'A wrecked ship lies in the south-west, her bell still hanging. ')+(f.whale?'':'A whale passes over the courts. Swim beneath her a while.'),'#2f5434']); else done.push(['Wonders of the Reef','You rang the ship’s bell and heard the whale sing. ✓','#2f5434']); }
   const left=Object.keys(UW_CHEST_LOOT).filter(k=>!uwSaved.chests[k]).length;
-  if(left) active.push(['Treasures of the Deep','Chests still unopened: <b>'+left+'</b>. Pearls carried: <b>'+uwSaved.pearls+'</b>.','#2f5434']);
-  else done.push(['Treasures of the Deep','Every chest opened. ✓','#2f5434']);
+  if(left) active.push(['Treasures of the Deep','Chests and clams still unopened: <b>'+left+'</b>. Pearls carried: <b>'+uwSaved.pearls+'</b>.','#2f5434']);
+  else done.push(['Treasures of the Deep','Every chest and clam opened. ✓','#2f5434']);
 }
 
 // ── registrations: object mutation only, so no hook is needed for these ──
@@ -47608,12 +47122,215 @@ if(UW_ON){
   LIVERIES.deepwater = UW_LIVERY;
   for(const k in UW_DECOR_ITEMS) DECOR_ITEMS['uw_'+k]=UW_DECOR_ITEMS[k];
   RTRACKS.underwater = { src:'underwater.mp3', el:null, dead:false, want:false, vol:0.50 };
-  PORTRAITS['zebulun the pearl-diver']=(q)=>uwPortraitZebulun(q);
-  PORTRAITS['tirzah, keeper of the records']=(q)=>uwPortraitTirzah(q);
   PORTRAIT_ALIAS['zebulun']='zebulun the pearl-diver';
   PORTRAIT_ALIAS['tirzah']='tirzah, keeper of the records';
 }
 
+// 🌊 THE DEEP, painted: the drowned courts and the house within. st 0: as the waters left it. st 1: the house filled with light.
+const DPA=(()=>{ const {P,E,Q}=MP2, O='#0c1a34', {at,al,pix,glow}=SFR.kit, h2=(x,y,s)=>sfArt().h2(x,y,s), vn=(x,y,s)=>sfArt().vn(x,y,s), PI=Math.PI, T=16, S=(a,b)=>v=>v?b:a, G=()=>MP2.g();
+ const line=(pts,w,c)=>{ for(let i=0;i<pts.length-1;i++){ const [a,b]=pts[i],[d,e]=pts[i+1], n=Math.max(1,Math.ceil(Math.hypot(d-a,e-b)*1.6)); for(let k=0;k<=n;k++){ const t=k/n, W=typeof w==='function'?w((i+t)/(pts.length-1)):w; E(a+(d-a)*t,b+(e-b)*t,W,W,c); } } };
+ const ol=(pts,w,c,o=.7)=>{ line(pts,typeof w==='function'?t=>w(t)+o:w+o,O); line(pts,w,c); };
+ const SAND=S(['#184560','#22607a','#30798c','#48979c','#7cc4b8'],['#2f7f94','#48a2aa','#6cc2bc','#a0dcc8','#e4f8dc']), FL=S(['#1c3258','#2c4a76','#42678f','#6590ae','#a0ccd6'],['#43748c','#6698aa','#90bec4','#bce0da','#f4fff0']);
+ const ST=S(['#1a2c4c','#2e4870','#4b6e94','#7ba2bc','#bcdce2'],['#4c5f7c','#8398a6','#bcc8c4','#eee8d2','#ffffff']), GD=S(['#4a4028','#8a7a3c','#c0ac5c','#ecdf9c'],['#8a5a18','#d09a30','#f8d060','#fff6c0']), BR=S(['#3a2c28','#785634','#a87e48','#dcb878'],['#5a3418','#a86a2c','#d89c4c','#ffdc98']), VD=S(['#1f5a5c','#3f9488','#80ccb0'],['#2a7a68','#52b896','#a8ecc8']);
+ const web=(x,y)=>{ const u=x+vn(x/19,y/19,3)*16,v=y*1.25+vn(x/17,y/15,4)*16; return Math.min(Math.abs(vn(u/12,v/12,5)-.5),Math.abs(vn(u/10+40,v/10,6)-.5)); };
+ const R=k=>UW_ROOMS[k], cell=(r,x,y)=>r.rows[y]&&r.rows[y][x]||'k';
+ // ── the sea floor of the courts, and the old paving under its drift of sand; a processional way, half buried, runs south to the rising waters
+ function courtsC(st){ const r=R('courts'), C=SAND(st), F=FL(st), D=S('#0a2440','#14506a')(st); return (x,y)=>{ const jx=(vn(x/7,y/7,11)-.5)*9, jy=(vn(x/7+9,y/7,12)-.5)*9, tx=Math.floor((x+jx)/T), ty=Math.floor((y+jy)/T), c=cell(r,tx,ty);
+   if(c==='k'){ const n=vn(x/6,y/12,13); return n>.6?S('#123a50','#1c6474')(st):n>.35?D:S('#081c34','#104458')(st); }
+   let pv=tx>=19&&tx<=32&&ty>=4&&ty<=22; const wx=x-26*T-8+8+Math.sin(y/60)*5; if(!pv&&y>22*T&&y<43*T&&Math.abs(wx)<27+jx) pv=vn(x/15,y/13,14)>.3+Math.max(0,(y-22*T)/(21*T))*.2;
+   const g=web(x,y), k=g<.011+.012*vn(x/40,y/34,22)?1+(vn(x/30,y/26,23)>.6?1:0):0;
+   if(pv){ const rw=Math.floor(y/14), o=(rw&1?12:0), sx=((x+o)%24+24)%24, sy=((y%14)+14)%14, id=h2(Math.floor((x+o)/24),rw,15), dr=vn(x/11,y/9,16); if(dr>.7) return C[Math.min(4,1+k+(dr>.76?1:0))]; if(sx<.8||sy<.8) return F[0]; if(sx<1.6||sy<1.6) return F[3]; if(sx>23||sy>13) return F[0]; const n=vn(x/4,y/3,17)+id*.5-.25; let v=n>.66?2:n<.26?0:1; if(id>.86&&Math.abs(sx-12+(sy-7)*.8+vn(y/2,1,18)*4)<.6) return F[0]; return F[Math.min(4,v+k)]; }
+   const rp=Math.sin((y+Math.sin(x/21)*4+vn(x/26,y/20,19)*16)*.85), n=vn(x/22,y/18,20)*1.1+rp*.17+(h2(x*2|0,y*2|0,21)-.5)*.12; let v=n>.78?2:n>.4?1:0; return C[Math.min(4,v+k)]; }; }
+ // ── growing things ──
+ const CC=[['#8a2448','#e04a6a','#ff94a4'],['#a04418','#f08a3a','#ffd08a'],['#4a2a8c','#9a5ae0','#dcaaff'],['#947018','#f0c83c','#fff4a0'],['#a03a78','#f078b8','#ffc8e8'],['#0e6a70','#30c0b4','#a4fae0']];
+ const shd=(rx,ry,x=1)=>E(x,0,rx,ry,'rgba(4,16,44,.34)');
+ const coral=(v,st)=>{ const C=CC[v%6], k=Math.floor(v/6)%5; shd(8,2.6); if(!st&&v%3===0) glow(0,-6,14,C[1],.16);
+  if(k===0){ const br=(x,y,a,l,w)=>{ const X=x+Math.cos(a)*l,Y=y+Math.sin(a)*l; return [[x,y],[X,Y],w,a,l]; }, L=[]; const go=(x,y,a,l,w,d)=>{ const b=br(x,y,a,l,w); L.push(b); if(d) for(const s of [-.55,.5]) go(b[1][0],b[1][1],a+s+(h2(v,d,30+s*9)-.5)*.3,l*.74,w*.78,d-1); }; go(0,0,-PI/2,7,1.7,3); for(const [a,b,w] of L) line([a,b],w+.8,O); for(const [a,b,w] of L) line([a,b],w,C[1]); for(const [a,b,w] of L) line([[a[0]-.5,a[1]-.3],[b[0]-.5,b[1]-.4]],w*.4,C[2]); for(const [a,b,w,an,l] of L) if(l<3.2) E(b[0],b[1],.9,.9,C[2]); }
+  else if(k===1){ E(0,-5,8.2,6.6,O); E(0,-5,7.5,5.9,C[1]); E(-1.4,-6.6,5,3.6,C[2]); for(let i=0;i<9;i++){ const y=-9.6+i*1.15; for(let x=-6.6;x<6.8;x+=.5) if((x/7.2)**2+((y+5)/5.5)**2<1&&h2(i,x*2,31)>.2) P(x,y+Math.sin(x*1.7+i*2.1)*.7,.5,.5,C[0]); } P(-7,-1.2,14,1.4,C[0]); }
+  else if(k===2){ for(const [x,y,w] of [[0,0,9],[-2,-5,7.4],[2.4,-9.6,5.6]]){ P(x-1.3,y-4.6,2.6,5,O); P(x-.7,y-4.4,1.4,4.6,C[0]); E(x,y-5,w+.7,2.7,O); E(x,y-4.8,w,2,C[0]); E(x,y-5.5,w,1.8,C[1]); E(x-w*.2,y-5.9,w*.66,1,C[2]); for(let i=0;i<5;i++) P(x-w+.8+i*w*.42,y-4.4,.8,1.2,C[2]); } }
+  else if(k===3){ for(const [x,H,w] of [[-4.6,10,2.4],[4.6,8,2.3],[-1,15,2.9],[2.6,12,2.3]]){ P(x-w-.7,-H,w*2+1.4,H+.4,O); P(x-w,-H,w*2,H,C[1]); P(x-w,-H,w*.7,H,C[2]); P(x+w*.4,-H,w*.6,H,C[0]); E(x,-H,w+.7,1.7,O); E(x,-H,w,1.1,C[2]); E(x,-H+.1,w*.6,.6,C[0]); for(let i=0;i<3;i++) P(x-w*.2,-H+3+i*3,w*.8,.7,C[0]); } }
+  else { P(-1,-3,2,3.4,O); for(let i=0;i<=26;i++){ const a=PI*1.03+i/26*PI*.94, L=11+Math.sin(i*2.3)*1.6; line([[0,-1.6],[Math.cos(a)*L*.95,-1.6+Math.sin(a)*L*1.15]],1.1,O); } for(let i=0;i<=26;i++){ const a=PI*1.03+i/26*PI*.94, L=10.6+Math.sin(i*2.3)*1.6; line([[0,-1.6],[Math.cos(a)*L*.95,-1.6+Math.sin(a)*L*1.15]],.5,i%3?C[1]:C[2]); } for(let r=3;r<11;r+=2) for(let i=0;i<=30;i++){ const a=PI*1.05+i/30*PI*.9; P(Math.cos(a)*r*.95,-1.6+Math.sin(a)*r*1.15,.6,.5,C[1]); } } };
+ const GR=S([['#0f4a50','#1d7064','#46a07c'],['#154e44','#2a7a58','#64b070']],[['#1e7a5c','#36a86a','#86dc84'],['#248a4c','#4cc068','#b4f08c']]);
+ const grass=(x,y,st,ph=0)=>{ const C=GR(st)[(x+y)&1]; for(let i=0;i<9;i++){ const X=-8+h2(x*9+i,y,32)*16, Y=-h2(x,y*9+i,33)*9, H=7+h2(x+i,y+i,34)*9, sw=(h2(x,i,35)-.3)*5+Math.sin(x*.9+y*.6)*1.4+ph*1.3; for(let k=0;k<H;k+=.5){ const t=k/H; P(X+sw*t*t-.35,Y-k,1.5*(1-t*.6),.6,t>.7?C[2]:t>.25?C[1]:C[0]); } } };
+ const kelp=(x,y,st,deep,wv=0)=>{ const C=deep?S(['#0f3a4a','#154c56','#1e6260'],['#186c6c','#218478','#38a084'])(st):S(['#134a48','#227058','#5aa468'],['#1f7a58','#3aa860','#a0e070'])(st); for(let j=0;j<2;j++){ const X=-4+j*8+(h2(x,y*3+j,36)-.5)*5, H=deep?30:40+h2(x+j,y,37)*16, ph=h2(x,y+j,38)*6; const px_=k=>X+Math.sin(k/11+ph+wv*1.571)*2.6*(k/H+.3); for(let k=0;k<H;k+=.5) P(px_(k)-1.4,-k,2.8,.6,O); for(let k=4;k<H;k+=5){ const s=(k/5|0)&1?1:-1, a=px_(k); if(!deep) Q([[a,-k+.9],[a+s*4.6,-k-3.2],[a+s*8.4,-k-1.2],[a+s*4.4,-k+1.6]],O); Q([[a,-k],[a+s*4.6,-k-2.4],[a+s*7.4,-k-1.2],[a+s*4,-k+.8]],C[1]); Q([[a,-k],[a+s*4.6,-k-2.4],[a+s*7.4,-k-1.2],[a+s*4,-k-.9]],C[2]); if(!deep) E(a+s*1.2,-k-.4,.9,.9,C[2]); } for(let k=0;k<H;k+=.5) P(px_(k)-.7,-k,1.4,.6,k%6<3?C[1]:C[2]); } };
+ const rock=(v,st)=>{ const C=ST(st); shd(9,3); Q([[-8.6,.8],[-8.6,-5],[-4.6,-10.6],[2.4,-11.6],[8,-6.6],[8.8,.8]],O); Q([[-7.9,.2],[-7.9,-4.8],[-4.3,-9.8],[2.2,-10.8],[7.2,-6.2],[8,.2]],C[1]); Q([[-7.2,-5],[-4.3,-9.8],[2.2,-10.8],[4,-8.6],[-1,-5.6]],C[3]); Q([[-1,-5.6],[4,-8.6],[7.2,-6.2],[8,.2],[1,.2]],C[0]); const g=GR(st)[1]; E(-3,-8.6,3.4,1.5,g[1]); E(-4,-9.2,1.8,.7,g[2]); for(let i=0;i<4;i++){ const X=2+h2(i,v,39)*4,Y=-5+h2(i,v,40)*4; E(X,Y,1.1,.9,C[4]); P(X-.3,Y-.3,.7,.6,O); } };
+ // broken courses of the old city, some with an arch of sky still in them
+ const ruin=(v,st)=>{ const C=ST(st), H=15+v%3*5; shd(10,3); P(-8.7,-H,17.4,H+.8,O); pix(-8,-H+.6,16,H,(x,y)=>{ const t=-H+1+vn(x/3,v,41)*6; if(y<t) return null; if(y<t+1.2) return C[4]; const r=Math.floor(-y/5), o=r&1?4:0, f=((-y%5)+5)%5, q=((x+o)%8+8)%8; return f<.6||q<.6?C[0]:x<-5?C[3]:x>5?C[1]:vn(x/3,y/3,42+v)>.55?C[2]:C[1]; }); const g=GR(st)[1]; for(let i=0;i<7;i++){ const X=-8+i*2.4,L=1.5+h2(i,v,43)*5; P(X,-H+5,1.5,L,g[i&1]); P(X,-H+5,.5,L,g[2]); } at(6,-1,()=>{ G().scale(.45,.45); coral(v+1,st); }); };
+ const stump=(v,st)=>{ const C=ST(st); shd(8,3); P(-7.6,-4,15.2,4.6,O); P(-7,-3.4,14,3.4,C[2]); P(-7,-3.4,14,1,C[4]); P(-5.7,-26,11.4,23,O); pix(-5,-25.4,10,22,(x,y)=>{ if(y<-25+vn(x/2,1,44)*6) return null; const f=((x+5)%2.5); return x<-3?C[4]:f<.6?C[0]:x>2.4?C[1]:C[3]; }); P(-6,-8,12,2.6,GR(st)[1][1]); };
+ // a giant clam: shut, or open with the light in it
+ const clam=(st,open,bare)=>{ const C=S(['#3a3068','#6a58a0','#a08cd0','#dcd0f4'],['#6a4a90','#a07cc8','#d8b4f0','#fff0ff'])(st); shd(10,3); if(open){ if(!bare) glow(0,-7,17,'#d8f4ff',.4); Q([[-9.6,-5],[-10,-12],[-5,-17],[0,-15.4],[5,-17],[10,-12],[9.6,-5]],O); Q([[-8.8,-5.6],[-9.2,-11.6],[-4.8,-16],[0,-14.4],[4.8,-16],[9.2,-11.6],[8.8,-5.6]],C[1]); for(let i=-3;i<=3;i++) line([[i*1.1,-6],[i*2.8,-13.4+Math.abs(i%2)]],.6,C[2]); E(0,-6,8.4,2.8,'#ff9cc0'); E(0,-5.8,6.6,1.9,'#ffd0e0'); }
+  Q([[-10.4,-5.4],[-5,-3.6],[0,-5.6],[5,-3.6],[10.4,-5.4],[8.4,.4],[0,1.6],[-8.4,.4]],O); Q([[-9.6,-4.6],[-5,-2.9],[0,-4.8],[5,-2.9],[9.6,-4.6],[7.8,-.2],[0,.9],[-7.8,-.2]],C[1]); for(let i=-3;i<=3;i++) line([[i*1.6,.2],[i*3,-3.6+(i&1)]],.6,C[2]); if(!open){ Q([[-10.4,-5],[-6,-10],[0,-11.4],[6,-10],[10.4,-5],[5,-3.4],[0,-5.2],[-5,-3.4]],O); Q([[-9.4,-5.2],[-5.6,-9.3],[0,-10.6],[5.6,-9.3],[9.4,-5.2],[5,-4.2],[0,-6],[-5,-4.2]],C[2]); for(let i=-3;i<=3;i++) line([[i*1.1,-9.8],[i*2.7,-5.6]],.5,C[3]); } else if(!bare){ E(0,-7.4,3,2.9,O); E(0,-7.4,2.4,2.3,'#e8f0ff'); E(-.7,-8.2,1.1,1,'#ffffff'); } };
+ const chest=(st,open)=>{ const B=BR(st), W=S(['#3a2630','#6a4438','#946448'],['#5a3420','#96602e','#cc9050'])(st); shd(9,3); P(-8.6,-9,17.2,9.6,O); P(-8,-8.4,16,8.4,W[1]); P(-8,-1.4,16,1.4,W[0]); for(let i=0;i<2;i++) P(-8,-5.6+i*2.6,16,.5,W[0]); if(open){ P(-8.6,-18,17.2,9.6,O); P(-8,-17.4,16,8.4,W[0]); P(-8,-17.4,16,1.2,W[2]); P(-7.4,-11.4,14.8,3,'#140c1c'); } else { Q([[-8.6,-8],[-8,-12.6],[-5,-15],[5,-15],[8,-12.6],[8.6,-8]],O); Q([[-7.9,-8.6],[-7.4,-12.3],[-4.7,-14.3],[4.7,-14.3],[7.4,-12.3],[7.9,-8.6]],W[2]); P(-7.7,-10,15.4,1.4,W[1]); } for(const x of [-6.6,4.8]){ const t=open?-8:-14; P(x,t,1.9,-t,B[2]); P(x,t,.6,-t,B[3]); } if(!open){ P(-2.2,-10,4.4,5,O); P(-1.6,-9.4,3.2,3.8,B[2]); P(-.4,-8.2,.9,1.7,O); } at(7,.6,()=>{ G().scale(.4,.4); coral(3,st); }); E(-6,-.2,2,1.2,'#e8f0ff'); };
+ const tablet=(st,rec)=>{ const C=ST(st); shd(8,2.6); P(-8,-3,16,3.8,O); P(-7.4,-2.4,14.8,2.6,C[1]); P(-7.4,-2.4,14.8,.8,C[3]); Q([[-6.4,-2],[-6.4,-15],[-3.4,-18.6],[3.4,-18.6],[6.4,-15],[6.4,-2]],O); Q([[-5.7,-2.6],[-5.7,-14.7],[-3.1,-17.9],[3.1,-17.9],[5.7,-14.7],[5.7,-2.6]],C[2]); Q([[-5.7,-2.6],[-5.7,-14.7],[-3.1,-17.9],[-2,-17.9],[-4.4,-14.4],[-4.4,-2.6]],C[4]); for(let i=0;i<5;i++) for(let j=0;j<4-(i==4);j++) P(-3.4+j*2,-14.4+i*2.3,1.4,1,rec?'#c8f0a0':C[0]); if(rec) glow(0,-9,13,'#c8f0a0',.24); E(4,-3,2.4,1.2,GR(st)[1][1]); };
+ const current=(st)=>{ const g=G(); for(let i=0;i<6;i++) al(.09,()=>Q([[-9+i,0],[-7+i*.8,-74],[7-i*.8,-74],[9-i,0]],'#d8fbff')); E(0,-1,9.6,4.4,'rgba(200,250,255,.25)'); for(let i=0;i<22;i++){ const a=i/22*6.283; P(Math.cos(a)*9-.6,-1+Math.sin(a)*4-.4,1.5,1,i%3?'#a8ecf4':'#ffffff'); } };
+ const bub=r=>{ E(0,0,r,r,'rgba(168,236,250,.8)'); E(0,0,r*.6,r*.6,'rgba(70,160,190,.7)'); P(-r*.5,-r*.6,.6,.6,'#ffffff'); };
+ // a vent in the sand, with the bubbles always wanting out of it
+ const vent=st=>{ const C=ST(st), D=SAND(st); E(0,-1,9,4,D[0]); E(0,-1.6,7.6,3.4,O); E(0,-2,7,3,C[2]); E(-1,-2.6,5,1.8,C[4]); E(0,-2.4,3.8,1.5,O); E(0,-2.2,2.8,1,'#8af0ff'); glow(0,-4,13,'#a8f4ff',.3); for(const [x,y] of [[-7,1],[6,1.4],[8,-2]]){ E(x,y,2,1.4,O); E(x,y-.2,1.4,.9,C[3]); } };
+ // ── the great bronzes ──
+ const pillar=(st,H=74)=>{ const B=BR(st), V=VD(st); shd(12,4,3); for(const [w,y,h] of [[9.6,-3,3.6],[8.2,-6,3.4]]){ P(-w-.7,y-.7,w*2+1.4,h+1.4,O); P(-w,y,w*2,h,B[2]); P(-w,y,w*2,.9,B[3]); P(w*.4,y,w*.6,h,B[1]); } P(-6.2,-H+16,12.4,H-21,O); pix(-5.5,-H+16,11,H-22,(x,y)=>{ const n=vn(x/3,y/9,46); if(n>.7) return V[n>.76?2:1]; const f=((x+5.5)%2.2); return x<-3.4?B[3]:f<.5?B[0]:x>2.6?B[1]:B[2]; }); for(const y of [-H+34,-H+50]){ P(-6.8,y,13.6,2.6,O); P(-6.2,y+.6,12.4,1.4,B[2]); P(-6.2,y+.6,5,1.4,B[3]); }
+  E(0,-H+14,9.6,6,O); E(0,-H+14,8.9,5.3,B[2]); E(-2.4,-H+12.6,5,3,B[3]); for(let i=-4;i<=4;i++) for(let j=0;j<4;j++) if(Math.abs(i)<4||j==1||j==2) P(i*2-.4+(j&1),-H+10.4+j*2,.8,.8,B[0]); for(let i=0;i<8;i++){ E(-7.7+i*2.2,-H+18.6+Math.sin(i/7*PI)*1.6,1.5,1.5,O); E(-7.7+i*2.2,-H+18.4+Math.sin(i/7*PI)*1.6,1,1,'#d84a4a'); } for(const [x,k] of [[-7,-1],[7,1],[-3.6,-.5],[3.6,.5],[0,0]]) { Q([[x-3,-H+9],[x-2.6+k*2,-H+2],[x+k*4,-H-3],[x+2.6+k*2,-H+2],[x+3,-H+9]],O); Q([[x-2.3,-H+9],[x-2+k*2,-H+2.4],[x+k*3.6,-H-1.4],[x+2+k*2,-H+2.4],[x+2.3,-H+9]],B[2]); Q([[x-2.3,-H+9],[x-2+k*2,-H+2.4],[x+k*3.6,-H-1.4],[x-.4+k*2,-H+3],[x-.6,-H+9]],B[3]); } };
+ const altar=st=>{ const B=BR(st), V=VD(st); shd(19,5,3); P(-16.7,-22,33.4,23,O); pix(-16,-21.4,32,21.6,(x,y)=>{ const n=vn(x/5,y/4,47); if(y>-3) return B[y>-2.2?0:3]; if(n>.72) return V[1]; const a=((x+16)%8),b=((y+22)%9); if(a<.7||b<.7) return B[0]; if(a<1.4||b<1.4) return B[3]; return x>9?B[1]:B[2]; }); Q([[-17,-21],[-15,-31],[15,-31],[17,-21]],O); Q([[-16,-21.8],[-14.2,-30.2],[14.2,-30.2],[16,-21.8]],B[2]); Q([[-12.4,-23],[-11.2,-29],[11.2,-29],[12.4,-23]],'#1c1420'); for(let i=0;i<9;i++) P(-11+i*2.6,-29,.9,6,B[1]); if(st) for(let i=0;i<9;i++) E(-9+i*2.3,-25+h2(i,1,48)*2,1.4,1,'#ffb050'); for(const [x,y] of [[-15,-29],[15,-29],[-16,-20],[16,-20]]){ Q([[x-2.8,y+1.4],[x+(x<0?-2.6:2.6),y-7],[x+2.8,y+1.4]],O); Q([[x-2,y+.8],[x+(x<0?-2:2),y-5.4],[x+2,y+.8]],B[3]); } at(-14,0,()=>{ G().scale(.5,.5); coral(7,st); }); };
+ const sea=st=>{ const B=BR(st), V=VD(st), W=S(['#1a5a9a','#3a8cc8','#a8e4f4'],['#2a80d0','#5ab8f0','#ffffff'])(st); shd(27,7,3); const ox=(x,y,s,f)=>at(x,y,()=>{ G().scale(s*f,s); P(-5,-9,10,6.6,O); for(const a of [-4.4,2.2]) P(a-.6,-4,3.4,4.8,O),P(a,-3.6,2.2,3.8,B[1]); P(-4.4,-8.4,8.8,5.4,B[2]); P(-4.4,-8.4,8.8,1.4,B[3]); E(0,-9.6,4,3.6,O); E(0,-9.6,3.3,2.9,B[2]); E(0,-8.2,2,1.4,B[3]); P(-1.8,-10.4,.9,.9,O); P(1,-10.4,.9,.9,O); for(const s of [-1,1]){ line([[s*2.6,-11.6],[s*5,-12.4],[s*5.2,-14.4]],1.2,O); line([[s*2.6,-11.6],[s*5,-12.4],[s*5.2,-14.4]],.6,B[3]); } });
+  for(const [x,y,s,f] of [[-20,-4,1,1],[20,-4,1,-1],[-13,0,1.15,1],[0,2,1.2,1],[13,0,1.15,-1]]) ox(x,y,s,f); Q([[-26.6,-30],[-22,-14],[-14,-9.6],[14,-9.6],[22,-14],[26.6,-30]],O); pix(-26,-30,52,20,(x,y)=>{ const t=(y+30)/20, w=25.6-t*t*12; if(Math.abs(x)>w) return null; const n=vn(x/6,y/5,49); if(n>.74) return V[1]; if((y>-24.6&&y<-22.8||y>-21&&y<-19.2)&&((x+60)%4)<2) return B[0]; return x<-w*.5?B[3]:x>w*.55?B[1]:B[2]; }); E(0,-31,27.6,9.4,O); E(0,-31.4,26.8,8.6,B[3]); E(0,-30.8,24.6,7.2,B[0]); E(0,-30.4,23.6,6.4,W[0]); E(-3,-31,17,4,W[1]); for(let i=0;i<14;i++) P(-19+h2(i,1,50)*36,-34+h2(i,2,50)*7,2.5+h2(i,3,50)*4,.7,W[2]); for(let i=0;i<24;i++){ const a=i/24*6.283; const X=Math.cos(a)*26.4,Y=-31.2+Math.sin(a)*8.6; Q([[X-2,Y+1],[X,Y-2.4],[X+2,Y+1]],i%2?B[2]:'#fff0c0'); } };
+ const laver=st=>{ const B=BR(st), V=VD(st); shd(9,3); for(const x of [-5.6,5.6]){ E(x,-2.6,3.6,3.6,O); E(x,-2.6,2.9,2.9,B[2]); E(x,-2.6,1.7,1.7,O); P(x-.4,-5,.8,4.8,B[3]); P(x-2.4,-3,4.8,.8,B[3]); } P(-7.6,-12,15.2,8,O); P(-7,-11.4,14,6.8,B[2]); P(-7,-11.4,14,1,B[3]); P(-5.6,-9.6,4.6,4,B[0]); P(1,-9.6,4.6,4,B[0]); E(-3.3,-7.8,1.4,1.2,B[3]); E(3.3,-7.8,1.4,1.2,B[3]); Q([[-8.6,-17],[-5,-11.6],[5,-11.6],[8.6,-17]],O); Q([[-7.8,-16.6],[-4.7,-12.3],[4.7,-12.3],[7.8,-16.6]],V[1]); E(0,-17,8.8,3,O); E(0,-17,8.1,2.4,V[2]); E(0,-16.8,6.6,1.6,'#2a78b4'); P(-4,-17.4,4,.6,'#a8e4f4'); };
+ // ── the house, from the courts. foot at the bottom middle; 224 wide ──
+ const face=(x,y,w,h,C,sd,fn)=>pix(x,y,w,h,(X,Y)=>{ if(fn){ const q=fn(X,Y); if(q!==undefined) return q; } const r=Math.floor((Y+400)/7), o=(r&1)*7, f=((Y+400)%7), q=((X+o)%14+14)%14, id=h2(Math.floor((X+o)/14),r,sd); if(f<.6||q<.6) return C[1]; if(f<1.2||q<1.2) return C[4]; const n=vn(X/5,Y/4,sd)+id*.5-.25; const e=(X-x)/w; return e>.93?C[1]:n>.68?C[4]:n<.24?C[2]:C[3]; });
+ const palm=(x,y,c,d)=>{ P(x-.5,y-6,1.1,7,d); for(const [a,b] of [[-3.6,-5],[3.6,-5],[-3.2,-8],[3.2,-8],[0,-9.6]]) line([[x,y-6],[x+a,y+b]],.6,c); }, flower=(x,y,c,d)=>{ for(let i=0;i<6;i++) E(x+Math.cos(i*1.047)*2.2,y+Math.sin(i*1.047)*2.2,1.2,1.2,c); E(x,y,1.1,1.1,d); };
+ function temple(st){ const C=ST(st), g=GD(st), W=st?'#fff0a8':'#0c1c38', CD=S(['#2a2030','#4e3a3c','#7a5a4a'],['#5a3418','#8e5a2c','#c08a4c'])(st), gr=GR(st)[1]; E(8,2,120,14,'rgba(4,16,44,.36)');
+  const win=(x,y,h)=>{ Q([[x-3.6,y],[x-3.6,y-h+3],[x,y-h-1.4],[x+3.6,y-h+3],[x+3.6,y]],O); Q([[x-2.8,y-.6],[x-2.8,y-h+3.2],[x,y-h],[x+2.8,y-h+3.2],[x+2.8,y-.6]],W); if(st) glow(x,y-h/2,12,'#ffe08a',.3); P(x-.4,y-h,.8,h,st?'#d09a30':C[0]); for(let k=2;k<h-2;k+=3.4) P(x-2.8,y-k,5.6,.6,st?'#d09a30':C[0]); P(x-4.6,y,9.2,1.8,O); P(x-4.1,y+.1,8.2,1.1,C[4]); };
+  const mass=(x,w,h,top,sd)=>{ P(x-.8,-h-.8,w+1.6,h+1.6,O); P(x,-h,w,top,C[2]); pix(x,-h,w,top,(X,Y)=>{ const n=vn(X/9,Y/4,sd+9); return Y<-h+1.4?C[4]:n>.6?C[3]:n<.3?C[1]:C[2]; }); P(x-1.6,-h-3.4,w+3.2,4,O); P(x-1,-h-2.8,w+2,2.6,C[3]); P(x-1,-h-2.8,w+2,.9,C[4]); for(let i=0;i<=Math.round(w/16);i++){ const X=x+2+i*(w-4)/Math.round(w/16); E(X,-h-4.6,2.2,2.4,O); E(X,-h-4.6,1.6,1.8,g[2]); E(X-.4,-h-5.2,.7,.7,g[3]); P(X-.4,-h-7.6,.9,1.6,g[1]); } P(x-1.6,-h+top-3,w+3.2,5.2,O); P(x-1,-h+top-2.4,w+2,1.6,C[4]); P(x-1,-h+top-.8,w+2,2.4,CD[1]); for(let i=2;i<w-3;i+=5) P(x+i,-h+top-.8,2.4,2.4,CD[2]); face(x,-h+top+2,w,h-top-2,C,sd); al(.32,()=>P(x,-h+top+2,w,3,O)); };
+  // wings: the storied chambers
+  for(const m of [-1,1]){ mass(m<0?-112:48,64,98,12,60+m); for(let s=0;s<3;s++){ const y=-8-s*25; for(let k=0;k<3;k++) win((m<0?-80:80)+(k-1)*18,y-1,14); if(s) { P((m<0?-112:48)-1,y+9.4,66,2.6,O); P((m<0?-112:48)-.6,y+9.9,65,1.5,C[4]); } } }
+  // the house
+  mass(-49,98,132,14,63); for(const m of [-1,1]) { win(m*40.5,-78,20); win(m*40.5,-46,20); }
+  // the porch before it
+  mass(-33,66,162,14,64); P(-33,-143,66,13,O); P(-33,-142.4,66,11.8,g[1]); P(-33,-142.4,66,1.4,g[3]); P(-33,-132,66,1.4,g[0]); for(let i=0;i<5;i++) (i&1?palm:flower)(-26+i*13,i&1?-133:-136.6,g[3],g[0]);
+  win(-19,-92,28); win(19,-92,28); win(0,-96,32);
+  // cherubim and palms in low gold over the lintel
+  P(-27,-78,54,14,O); P(-26.4,-77.4,52.8,12.8,CD[1]); P(-26.4,-77.4,52.8,1.2,g[2]); P(-26.4,-66,52.8,1.4,g[2]); for(const m of [-1,1]){ palm(m*21,-67,g[2],g[1]); at(m*8,-67,()=>{ E(0,-7,1.6,1.7,g[3]); Q([[-2,0],[-1.4,-5.4],[1.4,-5.4],[2,0]],g[2]); for(const s of [-1,1]) Q([[s*1.2,-5],[s*7,-8.6],[s*6,-4],[s*1.6,-2.4]],g[2]); }); }
+  // the doorway: two tiles wide, its olive-wood leaves folded back
+  P(-22.7,-62,45.4,63,O); P(-22,-61.4,44,61.4,C[2]); P(-22,-61.4,3,61.4,C[4]); P(19,-61.4,3,61.4,C[1]); P(-22,-61.4,44,3,C[4]); Q([[-17.6,.6],[-17.6,-46],[-12,-55],[0,-58.6],[12,-55],[17.6,-46],[17.6,.6]],O); G().save(); G().beginPath(); [[-16.6,0],[-16.6,-45.6],[-11.4,-54],[0,-57.4],[11.4,-54],[16.6,-45.6],[16.6,0]].forEach((p,i)=>i?G().lineTo(...p):G().moveTo(...p)); G().clip(); pix(-17,-58,34,58,(x,y)=>{ const t=-y/58, d=Math.abs(x)/17, n=vn(x/5,y/5,65)*.2; return st?(t+d+n<.8?'#fff8d8':t+d+n<1.2?'#ffe79a':'#f0b850'):(t<.12-d*.05?'#2a5478':n+t<.35?'#173458':'#0a1830'); }); for(const m of [-1,1]){ Q([[m*17,0],[m*17,-58],[m*10,-50],[m*10,-3]],O); Q([[m*16.6,0],[m*16.6,-56],[m*10.8,-49.4],[m*10.8,-3.4]],g[1]); for(const y of [-12,-26,-40]){ Q([[m*15.8,y+5],[m*15.8,y-5],[m*11.6,y-4],[m*11.6,y+3.6]],g[0]); flower(m*13.7,y-.4,g[3],g[1]); } } G().restore(); if(st){ glow(0,-24,58,'#ffe9a0',.35); }
+  for(const [w,y] of [[25,1],[30,5]]){ P(-w-.7,y-.7,w*2+1.4,5.4,O); P(-w,y,w*2,4,C[2]); P(-w,y,w*2,1.3,C[4]); }
+  // what the sea has hung on it
+  for(let i=0;i<60;i++){ const X=-111+h2(i,1,66)*222, top=Math.abs(X)<33?-146:Math.abs(X)<49?-116:-84; if(Math.abs(X)<30&&h2(i,4,66)<.6) continue; const L=4+h2(i,2,66)*(st?12:20); for(let k=0;k<L;k+=.5) P(X+Math.sin(k/3+i)*1,top+k,1.7*(1-k/L*.5),.6,gr[k<L*.3?2:k<L*.7?1:0]); } for(const [x,y,v,s] of [[-104,0,0,1],[-90,1,8,.8],[-52,1,13,.9],[54,1,4,.9],[98,1,18,.9],[106,2,25,1],[-60,-98,9,.7],[88,-98,2,.7],[-40,-131,16,.6]]) at(x,y,()=>{ G().scale(s,s); coral(v,st); }); }
+ // Zebulun’s bubble: air held under the sea, with his trade hung round it
+ const bubble=(st,front)=>{ if(!front){ E(4,38,66,14,'rgba(4,16,44,.3)'); pix(-60,-46,120,90,(x,y)=>{ const d=(x/57)**2+(y/43)**2; if(d>1) return null; const b=((y%7)+7)%7, n=vn(x/16,y/2,70); return b<.6?'#7a5636':d>.92?'#8a6a48':n>.62?'#dcb47c':n<.3?'#a87c4e':'#c69a64'; }); at(0,6,()=>{ E(0,0,26,14,'#7c2f4a'); E(0,0,24.4,12.8,'#c8506a'); E(0,0,19,9.6,'#f0c878'); E(0,0,17.4,8.6,'#c8506a'); for(let i=0;i<8;i++){ const a=i*.785; Q([[Math.cos(a)*11-1.6,Math.sin(a)*5.4],[Math.cos(a)*11,Math.sin(a)*5.4-1.4],[Math.cos(a)*11+1.6,Math.sin(a)*5.4],[Math.cos(a)*11,Math.sin(a)*5.4+1.4]],'#f0c878'); } });
+   for(const [x,y,c] of [[-26,-30,0],[24,-31,1],[37,-20,0]]) at(x,y,()=>{ shd(7,2); Q([[-6.6,-7],[6.6,-7],[5,.8],[-5,.8]],O); Q([[-5.8,-6.4],[5.8,-6.4],[4.4,.1],[-4.4,.1]],'#a06a34'); for(let i=0;i<3;i++) P(-5+i*.4,-5+i*2,10-i*.8,.7,'#d8a058'); E(0,-7,6.6,2.4,O); E(0,-7,5.8,1.8,'#5a3a20'); for(let i=0;i<9;i++) E(-4+i%5*2,-7.6-(i>4)*1.4,1.3,1.2,c?['#ff9a8a','#ffd070'][i&1]:['#f4f8ff','#ffe0f0'][i&1]); }); line([[-40,-26],[-14,-39],[14,-39]],.5,'#d8c08a'); for(let i=0;i<7;i++) for(let j=0;j<5;j++) P(-14+i*4+j%2*2,-38+j*2.4,.7,2.6,'#b89a60'); at(4,-36,()=>{ P(-.4,-6,.8,4,O); P(-3,-2.4,6,7.4,O); P(-2.3,-1.7,4.6,6,'#ffd860'); P(-1,-.6,2,4,'#fffbe0'); glow(0,1,30,'#ffd870',.34); }); }
+  else { for(let i=0;i<34;i++){ const a=i/34*6.283, x=Math.cos(a)*57,y=Math.sin(a)*43; if(x<-46&&y>-12&&y<18) continue; if(Math.sin(a)>-.1){ E(x,y+1,4.4,3.2,O); E(x,y+.6,3.7,2.5,ST(st)[2+(i&1)]); if(i%4==1) at(x,y,()=>{ G().scale(.5,.5); coral(i,st); }); } } al(.13,()=>E(0,-8,59,52,'#d8fbff')); al(.12,()=>{ E(0,-8,59,52,'#6ad0f0'); }); for(let i=0;i<900;i++){ const a=i/900*6.283, y=-8+Math.sin(a)*52, x=Math.cos(a)*59; if(y>30||x<-44&&y>-14) continue; const u=-Math.sin(a), w=u>.2?1.9:1.3; P(x-w/2,y-w/2,w,w,u>.35?'#ffffff':'#a8ecf8'); } for(let i=0;i<400;i++){ const a=i/400*6.283, y=-8+Math.sin(a)*49.6, x=Math.cos(a)*56.6; if(y>28||x<-42&&y>-14) continue; al(.4,()=>P(x-.5,y-.5,1,1,'#7ad8f0')); } for(const [r,a0,a1,w] of [[.86,-2.75,-1.95,2],[.78,-2.6,-2.2,1.2],[.9,-.6,-.25,1.2]]) for(let a=a0;a<a1;a+=.012) al(.8,()=>E(Math.cos(a)*58*r,-8+Math.sin(a)*50*r,w,w*.7,'#ffffff')); } };
+ // a ship of Tarshish, down on her side in the weed
+ const wreck=st=>{ const W=S(['#231c30','#46343c','#6c5048','#987460'],['#3e2a1e','#74502e','#a8783e','#e0b468'])(st), gr=GR(st)[1]; E(6,2,74,13,'rgba(4,16,44,.36)'); const top=x=>-24-((x-6)/64)**2*22+(x>24&&x<42?9:0), bot=x=>-1-((x)/70)**2*15; pix(-72,-54,144,56,(x,y)=>{ const a=top(x)+vn(x/3,2,71)*3,b=bot(x); if(Math.abs(x)>66) return null; if(y<a||y>b) return y>a-1&&y<b+1?O:null; const hole=((x+22)/12)**2+((y+13)/7.4)**2; if(hole<1+vn(x/2,y/2,72)*.5-.25) return hole>.86?W[3]:'#0a1428'; const r=(y-a)/4.6, f=r-Math.floor(r); if(f<.14) return W[0]; if(y<a+2.4) return W[3]; const n=vn(x/11,Math.floor(r)*3,73); return n>.6?W[2]:n<.25?W[0]:W[1]; }); for(let i=0;i<9;i++){ const x=-52+i*13; if(Math.abs(x+22)<13) continue; line([[x,top(x)-1],[x+2,bot(x)-1]],1.3,O); line([[x,top(x)-1],[x+2,bot(x)-1]],.7,W[2]); }
+  ol([[-64,-38],[-71,-50],[-66,-60],[-60,-57]],2,W[2]); E(-61,-57,2.4,2.4,O); E(-61,-57,1.7,1.7,GD(st)[2]); ol([[12,-22],[22,-52],[31,-78]],t=>2.4-t*.8,W[2]); ol([[8,-58],[25,-62],[43,-70]],1.3,W[2]); Q([[10,-57],[24,-60.6],[21,-44],[14,-46],[11,-38]],O); Q([[11,-56.2],[23.2,-59.6],[20.4,-45],[14,-47.4],[11.6,-41]],S('#7a8cb0','#f0e4cc')(st)); Q([[15,-57.2],[18,-58],[16.6,-46.4],[14.4,-47.2]],S('#8a4a6a','#d84a4a')(st)); line([[31,-78],[56,-40]],.4,W[3]); line([[31,-78],[-20,-27]],.4,W[3]); at(44,-34,()=>{ P(-1,-10,2,5,O); Q([[-5,1],[-4,-6],[0,-9],[4,-6],[5,1]],O); Q([[-4.2,.3],[-3.2,-5.6],[0,-8],[3.2,-5.6],[4.2,.3]],GD(st)[2]); Q([[-4.2,.3],[-3.2,-5.6],[0,-8],[-1,-5],[-1.8,.3]],GD(st)[3]); P(-5.4,-.4,10.8,1.8,O); P(-5,0,10,1,GD(st)[1]); }); for(let i=0;i<18;i++){ const x=-60+i*7,L=4+h2(i,3,74)*9; for(let k=0;k<L;k+=.5) P(x+Math.sin(k/2+i),top(x)+1+k,1.5,.6,gr[k<L*.4?2:1]); } for(const [x,y,v,s] of [[-46,1,5,.9],[-8,3,13,.8],[30,1,0,1],[58,-8,19,.7],[-34,-27,3,.6]]) at(x,y,()=>{ G().scale(s,s); coral(v,st); }); };
+ // ── living things ──
+ const fish=(x,y,d,v,s=1)=>at(x,y,()=>{ G().scale(d*s,s); const C=[['#c85a14','#ff9a3a','#ffffff'],['#1a5ab0','#4aa8f8','#ffe84a'],['#a88414','#ffe04a','#ffffff'],['#a03060','#ff7aa0','#ffd8e8']][v%4]; Q([[-3,0],[-6.6,-2.8],[-6.6,2.8]],O); E(0,0,4.6,2.9,O); Q([[-3,0],[-6,-2],[-6,2]],C[0]); E(0,0,3.9,2.2,C[1]); P(-.8,-2,1.2,4,C[2]); P(-.4,-3.6,2,1.4,C[0]); P(2,-.9,.9,.9,O); E(.6,1.2,2.2,.7,C[2]); });
+ const jelly=(x,y,s,c)=>at(x,y,()=>{ G().scale(s,s); glow(0,-2,15,c,.4); for(let i=-2;i<=2;i++) for(let k=0;k<13-Math.abs(i)*2;k+=.5) al(.7,()=>P(i*1.9+Math.sin(k/2+i)*1.1,k,.8,.6,c)); E(0,0,6,5,O); E(0,0,5.4,4.4,c); E(0,1.6,5.4,1.6,'#ffffff'); al(.7,()=>E(-1.6,-1.8,2,1.4,'#ffffff')); P(-7,1.6,14,4,'rgba(0,0,0,0)'); });
+ const turtle=(x,y,d)=>at(x,y,()=>{ G().scale(d,1); E(2,13,11,2.6,'rgba(4,16,44,.25)'); for(const [a,b,c,e] of [[4,1,11,7],[4,-2,9,-8],[-5,2,-9,6]]){ ol([[a,b],[c,e]],t=>2.2-t,'#5aa87a'); } E(10.6,-1,3.4,2.8,O); E(10.6,-1,2.7,2.1,'#7ac896'); P(11.4,-2,.9,.9,O); E(0,0,8.8,6.6,O); E(0,-.4,8,5.7,'#7a6a34'); E(-.6,-1.4,6.6,4.2,'#b09a4c'); for(const [a,b] of [[0,-1],[-4,-1],[4,-1],[-2,-4],[2,-4],[-2,2],[2,2]]) E(a,b,1.5,1.1,'#7a6a34'); });
+ const whale=(x,y,s)=>al(.66,()=>at(x,y,()=>{ const g=G(); g.rotate(-.35); g.scale(s,s); for(const [c,k] of [['#04142e',0],['#0a2648',1.4]]){ Q([[-60+k*2,0],[-40,-13+k],[0,-19+k],[36,-15+k],[56-k*2,-3],[56-k*2,4],[36,15-k],[0,18-k],[-40,8-k]],c); Q([[-56,0],[-74+k,-16+k*2],[-80+k*2,-12],[-68,0],[-80+k*2,12],[-74+k,17-k*2]],c); Q([[14,14-k],[4,38-k*2],[-6,34-k*2],[-2,14]],c); Q([[14,-15+k],[2,-36+k*2],[-7,-32+k*2],[-2,-16]],c); } }));
+ const star=v=>{ const c=v%2?'#ff8a6a':'#ffd0a0'; for(let i=0;i<5;i++){ const a=i*1.257-1.57; line([[0,0],[Math.cos(a)*3.4,Math.sin(a)*2.6]],1.2,'#a04a3a'); } for(let i=0;i<5;i++){ const a=i*1.257-1.57; line([[0,-.4],[Math.cos(a)*3,-.4+Math.sin(a)*2.2]],.7,c); } }, shell=()=>{ E(0,0,2.8,2,O); E(0,-.2,2.2,1.4,'#f4e4d8'); for(let i=-1;i<2;i++) P(i*1.2-.2,-1.2,.5,2,'#c89a88'); };
+ // ════ the house within ════
+ const lamp=(st,lit)=>{ const g=GD(st||lit?1:0); shd(9,3); Q([[-6.6,.8],[-4,-3.4],[4,-3.4],[6.6,.8]],O); Q([[-5.7,.2],[-3.6,-2.8],[3.6,-2.8],[5.7,.2]],g[1]); P(-4.4,-2.4,8.8,.8,g[3]); if(lit){ glow(0,-27,50,'#fff0a8',.4); } const L=[3.4,6.8,10.2]; const tube=(w,c)=>{ line([[0,-3],[0,-25]],w,c); for(const r of L) for(let i=0;i<=24;i++){ const a=i/24*PI; E(Math.cos(a)*r,-25+Math.sin(a)*r*1.35,w,w,c); } }; tube(1.9,O); tube(1.25,g[2]); tube(.5,g[3]); E(0,-8,2.3,1.6,O); E(0,-8,1.6,1,g[2]); for(const x of [-10.2,-6.8,-3.4,0,3.4,6.8,10.2]){ P(x-1.8,-28,3.6,3.4,O); P(x-1.2,-27.4,2.4,2.2,g[2]); P(x-1.2,-27.4,2.4,.6,g[3]); if(lit){ Q([[x-2.1,-27.6],[x-1.6,-31],[x,-35.6],[x+1.6,-31],[x+2.1,-27.6]],'#d8541a'); Q([[x-1.5,-27.8],[x-1.1,-31],[x,-34.4],[x+1.1,-31],[x+1.5,-27.8]],'#ffc23a'); Q([[x-.8,-28],[x,-32.4],[x+.8,-28]],'#ffffff'); } } if(lit) glow(0,-31,17,'#fff6c0',.45); };
+ // a cherub of olive wood overlaid with gold: he stands on his feet, his face toward the house, his wings from wall to wall
+ const cherub=(st)=>{ const g=GD(st); shd(16,4,0); for(const m of [-1,1]){ const F=(r,c0,c1)=>{ for(let i=11;i>=0;i--){ const t=i/11, x0=m*(6+t*24*(r?.8:1)), y0=-43-t*5+r*3, x1=m*(9+t*31), y1=-43+(r?10:20)-t*(r?11:15); Q([[x0-m*2,y0],[x0+m*3,y0-1],[x1+m*2.2,y1],[x1-m*1.6,y1+1]],O); Q([[x0-m*1.4,y0+.4],[x0+m*2.4,y0-.4],[x1+m*1.4,y1-.7],[x1-m*.9,y1]],i&1?c0:c1); Q([[x0-m*1.4,y0+.4],[x0,y0],[x1,y1-.6],[x1-m*.9,y1]],g[3]); } }; F(0,g[1],g[2]); F(1,g[2],g[2]); ol([[m*5,-42],[m*18,-49],[m*32,-50],[m*39.6,-44]],t=>2.6-t*1.2,g[2]); line([[m*5,-43],[m*18,-50],[m*32,-51]],.7,g[3]); }
+  Q([[-12.4,.8],[-8,-34],[-6.4,-43],[6.4,-43],[8,-34],[12.4,.8]],O); Q([[-11.6,.1],[-7.4,-34],[-6,-42.2],[6,-42.2],[7.4,-34],[11.6,.1]],g[2]); Q([[3.6,-42],[6,-42.2],[7.4,-34],[11.6,.1],[5.6,.1]],g[1]); Q([[-11.6,.1],[-7.4,-34],[-6,-42.2],[-4,-42],[-5,-34],[-7.4,.1]],g[3]); for(const x of [-4.4,-1.4,1.6,4.6]) line([[x*.5,-27],[x*1.4,-1]],.5,g[0]); P(-7.4,-26.6,14.8,2.6,O); P(-6.8,-26,13.6,1.4,g[3]); Q([[-7,-37],[0,-29.6],[7,-37],[5.4,-39.6],[0,-34],[-5.4,-39.6]],O); Q([[-6.2,-37],[0,-30.8],[6.2,-37],[5.2,-38.6],[0,-33.2],[-5.2,-38.6]],g[2]); E(0,-32.6,2,1.8,g[3]); E(0,-48.4,5.8,6.4,O); E(0,-48.4,5.1,5.7,g[2]); E(-1.2,-49.4,3.4,4,g[3]); Q([[-5,-47],[-5.2,-52],[-2,-54.6],[2,-54.6],[5.2,-52],[5,-47],[3.6,-51],[-3.6,-51]],g[1]); P(-3,-48.4,2,.6,g[0]); P(1,-48.4,2,.6,g[0]); P(-.4,-48,.8,2.4,g[1]); P(-1.2,-44.6,2.4,.6,g[0]); };
+ function houseC(st){ const r=R('temple'), g=GD(st), F=S(['#40381f','#6e6236','#988a4c','#c8ba74','#f0e8b0'],['#8a5614','#b87c24','#d49c38','#ecbe5c','#ffe9a4'])(st), B=FL(0), W=S(['#241c26','#46362e','#6c5438','#97804c','#d8c88c'],['#5a3014','#8e5424','#c08238','#ecb858','#fff0b0'])(st), C=ST(0), c_=(x,y)=>x<0||y<0||y>41||x>29?'x':r.rows[y][x], wall=c=>c==='C'||c==='w', gold=(x,y)=>x>=10&&x<=19&&y>=2&&y<=39;
+
+  return (x,y)=>{ const tx=Math.floor(x/T),ty=Math.floor(y/T),c=c_(tx,ty); if(c==='x'&&!(tx>13&&tx<16&&ty>39)) return vn(x/9,y/9,100)>.62?'#0c2440':'#071630'; const q=web(x,y), k=q<.018?1:0;
+    if(gold(tx,ty)||c==='I'){ const rx=x-15*T, m=Math.abs(rx); if(m<20){ if(m>18.6) return F[0]; if(m>16.6) return F[4]; const yy=((y%32)+32)%32-16, d=Math.hypot(rx,yy), an=Math.atan2(yy,rx), pet=6.4+2.6*Math.cos(an*6); if(d<2.2) return F[1]; if(d<pet-1) return F[4]; if(d<pet) return F[0]; if(Math.abs(m+Math.abs(yy)-15)<.7) return F[4]; return F[Math.min(4,1+k)]; } const rw=Math.floor(y/12), o_=(rw&1)*10, sx=((x+o_)%20+20)%20, sy=((y%12)+12)%12; if(sx<.7||sy<.7) return F[0]; if(sx<1.4||sy<1.4) return F[4]; const n=vn(x/7,y/5,101)+h2(Math.floor((x+o_)/20),rw,102)*.4-.2; return F[Math.min(4,(n>.62?3:n<.3?1:2)+k)]; }
+    const rw=Math.floor(y/14), o_=(rw&1)*10, sx=((x+o_)%20+20)%20, sy=((y%14)+14)%14, dr=vn(x/12,y/10,103); if(dr>.66) return SAND(0)[1+k]; if(sx<.7||sy<.7) return B[0]; if(sx<1.4||sy<1.4) return B[3]; return B[Math.min(4,(vn(x/5,y/4,104)>.6?2:1)+k)];  }; }
+ const HR=st=>{ const r=R('temple'), g=GD(st), F=S(['#40381f','#6e6236','#988a4c','#c8ba74','#f0e8b0'],['#8a5614','#b87c24','#d49c38','#ecbe5c','#ffe9a4'])(st), B=FL(0), W=S(['#241c26','#46362e','#6c5438','#97804c','#d8c88c'],['#5a3014','#8e5424','#c08238','#ecb858','#fff0b0'])(st), C=ST(0), c_=(x,y)=>x<0||y<0||y>41||x>29?'x':r.rows[y][x], wall=c=>c==='C'||c==='w', gold=(x,y)=>x>=10&&x<=19&&y>=2&&y<=39;
+ return {r,g,F,W,C,c_,wall,gold}; };
+ // one tile of wall: its cap, and the carved face where a room looks at it. x,y: the tile
+ function wallTile(x,y,st){ const {W,C,c_,wall}=HR(st), c=c_(x,y), v=h2(x,y,90)*60|0; const M=c==='C'?W:C, dn=!wall(c_(x,y+1))&&c_(x,y+1)!=='x', U=wall(c_(x,y-1)), Lf=wall(c_(x-1,y)), Rt=wall(c_(x+1,y)), H=14; { // the cap, and below it the carved face where a room looks at it
+     const fh=dn?16:0; if(dn){ P(0,-H+15.4,16,16-0,O); pix(0,0,16,16,(a,b)=>{ if(b>14.6) return M[0]; if(b>13) return M[4]; if(b<1.6) return M[4]; if(b<2.4) return M[0]; if(c==='w'){ const rr=Math.floor(b/5),q=((a+(rr&1)*5)%10); return b%5<.6||q<.6?M[0]:M[vn((a+x*16)/4,b/3,105)>.55?3:2]; } return a<.6||a>15.4?M[0]:a<1.4?M[3]:M[1]; }); if(c==='C'){ if(x&1){ palm(8,13,M[4],M[3]); } else flower(8,7.8,M[4],M[2]); } else if(v%3===0) for(let k=0;k<9;k+=.5) P(3+v%9+Math.sin(k),2+k,1.6,.6,GR(0)[1][k<4?2:1]); }
+     P(0,-H,16,dn?H+.6:16+H*0+(wall(c_(x,y+1))?0:0),M[2]); pix(0,-H,16,dn?H:16,(a,b)=>{ const wx=a+x*16,wy=b+y*16; if(!Lf&&a<1.2||!Rt&&a>14.8||!U&&b<-H+1.2) return O; if(!Lf&&a<2.6||!U&&b<-H+2.6) return M[4]; if(!Rt&&a>13.4) return M[0]; if(dn&&b>-1.4) return M[4]; if(c==='C'){ const e=Math.abs(a-8); if(!Lf&&!Rt){ if(e>3.4&&e<4.4) return M[4]; if(e<1.8&&((wy%8)+8)%8<4) return M[3]; } return vn(wx/3,wy/10,106)>.55?M[2]:M[1]; } const rr=Math.floor((wy+640)/7),q=((wx+(rr&1)*6)%12); return (wy+640)%7<.6||q<.6?M[0]:M[vn(wx/5,wy/4,107)>.55?2:1]; }); } }
+ const inner=st=>{ const g=GD(st); if(st){ for(const m of [-1,1]){ Q([[m*16,0],[m*16,-32],[m*11,-28],[m*11,3]],O); Q([[m*15.4,-.6],[m*15.4,-31],[m*11.6,-27.4],[m*11.6,2]],g[1]); flower(m*13.4,-20,g[3],g[0]); flower(m*13.4,-8,g[3],g[0]); } return; } P(-16.6,-32,33.2,32.6,O); for(const m of [-1,1]){ const q=m<0?-15.8:.5; P(q,-31.2,15.3,31.2,g[1]); P(q,-31.2,15.3,1.2,g[3]); P(q,-31.2,1.2,31.2,g[3]); for(const y of [-28.6,-14]){ P(q+2.4,y,10.6,12,g[0]); P(q+3,y+.6,9.4,10.8,'#5a4a30'); y<-20?palm(q+7.7,y+10.6,g[3],g[2]):flower(q+7.7,y+6,g[3],g[2]); } } P(-.5,-31,1,31,O); };
+ const humble=(st,open)=>{ const N=['#3e2a1c','#7a5434','#b08050','#d8b078']; shd(10,3); if(st) glow(0,-6,20,'#fff4c8',.36); P(-9.6,-9.4,19.2,10,O); P(-9,-8.8,18,8.8,N[1]); for(const y of [-6,-3]) P(-9,y,18,.6,N[0]); P(-9,-8.8,1.6,8.8,N[2]); if(open){ P(-10,-17,20,8,O); P(-9.4,-16.4,18.8,6.8,N[0]); P(-9.4,-16.4,18.8,.9,N[3]); P(-8.6,-10,17.2,2.6,'#1c100c'); if(st) glow(0,-12,14,'#fff4c8',.3); return; } P(-10,-12.4,20,4,O); P(-9.4,-11.8,18.8,2.8,N[2]); P(-9.4,-11.8,18.8,.8,N[3]); for(const x of [-.8]) P(x,-12,1.8,12,'#d8c8a0'); P(-9,-5,18,1.3,'#d8c8a0'); E(.1,-7,2,1.6,O); E(.1,-7,1.4,1,'#f4e8c8'); };
+ const study=front=>{ if(!front){ G().scale(.72,.82); pix(-60,-46,120,90,(x,y)=>{ const d=(x/57)**2+(y/43)**2; return d>1?null:d>.94?'#4a6a8a':((Math.floor(x/8)+Math.floor(y/8))&1)?'#b8c8d8':'#8aa4bc'; }); for(const [x,y] of [[-22,-26],[0,-32],[22,-26]]) at(x,y,()=>{ P(-9.6,-16,19.2,17,O); P(-9,-15.4,18,15.4,'#5a3a28'); for(let j=0;j<2;j++) for(let i=0;i<6;i++){ E(-7+i*2.8,-11+j*7,1.4,2.4,'#e8dcb8'); P(-7.5+i*2.8,-11.4+j*7,1,.8,'#b04a4a'); } }); glow(0,-10,44,'#ffe9b0',.3); } else { G().scale(.72,.82); al(.12,()=>E(0,-8,58,50,'#d8fbff')); for(let i=0;i<220;i++){ const a=i/220*6.283, y=-8+Math.sin(a)*50, x=Math.cos(a)*58; if(y>30) continue; P(x-.5,y-.5,1.3,1.3,Math.sin(a)<-.5?'#ffffff':'#a8ecf8'); } for(let a=-2.75;a<-1.95;a+=.012) al(.8,()=>E(Math.cos(a)*50,-8+Math.sin(a)*43,2,1.4,'#ffffff')); } };
+ const shaft=(st,m)=>{ al(st?.16:.1,()=>Q([[m*5*T,-20],[m*5*T,-6],[m*.6*T,26],[m*1.6*T,4]],st?'#fffbe0':'#c8f0ff')); };
+ return { courtsC, houseC, coral, grass, kelp, rock, ruin, stump, clam, chest, tablet, current, bub, vent, pillar, altar, sea, laver, temple, bubble, wreck, fish, jelly, turtle, whale, star, shell, lamp, cherub, wallTile, inner, humble, study, shaft }; })();
+// ── THE DEEP, live. The ground is painted in squares, a little at a time; what stands on it is sorted by its feet; what swims is drawn anew ──
+const DP={ ch:{}, list:{}, st:0, room:'', turn:null, vig:{}, clam:{}, schools:null, shoal:[], follow:0, bell:0, whale:null, song:0, sung:0, ring:0, push:null, vent:'', swim:0, still:0, bub:[], t:0 }, DP_SQ=128;
+const UW_VENTS=[[26,25],[26,37],[12,12],[34,31],[36,12],[17,11],[34,42],[45,34],[21,25]];
+const UW_WRECK=[15,39,8,2];   // the ship of Tarshish, lying where there was only sand
+UW_ROOMS.courts.obj.wreck=['uwDrawWreck',...UW_WRECK];
+const dpIn=(x,y,r)=>x>=r[0]&&x<r[0]+r[2]&&y>=r[1]&&y<r[1]+r[3];
+// what stands in a room, built once: z (its foot, for sorting), its box, and how it is fetched and put
+function dpList(room){ if(DP.list[room]) return DP.list[room]; const T=TILE, R=UW_ROOMS[room], rows=R.rows, H=rows.length, W=rows[0].length, flat=[], live=[], h=(x,y,s)=>sfArt().h2(x,y,s), at=(x,y)=>rows[y]&&rows[y][x]||'k';
+  const spr=(k,ax,ay,w,hh,fn)=>st=>sfSpr('dp'+k+st,ax,ay,w,hh,()=>fn(st)), L=(z,x,y,get,x0,y0,w,hh)=>live.push({z,x,y,get,b:[x-x0,y-y0,x-x0+w,y-y0+hh]}), F=(z,x,y,fn,r=30)=>flat.push({z,x,y,fn,r}), now=()=>DP.t;
+  const chestId=(x,y)=>Object.keys(R.chests).find(k=>R.chests[k][0]===x&&R.chests[k][1]===y), pearl=id=>/^pearl/.test(id);
+  const treasure=(x,y,X,Y,q)=>{ const id=chestId(x,y); if(pearl(id)) L(Y,X,Y,st=>{ const o=!dpClamShut(id), b=!!uwSaved.chests[id], s=q(st); return sfSpr('dpclam'+(o?1:0)+(b?1:0)+s,20,26,40,32,()=>DPA.clam(s,o,b)); },20,26,40,32); else L(Y,X,Y,st=>{ const o=!!uwSaved.chests[id], s=q(st); return sfSpr('dpchest'+(o?1:0)+s,14,20,28,26,()=>DPA.chest(s,o)); },14,20,28,26); };
+  const stone=(x,y,X,Y,q)=>{ const id=Object.keys(R.tablets).find(k=>R.tablets[k][0]===x&&R.tablets[k][1]===y), rec=/^rec/.test(id); L(Y,X,Y,st=>rec&&uwSaved.tablets[id]?null:sfSpr('dptab'+(rec?1:0)+q(st),18,26,36,40,()=>DPA.tablet(q(st),rec)),18,26,36,40); };
+  if(room==='courts'){ const open=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&at(x,y)!=='k', bubbleAt=[39.4,15.4,8,7];
+    for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const c=at(x,y), X=x*T+8, Y=y*T+15, v=h(x,y,90)*60|0; if(dpIn(x,y,UW_WRECK)) continue;
+      if(c==='k'){ let e=9; for(let a=-2;a<=2;a++) for(let b=-3;b<=2;b++) if(open(x+a,y+b)) e=Math.min(e,Math.max(Math.abs(a),Math.abs(b))); if(e<=1){ const q=v%6; L(Y,X,Y,st=>{ const w=(Math.floor(now()/520)+x+y)&3; return sfSpr('dpk'+q+w+st,18,60,38,64,()=>DPA.kelp(q,q,st,0,w)); },18,60,38,64); } else if(e<=2||v%2) F(Y,X,Y,st=>DPA.kelp(x,y,st,1),40); }
+      else if(c==='g'){ const gx=x%4, gy=y%3; L(Y,X,Y,st=>{ const w=Math.round(Math.sin(now()/900+x*.55+y*.3)); return sfSpr('dpg'+gx+gy+w+st,14,20,30,24,()=>DPA.grass(gx,gy,st,w)); },14,20,30,24); }
+      else if(c==='c') L(Y,X,Y,spr('c'+v%30,18,24,36,30,st=>DPA.coral(v%30,st)),18,24,36,30);
+      else if(c==='r') L(Y,X,Y,spr('r'+v%8,12,15,26,20,st=>DPA.rock(v%8,st)),12,15,26,20);
+      else if(c==='w') L(Y,X,Y,spr('w'+v%12,14,32,32,38,st=>DPA.ruin(v%12,st)),14,32,32,38);
+      else if(c==='o') L(Y,X,Y,spr('o'+v%8,12,30,26,35,st=>DPA.stump(v%8,st)),12,30,26,35);
+      else if(c==='v') L(Y,X,Y,spr('v',12,22,26,27,st=>DPA.laver(st)),12,22,26,27);
+      else if(c==='t') stone(x,y,X,Y,st=>st); else if(c==='$') treasure(x,y,X,Y,st=>st);
+      else if(c==='u') L(Y,X,Y,st=>sfSpr('dpu'+st,14,78,28,86,()=>DPA.current(st)),14,78,28,86);
+      else if(c==='J') L((y+3)*T-1,X,(y+3)*T-1,spr('J',18,82,38,90,st=>DPA.pillar(st)),18,82,38,90);
+      else if(c==='.'&&!dpIn(x,y,bubbleAt)&&!(x>13&&x<24&&y>37&&y<42)){ const q=h(x,y,91); if(UW_VENTS.some(p=>p[0]===x&&p[1]===y)) F(Y,X,Y-3,st=>DPA.vent(st)); else if(q>.94&&!(x>22&&x<30&&y>22)) F(Y,X,Y,st=>{ MP2.g().scale(.42,.42); DPA.coral(v,st); }); else if(q>.915) F(Y,X,Y-4,()=>DPA.star(v)); else if(q>.86) F(Y,X,Y-3,()=>DPA.shell()); else if(q<.16) F(Y,X,Y,st=>{ MP2.g().scale(.7,.6); DPA.grass(x+3,y,st); }); } }
+    L(14*T,26*T,14*T,spr('temple',124,172,256,196,st=>DPA.temple(st)),124,172,256,196); L(20*T-2,26*T,20*T-2,spr('altar',22,42,50,52,st=>DPA.altar(st)),22,42,50,52); L(18*T-3,16.5*T,18*T-3,spr('sea',32,44,68,56,st=>DPA.sea(st)),32,44,68,56);
+    F(16*T,43.5*T,19*T,st=>DPA.bubble(st),72); L(22*T+4,43.5*T,19*T,spr('bub',68,66,136,122,st=>DPA.bubble(st,1)),68,66,136,122); L(41*T,18.5*T,41*T,spr('wreck',84,84,170,104,st=>DPA.wreck(st)),84,84,170,104); }
+  else { const gold=(x,y)=>x>=10&&x<=19&&y>=2&&y<=39, z0=()=>0; for(let y=15;y<39;y+=4) for(const m of [-1,1]) F(-1,15*T,y*T,st=>DPA.shaft(st,m),96);
+    for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const c=at(x,y), X=x*T+8, Y=y*T+15, v=h(x,y,90)*60|0;
+      if(c==='C'||c==='w') L((y+1)*T-2,x*T,y*T,st=>{ const s=c==='C'?st:0; return sfSpr('dpW'+x+'_'+y+s,0,14,16,31,()=>DPA.wallTile(x,y,s)); },0,14,16,31);
+      else if(c==='L') L(Y,X,Y,st=>{ const lit=st||uwLampLit(x,y)?1:0; return sfSpr('dpL'+lit+st,52,80,104,96,()=>DPA.lamp(st,lit)); },52,80,104,96);
+      else if(c==='t') stone(x,y,X,Y,gold(x,y)?st=>st:z0); else if(c==='$') treasure(x,y,X,Y,z0);
+      else if(c==='r') L(Y,X,Y,()=>sfSpr('dpr'+v%8+0,12,15,26,20,()=>DPA.rock(v%8,0)),12,15,26,20); else if(c==='o') L(Y,X,Y,()=>sfSpr('dpo'+v%8+0,12,30,26,35,()=>DPA.stump(v%8,0)),12,30,26,35);
+      else if(c==='I'&&x===14) L((y+1)*T-1,(x+1)*T,(y+1)*T,spr('I',18,34,36,40,st=>DPA.inner(st)),18,34,36,40); }
+    for(const x of [12.5,17.5]) L(5*T-6,x*T,5*T-6,spr('cherub',44,60,88,68,st=>DPA.cherub(st)),44,60,88,68); L(6*T-1,15*T,6*T-1,st=>{ const o=!!uwSaved.chests.humble; return sfSpr('dph'+(o?1:0)+st,24,30,48,40,()=>DPA.humble(st,o)); },24,30,48,40);
+    F(4*T,24.5*T,6.6*T,()=>DPA.study(),52); L(9*T-2,24.5*T,6.6*T,()=>sfSpr('dpstudy',50,54,100,100,()=>DPA.study(1)),50,54,100,100); }
+  flat.sort((a,b)=>a.z-b.z); return DP.list[room]={ flat, live }; }
+function dpSquare(room,i,j,st){ const k=room+i+'_'+j+'_'+st; return DP.ch[k]||(DP.ch[k]=easel(DP_SQ,DP_SQ,0,function*(){ const x0=i*DP_SQ, y0=j*DP_SQ, f=room==='courts'?DPA.courtsC(st):DPA.houseC(st); yield* pxG(0,0,DP_SQ,DP_SQ,(a,b)=>f(a+x0,b+y0)); for(const o of dpList(room).flat){ if(o.x+o.r<x0||o.x-o.r>x0+DP_SQ||o.y+o.r<y0||o.y-o.r-16>y0+DP_SQ) continue; const g=MP2.g(); g.save(); g.translate(o.x-x0,o.y-y0); o.fn(st); g.restore(); yield; } })); }
+function dpGround(camX,camY,vw,vh,st,ms){ const r=uw.room, W=Math.ceil(uw.W*TILE/DP_SQ), H=Math.ceil(uw.H*TILE/DP_SQ); let all=true; for(let j=Math.max(0,Math.floor(camY/DP_SQ));j<H&&j*DP_SQ<camY+vh;j++) for(let i=Math.max(0,Math.floor(camX/DP_SQ));i<W&&i*DP_SQ<camX+vw;i++){ const e=dpSquare(r,i,j,st); if(!e.done){ if(ms!==undefined){ if(!all) continue; all=e.work(ms); continue; } e.work(1e9); } if(ms===undefined) ctx.drawImage(e.c,i*DP_SQ-camX,j*DP_SQ-camY,DP_SQ,DP_SQ); } return all; }
+// one full look at the room, in one light
+function dpLook(camX,camY,vw,vh,st){ ctx.imageSmoothingEnabled=false; dpGround(camX,camY,vw,vh,st); const T=TILE, objs=[], R=uwR();
+  for(const o of dpList(uw.room).live){ if(o.b[2]<camX||o.b[0]>camX+vw||o.b[3]<camY||o.b[1]>camY+vh) continue; objs.push({ z:o.z, f:()=>{ const c=o.get(st); if(c) tbPut(c,o.x-camX,o.y-camY); } }); }
+  for(const k in R.npc){ const [x,y]=R.npc[k]; objs.push({ z:(y+1)*T, f:()=>{ ctx.fillStyle='rgba(4,16,44,.3)'; ctx.beginPath(); ctx.ellipse(x*T+8-camX,(y+1)*T-camY,6,2,0,0,7); ctx.fill(); const dx=player.x-x*T, dy=player.y-y*T, d=Math.hypot(dx,dy)<44?(Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):dy<0?'up':'down'):'down'; drawFolk(x*T-camX,y*T-camY,k,d,0); } }); }
+  objs.push({ z:player.y+T+.1, f:()=>{ const sx=Math.round(player.x-camX), sy=Math.round(player.y-camY); ctx.fillStyle='rgba(4,16,44,.32)'; ctx.beginPath(); ctx.ellipse(sx+8,sy+16,11,3.4,0,0,7); ctx.fill(); drawSteedMounted(sx, sy, player.pet.id, player.dir||'down', player.moving||DP.push ? ((Date.now()>>7)&1) : 1); uwDrawRiderBubbles(sx,sy); } });
+  dpSwimmers(objs,camX,camY,vw,vh,st); objs.sort((a,b)=>a.z-b.z).forEach(o=>o.f()); dpOver(camX,camY,vw,vh,st); }
+// ── what swims ──
+const dpFish=(x,y,d,v)=>{ if(x<-10||y<-10||x>VW+10||y>VH+10) return; const c=sfSpr('dpfish'+(d<0?1:0)+v%4,9,6,18,12,()=>DPA.fish(0,0,d<0?-1:1,v)); ctx.drawImage(c,Math.round(x*2)/2-9,Math.round(y*2)/2-6,18,12); };
+function dpSchools(){ return DP.schools||(DP.schools=[[600,250,70,44,1],[180,360,80,40,0],[430,520,84,36,2],[150,590,56,50,3],[690,470,60,40,0],[330,300,60,30,1]].map(([x,y,a,b,v],i)=>({x,y,a,b,v,p:i*1.7,n:6,off:[...Array(6)].map((_,k)=>[(k%3-1)*13+(k*7)%5,(k/3|0)*11-5+(k*5)%4,0,0])}))); }
+function dpSwimmers(objs,camX,camY,vw,vh,st){ const t=DP.t, T=TILE, put=(x,y,d,v)=>objs.push({ z:y+12, f:()=>dpFish(x-camX,y-camY,d,v) });
+  if(uw.room==='temple'){ for(let i=0;i<5;i++){ const a=t/2600+i*.35; put(24.4*T+Math.cos(a)*38+i%2*6,25*T+Math.sin(a*1.3)*34+i*4,-Math.sin(a),3); } return; }
+  if(!DP.follow) for(const s of dpSchools()){ const a=t/6200+s.p, cx=s.x+Math.cos(a)*s.a, cy=s.y+Math.sin(a*1.4)*s.b, d=-Math.sin(a); s.off.forEach((o,k)=>put(cx+o[0]+o[2]+Math.sin(t/300+k*2)*1.5,cy+o[1]+o[3]+Math.cos(t/380+k)*1.5,Math.abs(o[2])>9?Math.sign(o[2]):d,s.v)); }
+  for(const f of DP.shoal) put(f.x,f.y,f.d,f.v);
+  for(const [i,x,y,a,b] of [[0,560,560,90,50],[1,150,190,60,60]]){ const q=t/9000+i*2, X=x+Math.cos(q)*a, Y=y+Math.sin(q*1.3)*b, d=Math.sin(q)>0?-1:1; objs.push({ z:Y+16, f:()=>tbPut(sfSpr('dpturtle'+d,16,12,32,30,()=>DPA.turtle(0,0,d)),X-camX,Y-camY) }); }
+  for(const [i,x,y] of [[0,70,560],[1,770,150],[2,300,735],[3,500,728],[4,66,440],[5,780,560],[6,120,62],[7,700,60]]){ const Y=y+Math.sin(t/1500+i*2)*9, X=x+Math.sin(t/2700+i)*6, c=['#8ad8ff','#ff9ae0','#b8a0ff'][i%3]; if(X<camX-20||X>camX+vw+20||Y<camY-24||Y>camY+vh+24) continue; objs.push({ z:Y+60, f:()=>{ ctx.globalAlpha=st?.7:.95; tbPut(sfSpr('dpjelly'+i%3,17,18,34,36,()=>DPA.jelly(0,0,1,c)),X-camX,Y-camY); ctx.globalAlpha=1; } }); } }
+// ── the water over it all: the whale’s shadow, glints, the light coming down, the dark at the edges ──
+function dpOver(camX,camY,vw,vh,st){ const t=DP.t, w=DP.whale; if(w&&uw.room==='courts'){ const c=sfSpr('dpwhale',94,60,190,120,()=>{ const g=MP2.g(); g.rotate(.35); DPA.whale(0,0,1.05); }); ctx.save(); ctx.globalAlpha=.78; ctx.translate(Math.round(w.x-camX),Math.round(w.y-camY)); ctx.scale(w.d,1+Math.sin(t/700)*.04); ctx.rotate(-.12+Math.sin(t/2600)*.05); ctx.drawImage(c,-94,-60,190,120); ctx.restore(); }
+  if(DP.ring>0){ const [x,y]=DP.ringAt, q=1-DP.ring/2200; for(let k=0;k<3;k++){ const r=(q-k*.16)*190; if(r<4) continue; ctx.strokeStyle='rgba(200,246,255,'+(.5*(1-q)).toFixed(3)+')'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.ellipse(x-camX,y-camY,r,r*.7,0,0,7); ctx.stroke(); } }
+  const ox=Math.floor(camX/TILE), oy=Math.floor(camY/TILE); ctx.fillStyle=st?'#ffffff':'#c8f6ff'; for(let ty=oy;ty<=oy+vh/TILE+1;ty++) for(let tx=ox;tx<=ox+vw/TILE+1;tx++){ const h=_uwH(tx,ty); if(h&3) continue; const a=Math.sin(t/900+(h>>4&63)); if(a<.1) continue; ctx.globalAlpha=a*.2; const x=tx*TILE-camX+(h>>6)%10, y=ty*TILE-camY+(h>>10)%12; ctx.fillRect(x,y,4,.5); ctx.fillRect(x+3.5,y+.5,3,.5); ctx.fillRect(x-2,y+.5,2.5,.5); }
+  for(const b of DP.bub){ ctx.globalAlpha=Math.min(1,b.l/300); const r=b.r, c=sfSpr('dpbub'+r,4,4,8,8,()=>DPA.bub(.6+r*.6)); ctx.drawImage(c,Math.round((b.x-camX)*2)/2-4,Math.round((b.y-camY)*2)/2-4,8,8); }
+  ctx.fillStyle=st?'#fff8d0':'#b8f0ff'; for(let i=0;i<4;i++){ const W=14+i%2*12, x=vw*(.02+i*.28)+Math.sin(t/4000+i*1.7)*14; for(let k=0;k<3;k++){ ctx.globalAlpha=(st?.05:.038)*(1+.3*Math.sin(t/1700+i*2)); ctx.beginPath(); ctx.moveTo(x-k*3,0); ctx.lineTo(x+W+k*3,0); ctx.lineTo(x+W+vh*.34+k*6,vh); ctx.lineTo(x+vh*.26-k*6,vh); ctx.fill(); } } ctx.globalAlpha=1;
+  const k=vw+'x'+vh+st; let v=DP.vig[k]; if(!v){ v=DP.vig[k]=document.createElement('canvas'); v.width=vw; v.height=vh; const g=v.getContext('2d'), G=g.createRadialGradient(vw/2,vh*.46,Math.min(vw,vh)*.42,vw/2,vh*.46,Math.hypot(vw,vh)*.62); G.addColorStop(0,'rgba(4,20,60,0)'); G.addColorStop(1,st?'rgba(6,60,96,.34)':'rgba(3,12,44,.6)'); g.fillStyle=G; g.fillRect(0,0,vw,vh); } ctx.drawImage(v,0,0,vw,vh);
+  ctx.fillStyle=st?'#fffbe0':'#c8f4ff'; for(let i=0;i<30;i++){ const x=((i*53+t/70*((i%3)+1)-camX*.2)%(vw+20)+vw+20)%(vw+20)-10, y=((i*71-t/100*((i%2)+1)-camY*.2)%vh+vh)%vh; ctx.globalAlpha=.3+.3*((i*7%10)/10); ctx.fillRect(Math.round(x*2)/2,Math.round(y*2)/2,1,1); } ctx.globalAlpha=1; }
+function uwDraw(){
+  if(!uw.grid) uwBuildGrid();
+  const vw=VIEW_TW*TILE, vh=VIEW_TH*TILE, st=uwSaved.opened?1:0;
+  let camX=player.x-vw/2+TILE/2, camY=player.y-vh/2+TILE/2;
+  const mx=uw.W*TILE-vw, my=uw.H*TILE-vh;
+  camX = mx<0 ? mx/2 : Math.max(0,Math.min(camX,mx)); camY = my<0 ? my/2 : Math.max(0,Math.min(camY,my));
+  camX=Math.round(camX); camY=Math.round(camY);
+  ctx.fillStyle='#071630'; ctx.fillRect(0,0,VW,VH);
+  if(DP.room!==uw.room){ DP.room=uw.room; DP.st=st; DP.turn=null; }
+  if(st<DP.st){ DP.st=st; DP.turn=null; }                                              // another save, or a new game
+  if(DP.st!==st&&!DP.turn&&dpGround(camX,camY,vw,vh,st,12)) DP.turn={ t0:DP.t, x:player.x+8, y:player.y };   // the prayer is prayed: the light goes out from him
+  dpLook(camX,camY,vw,vh,DP.st);
+  if(DP.turn){ const u=(DP.t-DP.turn.t0)/2400, x=DP.turn.x-camX, y=DP.turn.y-camY, r=u*(.35+u*.65)*Math.hypot(vw,vh); if(u>=1){ DP.st=st; DP.turn=null; } else { ctx.save(); ctx.beginPath(); ctx.arc(x,y,Math.max(.1,r),0,7); ctx.clip(); dpLook(camX,camY,vw,vh,st); ctx.restore(); for(let i=0;i<44;i++){ const a=i/44*6.283+DP.t/2400, q=r+Math.sin(i*2.3+DP.t/160)*5; px(Math.round(x+Math.cos(a)*q),Math.round(y+Math.sin(a)*q),2,2,i%3?'#ffe9a0':'#ffffff'); } } }
+  else if(dpGround(camX-48,camY-48,vw+96,vh+96,DP.st,3)&&uw.room==='temple'&&!uwSaved.opened&&uwSaved.lamps.length>=2) dpGround(camX,camY,vw,vh,1,3);   // the squares just out of sight; and near the end of the prayer, the lit house
+  drawCross();
+}
+// ── the clams ──
+const dpClamShut=id=>!!(DP.clam[id]&&DP.clam[id].shut);
+function dpClams(dt){ const R=uwR(); for(const id in R.chests){ if(!/^pearl/.test(id)||uwSaved.chests[id]) continue; const [x,y]=R.chests[id], d=Math.hypot(player.x-x*TILE,player.y-y*TILE), c=DP.clam[id]||(DP.clam[id]={shut:false});
+    if(!c.shut&&d<44&&DP.swim>420){ c.shut=true; sfxUwClam(); dpPuff(x*TILE+8,y*TILE+4,5); if(!DP.hint){ DP.hint=true; showBanner('🦪 <b style="color:#f4f0e8">The clam snaps shut!</b><br><span style="font-size:calc(7px*var(--tx,1))">Swim up gently, a little at a time — or keep still beside it and it will open.</span>',2800); } }
+    else if(c.shut&&(d>64||DP.still>1100)){ c.shut=false; dpPuff(x*TILE+8,y*TILE,3); } } }
+const dpPuff=(x,y,n)=>{ for(let i=0;i<n;i++) DP.bub.push({ x:x+(Math.random()-.5)*9, y:y+(Math.random()-.5)*5, r:1+(Math.random()*3|0), l:700+Math.random()*700, v:.018+Math.random()*.02 }); if(DP.bub.length>90) DP.bub.splice(0,DP.bub.length-90); };
+// ── the vents: swim onto one and it carries you off the way you are facing ──
+function dpVent(){ if(uw.room!=='courts'||DP.push) return; const x=Math.floor((player.x+8)/TILE), y=Math.floor((player.y+8)/TILE), k=x+','+y, on=UW_VENTS.some(v=>v[0]===x&&v[1]===y); if(!on){ DP.vent=''; return; } if(DP.vent===k||!player.moving) return; DP.vent=k; const [dx,dy]={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[player.dir]||[0,1]; DP.push={ dx,dy,left:10*TILE }; sfxUwVent(); dpPuff(player.x+8,player.y+10,16); }
+function dpRide(dt,dx,dy){ const p=DP.push; if(!p) return false; if(dx*p.dx+dy*p.dy<-.5){ DP.push=null; return false; } let go=Math.min(p.left,.3*dt*Math.min(1,.45+p.left/70)); while(go>0){ const s=Math.min(3,go), nx=player.x+p.dx*s, ny=player.y+p.dy*s; if(!uwWalkable(Math.floor((nx+8)/TILE),Math.floor((ny+8)/TILE))){ DP.push=null; break; } player.x=nx; player.y=ny; p.left-=s; go-=s; } if(Math.random()<.8) dpPuff(player.x+8-p.dx*8,player.y+10-p.dy*8,2); if(DP.push&&p.left<=.5) DP.push=null; return true; }
+// ── the ship’s bell: ring it and the fish of the reef come to you ──
+function dpRing(){ DP.follow=90000; DP.ring=2200; DP.ringAt=[340,622]; sfxUwBell(); if(!DP.shoal.length) dpSchools().forEach(s=>{ const a=DP.t/6200+s.p; s.off.slice(0,3).forEach((o,k)=>DP.shoal.push({ x:s.x+Math.cos(a)*s.a+o[0], y:s.y+Math.sin(a*1.4)*s.b+o[1], d:1, v:s.v, k:DP.shoal.length })); }); }
+function uwWreckAction(){ const first=!(uwSaved.fun&&uwSaved.fun.bell); if(!uwSaved.fun) uwSaved.fun={}; if(first){ uwSaved.fun.bell=true; codexAdd('The wreck in the deep','Psalm 48:7','Thou breakest the ships of Tarshish with an east wind.'); saveGame(); say(['A great ship, broken long ago and settled in the sand. Weed grows where her rowers sat.','“Thou breakest the ships of Tarshish with an east wind.” — Psalm 48:7','Her bell still hangs at the stern. You give the rope a pull.'],()=>{ dpRing(); showBanner('🔔 <b style="color:#ffe48a">The bell rings out through the water.</b><br><span style="font-size:calc(7px*var(--tx,1))">Look — the fish of the reef are coming to you!</span>',3000); }); }
+  else { dpRing(); showBanner('🔔 The bell rings, and the fish come.',1500); } }
+function dpShoal(dt){ if(!DP.follow) return; DP.follow=Math.max(0,DP.follow-dt); const n=DP.shoal.length; if(!DP.follow||uw.room!=='courts'){ DP.follow=0; DP.shoal=[]; return; } for(const f of DP.shoal){ const a=f.k/n*6.283+DP.t/1900, r=22+f.k%3*9, X=player.x+8+Math.cos(a)*r, Y=player.y+4+Math.sin(a)*r*.72, dx=X-f.x, dy=Y-f.y, d=Math.hypot(dx,dy)||1, v=Math.min(d,(.05+Math.min(.3,d*.004))*dt); f.x+=dx/d*v; f.y+=dy/d*v; if(Math.abs(dx)>1) f.d=dx<0?-1:1; } }
+// ── the whale: every so often she goes over, and she sings to whoever swims beneath her ──
+function dpWhale(dt){ if(uw.room!=='courts'){ DP.whale=null; return; } if(!DP.whale){ DP.next=(DP.next===undefined?14000:DP.next)-dt; if(DP.next<=0){ const d=(DP.pass=(DP.pass||0)+1)&1?1:-1; DP.whale={ d, x:d>0?-110:uw.W*TILE+110, y:0, b:Math.max(170,Math.min(600,player.y+(DP.pass%3-1)*40)), sang:false }; DP.next=60000; DP.song=0; sfxUwWhale(.5); } return; }
+  const w=DP.whale; w.x+=w.d*.043*dt; w.y=w.b+Math.sin(w.x/170)*46; if(w.d>0?w.x>uw.W*TILE+110:w.x<-110){ DP.whale=null; return; }
+  if(Math.abs(player.x+8-w.x)<62&&Math.abs(player.y+8-w.y)<34){ DP.song+=dt; if(DP.song>2200&&!w.sang){ w.sang=true; DP.ring=2200; DP.ringAt=[w.x,w.y]; sfxUwWhale(1); player.hp=player.maxHp; const first=!(uwSaved.fun&&uwSaved.fun.whale); if(first){ if(!uwSaved.fun) uwSaved.fun={}; uwSaved.fun.whale=true; codexAdd('Beneath the whale','Psalm 104:26','There go the ships: there is that leviathan, whom thou hast made to play therein.'); saveGame(); } showBanner('🐋 <b style="color:#9ff0ff">She sings, and the whole sea hums with it.</b>'+(first?'<br><span style="font-size:calc(7px*var(--tx,1))">“There go the ships: there is that leviathan, whom thou hast made to play therein.” — Psalm 104:26</span>':''),first?5200:2000); } } }
+function dpTick(dt,dx,dy){ DP.t+=dt; if(dx||dy||DP.push){ DP.swim+=dt; DP.still=0; } else { DP.swim=Math.max(0,DP.swim-dt*4); DP.still+=dt; } if(DP.ring>0) DP.ring-=dt; dpClams(dt); dpShoal(dt); dpWhale(dt);
+  if(uw.room==='courts'){ for(const s of dpSchools()){ const a=DP.t/6200+s.p, cx=s.x+Math.cos(a)*s.a, cy=s.y+Math.sin(a*1.4)*s.b; for(const o of s.off){ const X=cx+o[0]+o[2]-player.x-8, Y=cy+o[1]+o[3]-player.y-8, d=Math.hypot(X,Y)||1; if(d<34){ o[2]+=X/d*dt*.09; o[3]+=Y/d*dt*.09; } else { const k=Math.pow(.998,dt); o[2]*=k; o[3]*=k; } } } if(Math.random()<dt/60){ const v=UW_VENTS[Math.random()*UW_VENTS.length|0]; dpPuff(v[0]*TILE+8,v[1]*TILE+9,2); } if(Math.random()<dt/110){ const e=Object.values(UW_ENTRY)[Math.random()*5|0]; dpPuff(e[0]*TILE+8,e[1]*TILE+12,1); } }
+  for(const b of DP.bub){ b.y-=b.v*dt; b.x+=Math.sin(b.y/6)*.08; b.l-=dt; } DP.bub=DP.bub.filter(b=>b.l>0); }
+function dpEnter(){ DP.clam={}; DP.shoal=[]; DP.follow=0; DP.push=null; DP.vent=''; DP.whale=null; DP.next=14000; DP.bub=[]; DP.swim=0; DP.still=0; DP.ring=0; }
+function sfxUwBell(){ if(!sfxAllowed()) return; for(const [f,g,d] of [[523,.2,2.6],[1046,.09,1.8],[1410,.05,1.2],[262,.1,2.8]]) tone(null,{type:'sine',f0:f,f1:f*.995,dur:d,gain:g,attack:.006}); }
+function sfxUwClam(){ if(!sfxAllowed()) return; noise(null,{dur:.09,gain:.2,fc:700,fc1:180}); tone(null,{type:'sine',f0:210,f1:80,dur:.12,gain:.2}); }
+function sfxUwVent(){ if(!sfxAllowed()) return; noise(null,{dur:.7,gain:.18,fc:320,fc1:1500,q:.8}); for(let i=0;i<5;i++) tone(null,{type:'sine',f0:300+i*90,f1:620+i*120,dur:.09,gain:.07,delay:i*.07}); }
+function sfxUwWhale(v){ if(!sfxAllowed()) return; for(const [f,q,dl,d] of v<1?[[98,132,0,1.6]]:[[110,196,0,1.5],[196,147,1.4,1.2],[147,294,2.5,1.4],[294,165,3.8,1.8]]){ tone(null,{type:'sine',f0:f,f1:q,dur:d,gain:.2*v,attack:.25,delay:dl}); tone(null,{type:'triangle',f0:f*2,f1:q*2,dur:d,gain:.05*v,attack:.3,delay:dl}); } }
 // ═══ end of THE DEEP ═══
 // Snapshot every inventory key the game knows about, now that the whole file has
 // run and they all exist. applySaveData lays these down before overlaying a save.
